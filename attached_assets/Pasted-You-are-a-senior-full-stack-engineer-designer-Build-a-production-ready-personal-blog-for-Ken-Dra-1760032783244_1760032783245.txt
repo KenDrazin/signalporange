@@ -1,0 +1,69 @@
+You are a senior full-stack engineer + designer.
+Build a production-ready personal blog for Ken Drazin that looks and feels like a clean hybrid of Wired.com and Gizmodo (bold headline hierarchy, card-driven grids, crisp typography), with Apple iOS liquid glass (glassmorphism) accents. Deployable on Replit with an npm dev server and a simple replit.nix (or auto-detect) and “Run” command.
+Brand & UI
+•	Primary brand color: “YETI King Crab Orange.” Create a variable --crab-orange (start with #FF6A00 as a placeholder) and generate a tonal scale (--crab-50…--crab-900). I will tweak later.
+•	Theme: Neutral grayscale + crab-orange accents. High contrast and accessible (WCAG AA).
+•	Liquid glass style: Use blurred, semi-transparent panels with backdrop-filter (glassmorphism) for the header, sticky category bar, and featured callouts. Provide a graceful fallback for browsers without backdrop-filter.
+•	Typography: System UI stack or Inter for body; strong, condensed headline font (e.g., “Inter Tight” or similar). Tight line-height on headlines like Wired/Gizmodo; generous white space elsewhere.
+•	Dark mode: Auto (prefers-color-scheme) + a toggle in the header that persists via localStorage.
+•	Layout:
+o	Home & Blog index use a magazine grid: one “hero” story, then a two-column or three-column card grid with varied card sizes.
+o	Sticky top nav (glass), secondary sticky category bar on blog pages.
+o	Generous card hover states and subtle motion (reduced-motion-safe).
+Pages & Routing
+Create these top-level pages in the nav: About Me, Tech Blog, Personal Blog, Projects.
+•	/ (Home): Value prop hero, most-recent from Tech Blog (3) and Personal Blog (3), plus a CTA to Projects.
+•	/about: First-person bio generated from my LinkedIn profile (use: https://www.linkedin.com/in/kendrazin/), with a headshot placeholder, skill badges (CX AI, Contact Centers, Leadership, Strategy), and a “Work with me” button (mailto: ken.drazin@gmail.com).
+•	/blog/tech: Tech Blog index (paginated).
+•	/blog/personal: Personal Blog index (paginated).
+•	/projects: Grid of projects (cards showing title, short outcome/metric, tags; each project opens a details page).
+Post/Project pages should support: Table of Contents (auto), reading time, publish date, tags, related posts by tag, and next/previous nav.
+Tech Stack (optimize for Replit)
+•	Framework: Astro + MDX or Next.js + MDX. Choose whichever is simpler on Replit; I’m fine with Astro if easier.
+•	Styling: TailwindCSS. Add a tiny CSS utilities file for glass panels.
+•	Content: Markdown/MDX in /content with clear collections: tech, personal, projects.
+•	Images: Use Unsplash placeholders for hero and cards. Local /public/og-default.png for OG fallback.
+•	SEO: Title/description per page, canonical tags, sitemap, robots, Open Graph, JSON-LD for blog posts.
+•	Search: Lightweight client-side search over titles/descriptions (e.g., FlexSearch), scoped within each blog index page.
+•	Accessibility: Focus states, skip-to-content link, reduced-motion safe.
+Components (build reusable, documented)
+•	SiteHeader (glass, logo/wordmark “Ken Drazin”, nav, dark-mode toggle).
+•	HeroCard (large feature story).
+•	PostCard (list/grid).
+•	TagPill and Badge.
+•	GlassPanel utility wrapper (applies glass styles).
+•	TOC (auto-generated from MDX headings).
+•	ShareBar (copy link / Twitter / LinkedIn).
+•	Pagination.
+•	ProjectCard.
+Content Scaffolding (generate starter content)
+•	Seed 12 Tech Blog posts (CX AI, contact center platforms, leadership-in-tech, vendor comparisons).
+•	Seed 8 Personal Blog posts (workflows, productivity, travel gear, YETI fandom pieces).
+•	Backdate posts across the last 12–18 months; include tags and excerpts.
+•	Seed 6 Projects with brief outcomes/metrics (e.g., “AI callback app reduced hold time by 27%”).
+•	Make two posts featured for the home hero.
+Theming & Tokens
+•	Create theme.css or Tailwind config with CSS variables:
+o	--crab-orange (primary), generate --crab-* scale.
+o	Neutral surface variables for light/dark (e.g., --surface, --surface-2, --text, --muted).
+•	Glass utility class: semi-transparent background using rgba(var(--surface-rgb), 0.55), backdrop-filter: blur(16px) saturate(120%), subtle border with border-color: rgba(255,255,255,0.2) in light and rgba(255,255,255,0.08) in dark.
+Navigation & UX
+•	Top nav: About Me, Tech Blog, Personal Blog, Projects (Home via logo).
+•	Category switcher on blog pages to jump between Tech and Personal.
+•	Footer: LinkedIn icon linking to my profile, email mailto, copyright.
+Project Structure & Commands
+•	Include README with quickstart.
+•	Provide package.json with scripts:
+o	dev: start local dev server
+o	build: static build
+o	preview: serve built site
+•	Add replit.nix (if needed) and set the Replit “Run” command to npm run dev. Ensure it boots cleanly.
+Quality Bar
+•	Lighthouse-friendly (performance/accessibility best practices).
+•	No TypeScript errors, no console warnings.
+•	Mobile-first, looks great on 360px up to desktop.
+•	Smooth but subtle transitions; no color flashes when toggling themes.
+Hand-off
+•	Deliver the complete project runnable in Replit immediately.
+•	Include notes in README on where to tweak --crab-orange to match the exact YETI King Crab Orange I’ll provide later.
+
