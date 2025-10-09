@@ -4,39 +4,67 @@ import { SearchBar } from "@/components/SearchBar";
 import { Pagination } from "@/components/Pagination";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { techPosts } from "@/data/mockData";
+import { useQuery } from "@tanstack/react-query";
+import { SEO } from "@/components/SEO";
+
+interface Post {
+  id: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  image: string;
+  category: string;
+  slug: string;
+  date: string;
+  readTime: number;
+  tags: string[];
+}
 
 export default function TechBlog() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const postsPerPage = 9;
 
+  const { data: postsResponse, isLoading } = useQuery<{ posts: Post[]; total: number }>({
+    queryKey: ["/api/posts/category", "Tech Blog"],
+  });
+
+  const allPosts = postsResponse?.posts;
+
   const filteredPosts = useMemo(() => {
-    return techPosts.filter((post) => {
-      const query = searchQuery.toLowerCase();
-      return (
-        post.title.toLowerCase().includes(query) ||
-        post.excerpt.toLowerCase().includes(query) ||
-        post.tags.some((tag) => tag.toLowerCase().includes(query))
-      );
-    });
-  }, [searchQuery]);
+    if (!allPosts) return [];
+    if (!searchQuery) return allPosts;
+    
+    const query = searchQuery.toLowerCase();
+    return allPosts.filter((post) => (
+      post.title.toLowerCase().includes(query) ||
+      post.excerpt.toLowerCase().includes(query) ||
+      post.tags.some((tag) => tag.toLowerCase().includes(query))
+    ));
+  }, [allPosts, searchQuery]);
 
   const totalPages = Math.ceil(filteredPosts.length / postsPerPage);
   const startIndex = (currentPage - 1) * postsPerPage;
   const paginatedPosts = filteredPosts.slice(startIndex, startIndex + postsPerPage);
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen">
+      <SEO title="Tech Blog" description="Insights on CX AI, contact centers, leadership, and technology innovation" />
       <div className="sticky top-16 z-40 glass-panel">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center gap-4">
             <Link href="/blog/personal">
-              <a>
-                <Button variant="ghost" size="sm" data-testid="button-switch-personal">
-                  Personal Blog
-                </Button>
-              </a>
+              <Button variant="ghost" size="sm" data-testid="button-switch-personal">
+                Personal Blog
+              </Button>
             </Link>
             <span className="text-sm font-semibold text-primary">Tech Blog</span>
           </div>

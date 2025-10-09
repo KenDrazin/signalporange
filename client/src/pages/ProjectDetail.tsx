@@ -4,11 +4,43 @@ import { Button } from "@/components/ui/button";
 import { TagPill } from "@/components/TagPill";
 import { ProjectCard } from "@/components/ProjectCard";
 import { TOC } from "@/components/TOC";
-import { projects } from "@/data/mockData";
+import { useQuery } from "@tanstack/react-query";
+import { SEO } from "@/components/SEO";
+
+interface Project {
+  id: string;
+  title: string;
+  description: string;
+  outcome: string;
+  metric?: string;
+  tags: string[];
+  slug: string;
+  image?: string;
+  content: string;
+}
 
 export default function ProjectDetail() {
   const [, params] = useRoute("/projects/:slug");
-  const project = projects.find((p) => p.slug === params?.slug);
+  const slug = params?.slug;
+
+  const { data: project, isLoading: isLoadingProject } = useQuery<Project>({
+    queryKey: ["/api/projects", slug],
+    enabled: !!slug,
+  });
+
+  const { data: projectsResponse } = useQuery<{ projects: Project[]; total: number }>({
+    queryKey: ["/api/projects"],
+  });
+
+  const allProjects = projectsResponse?.projects;
+
+  if (isLoadingProject) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
 
   if (!project) {
     return (
@@ -16,18 +48,16 @@ export default function ProjectDetail() {
         <div className="text-center">
           <h1 className="font-headline text-4xl font-bold mb-4">Project Not Found</h1>
           <Link href="/projects">
-            <a>
-              <Button>Back to Projects</Button>
-            </a>
+            <Button>Back to Projects</Button>
           </Link>
         </div>
       </div>
     );
   }
 
-  const relatedProjects = projects
-    .filter((p) => p.id !== project.id && p.tags.some((tag) => project.tags.includes(tag)))
-    .slice(0, 2);
+  const relatedProjects = allProjects
+    ?.filter((p) => p.id !== project.id && p.tags.some((tag) => project.tags.includes(tag)))
+    .slice(0, 2) || [];
 
   const mockHeadings = [
     { id: "overview", text: "Project Overview", level: 2 },
@@ -39,14 +69,13 @@ export default function ProjectDetail() {
 
   return (
     <div className="min-h-screen">
+      <SEO title={project.title} description={project.outcome} image={project.image} />
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Link href="/projects">
-          <a data-testid="link-back-to-projects">
-            <Button variant="ghost" className="mb-6 gap-2">
-              <ArrowLeft className="h-4 w-4" />
-              Back to Projects
-            </Button>
-          </a>
+        <Link href="/projects" data-testid="link-back-to-projects">
+          <Button variant="ghost" className="mb-6 gap-2">
+            <ArrowLeft className="h-4 w-4" />
+            Back to Projects
+          </Button>
         </Link>
 
         <article className="max-w-4xl mx-auto">

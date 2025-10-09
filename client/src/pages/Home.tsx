@@ -3,15 +3,57 @@ import { PostCard } from "@/components/PostCard";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { Link } from "wouter";
-import { techPosts, personalPosts } from "@/data/mockData";
+import { useQuery } from "@tanstack/react-query";
+import { SEO } from "@/components/SEO";
+
+interface Post {
+  id: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  image: string;
+  category: string;
+  slug: string;
+  date: string;
+  readTime: number;
+  tags: string[];
+  featured?: boolean;
+}
 
 export default function Home() {
-  const featuredPost = techPosts.find((p) => p.featured) || techPosts[0];
-  const recentTechPosts = techPosts.slice(0, 3);
-  const recentPersonalPosts = personalPosts.slice(0, 3);
+  const { data: postsResponse, isLoading } = useQuery<{ posts: Post[]; total: number }>({
+    queryKey: ["/api/posts"],
+  });
+
+  const { data: featuredPostsResponse } = useQuery<{ posts: Post[]; total: number }>({
+    queryKey: ["/api/posts/featured"],
+  });
+
+  const allPosts = postsResponse?.posts;
+  const featuredPosts = featuredPostsResponse?.posts;
+  const featuredPost = featuredPosts?.[0] || allPosts?.[0];
+  const techPosts = allPosts?.filter(p => p.category === "Tech Blog").slice(0, 3) || [];
+  const personalPosts = allPosts?.filter(p => p.category === "Personal Blog").slice(0, 3) || [];
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
+
+  if (!featuredPost) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-muted-foreground">No posts found</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">
+      <SEO title="Home" description="Transforming customer experience through technology & leadership. Insights on CX AI, contact centers, and innovation." />
       <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
           <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4">
@@ -28,16 +70,14 @@ export default function Home() {
       <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex items-center justify-between mb-6">
           <h2 className="font-headline text-3xl font-bold tracking-tight">Latest from Tech Blog</h2>
-          <Link href="/blog/tech">
-            <a data-testid="link-view-all-tech">
-              <Button variant="ghost" className="gap-2">
-                View All <ArrowRight className="h-4 w-4" />
-              </Button>
-            </a>
+          <Link href="/blog/tech" data-testid="link-view-all-tech">
+            <Button variant="ghost" className="gap-2">
+              View All <ArrowRight className="h-4 w-4" />
+            </Button>
           </Link>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {recentTechPosts.map((post) => (
+          {techPosts.map((post: Post) => (
             <PostCard key={post.id} {...post} />
           ))}
         </div>
@@ -46,16 +86,14 @@ export default function Home() {
       <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex items-center justify-between mb-6">
           <h2 className="font-headline text-3xl font-bold tracking-tight">Latest from Personal Blog</h2>
-          <Link href="/blog/personal">
-            <a data-testid="link-view-all-personal">
-              <Button variant="ghost" className="gap-2">
-                View All <ArrowRight className="h-4 w-4" />
-              </Button>
-            </a>
+          <Link href="/blog/personal" data-testid="link-view-all-personal">
+            <Button variant="ghost" className="gap-2">
+              View All <ArrowRight className="h-4 w-4" />
+            </Button>
           </Link>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {recentPersonalPosts.map((post) => (
+          {personalPosts.map((post: Post) => (
             <PostCard key={post.id} {...post} />
           ))}
         </div>
@@ -70,11 +108,9 @@ export default function Home() {
             See how I've helped organizations transform their customer experience through innovative technology solutions.
           </p>
           <Link href="/projects">
-            <a>
-              <Button size="lg" data-testid="button-view-projects" className="gap-2">
-                View Projects <ArrowRight className="h-4 w-4" />
-              </Button>
-            </a>
+            <Button size="lg" data-testid="button-view-projects" className="gap-2">
+              View Projects <ArrowRight className="h-4 w-4" />
+            </Button>
           </Link>
         </div>
       </section>

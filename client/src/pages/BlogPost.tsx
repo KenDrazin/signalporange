@@ -5,11 +5,44 @@ import { TagPill } from "@/components/TagPill";
 import { ShareBar } from "@/components/ShareBar";
 import { TOC } from "@/components/TOC";
 import { PostCard } from "@/components/PostCard";
-import { allPosts } from "@/data/mockData";
+import { useQuery } from "@tanstack/react-query";
+import { SEO } from "@/components/SEO";
+
+interface Post {
+  id: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  image: string;
+  category: string;
+  slug: string;
+  date: string;
+  readTime: number;
+  tags: string[];
+}
 
 export default function BlogPost() {
   const [, params] = useRoute("/blog/:category/:slug");
-  const post = allPosts.find((p) => p.slug === params?.slug);
+  const slug = params?.slug;
+
+  const { data: post, isLoading: isLoadingPost } = useQuery<Post>({
+    queryKey: ["/api/posts/slug", slug],
+    enabled: !!slug,
+  });
+
+  const { data: postsResponse } = useQuery<{ posts: Post[]; total: number }>({
+    queryKey: ["/api/posts"],
+  });
+
+  const allPosts = postsResponse?.posts;
+
+  if (isLoadingPost) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
 
   if (!post) {
     return (
@@ -17,9 +50,7 @@ export default function BlogPost() {
         <div className="text-center">
           <h1 className="font-headline text-4xl font-bold mb-4">Post Not Found</h1>
           <Link href="/">
-            <a>
-              <Button>Go Home</Button>
-            </a>
+            <Button>Go Home</Button>
           </Link>
         </div>
       </div>
@@ -28,12 +59,12 @@ export default function BlogPost() {
 
   const categoryPath = post.category === "Tech Blog" ? "/blog/tech" : "/blog/personal";
   const relatedPosts = allPosts
-    .filter((p) => p.id !== post.id && p.tags.some((tag) => post.tags.includes(tag)))
-    .slice(0, 3);
+    ?.filter((p) => p.id !== post.id && p.tags.some((tag) => post.tags.includes(tag)))
+    .slice(0, 3) || [];
 
-  const currentIndex = allPosts.findIndex((p) => p.id === post.id);
-  const prevPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
-  const nextPost = currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : null;
+  const currentIndex = allPosts?.findIndex((p) => p.id === post.id) ?? -1;
+  const prevPost = currentIndex > 0 ? allPosts?.[currentIndex - 1] : null;
+  const nextPost = (allPosts && currentIndex < allPosts.length - 1) ? allPosts[currentIndex + 1] : null;
 
   const mockHeadings = [
     { id: "introduction", text: "Introduction", level: 2 },
@@ -45,14 +76,13 @@ export default function BlogPost() {
 
   return (
     <div className="min-h-screen">
+      <SEO title={post.title} description={post.excerpt} image={post.image} type="article" article={{ publishedTime: post.date, tags: post.tags }} />
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Link href={categoryPath}>
-          <a data-testid="link-back-to-blog">
-            <Button variant="ghost" className="mb-6 gap-2">
-              <ArrowLeft className="h-4 w-4" />
-              Back to {post.category}
-            </Button>
-          </a>
+        <Link href={categoryPath} data-testid="link-back-to-blog">
+          <Button variant="ghost" className="mb-6 gap-2">
+            <ArrowLeft className="h-4 w-4" />
+            Back to {post.category}
+          </Button>
         </Link>
 
         <article className="max-w-4xl mx-auto">
@@ -137,27 +167,23 @@ export default function BlogPost() {
           {(prevPost || nextPost) && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-8 border-t">
               {prevPost && (
-                <Link href={`${prevPost.category === "Tech Blog" ? "/blog/tech" : "/blog/personal"}/${prevPost.slug}`}>
-                  <a data-testid="link-prev-post" className="block group">
-                    <div className="glass-panel rounded-lg p-6 hover-elevate active-elevate-2">
-                      <span className="text-xs text-muted-foreground mb-2 block">Previous</span>
-                      <h3 className="font-headline font-semibold tracking-tight line-clamp-2">
-                        {prevPost.title}
-                      </h3>
-                    </div>
-                  </a>
+                <Link href={`${prevPost.category === "Tech Blog" ? "/blog/tech" : "/blog/personal"}/${prevPost.slug}`} data-testid="link-prev-post" className="block group">
+                  <div className="glass-panel rounded-lg p-6 hover-elevate active-elevate-2">
+                    <span className="text-xs text-muted-foreground mb-2 block">Previous</span>
+                    <h3 className="font-headline font-semibold tracking-tight line-clamp-2">
+                      {prevPost.title}
+                    </h3>
+                  </div>
                 </Link>
               )}
               {nextPost && (
-                <Link href={`${nextPost.category === "Tech Blog" ? "/blog/tech" : "/blog/personal"}/${nextPost.slug}`}>
-                  <a data-testid="link-next-post" className="block group md:col-start-2">
-                    <div className="glass-panel rounded-lg p-6 hover-elevate active-elevate-2 text-right">
-                      <span className="text-xs text-muted-foreground mb-2 block">Next</span>
-                      <h3 className="font-headline font-semibold tracking-tight line-clamp-2">
-                        {nextPost.title}
-                      </h3>
-                    </div>
-                  </a>
+                <Link href={`${nextPost.category === "Tech Blog" ? "/blog/tech" : "/blog/personal"}/${nextPost.slug}`} data-testid="link-next-post" className="block group md:col-start-2">
+                  <div className="glass-panel rounded-lg p-6 hover-elevate active-elevate-2 text-right">
+                    <span className="text-xs text-muted-foreground mb-2 block">Next</span>
+                    <h3 className="font-headline font-semibold tracking-tight line-clamp-2">
+                      {nextPost.title}
+                    </h3>
+                  </div>
                 </Link>
               )}
             </div>

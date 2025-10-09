@@ -3,11 +3,168 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Posts routes
+  app.get("/api/posts", async (req, res) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const pageSize = parseInt(req.query.pageSize as string) || 100;
+      const result = await storage.getAllPosts(page, pageSize);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching posts:", error);
+      res.status(500).json({ error: "Failed to fetch posts" });
+    }
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get("/api/posts/category/:category", async (req, res) => {
+    try {
+      const { category } = req.params;
+      const page = parseInt(req.query.page as string) || 1;
+      const pageSize = parseInt(req.query.pageSize as string) || 100;
+      const result = await storage.getPostsByCategory(category, page, pageSize);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching posts by category:", error);
+      res.status(500).json({ error: "Failed to fetch posts" });
+    }
+  });
+
+  app.get("/api/posts/slug/:slug", async (req, res) => {
+    try {
+      const { slug } = req.params;
+      const post = await storage.getPostBySlug(slug);
+      if (!post) {
+        return res.status(404).json({ error: "Post not found" });
+      }
+      res.json(post);
+    } catch (error) {
+      console.error("Error fetching post:", error);
+      res.status(500).json({ error: "Failed to fetch post" });
+    }
+  });
+
+  app.get("/api/posts/featured", async (req, res) => {
+    try {
+      const posts = await storage.getFeaturedPosts();
+      res.json({ posts, total: posts.length });
+    } catch (error) {
+      console.error("Error fetching featured posts:", error);
+      res.status(500).json({ error: "Failed to fetch featured posts" });
+    }
+  });
+
+  app.get("/api/posts/search", async (req, res) => {
+    try {
+      const { q, category } = req.query;
+      const query = typeof q === "string" ? q : "";
+      const categoryFilter = typeof category === "string" ? category : undefined;
+      const page = parseInt(req.query.page as string) || 1;
+      const pageSize = parseInt(req.query.pageSize as string) || 100;
+      
+      const result = await storage.searchPosts(query, categoryFilter, page, pageSize);
+      res.json(result);
+    } catch (error) {
+      console.error("Error searching posts:", error);
+      res.status(500).json({ error: "Failed to search posts" });
+    }
+  });
+
+  // Projects routes
+  app.get("/api/projects", async (req, res) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const pageSize = parseInt(req.query.pageSize as string) || 100;
+      const result = await storage.getAllProjects(page, pageSize);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching projects:", error);
+      res.status(500).json({ error: "Failed to fetch projects" });
+    }
+  });
+
+  app.get("/api/projects/:slug", async (req, res) => {
+    try {
+      const { slug } = req.params;
+      const project = await storage.getProjectBySlug(slug);
+      if (!project) {
+        return res.status(404).json({ error: "Project not found" });
+      }
+      res.json(project);
+    } catch (error) {
+      console.error("Error fetching project:", error);
+      res.status(500).json({ error: "Failed to fetch project" });
+    }
+  });
+
+  // Sitemap route
+  app.get("/sitemap.xml", async (req, res) => {
+    try {
+      const { posts } = await storage.getAllPosts();
+      const { projects } = await storage.getAllProjects();
+      
+      const baseUrl = process.env.REPLIT_DOMAINS 
+        ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}`
+        : 'http://localhost:5000';
+
+      const staticPages = [
+        { url: `${baseUrl}/`, priority: '1.0', changefreq: 'daily' },
+        { url: `${baseUrl}/about`, priority: '0.8', changefreq: 'monthly' },
+        { url: `${baseUrl}/blog/tech`, priority: '0.9', changefreq: 'weekly' },
+        { url: `${baseUrl}/blog/personal`, priority: '0.9', changefreq: 'weekly' },
+        { url: `${baseUrl}/projects`, priority: '0.8', changefreq: 'monthly' },
+      ];
+
+      const postPages = posts.map(post => ({
+        url: `${baseUrl}/blog/${post.category === "Tech Blog" ? "tech" : "personal"}/${post.slug}`,
+        priority: '0.7',
+        changefreq: 'monthly',
+        lastmod: new Date(post.date).toISOString(),
+      }));
+
+      const projectPages = projects.map(project => ({
+        url: `${baseUrl}/projects/${project.slug}`,
+        priority: '0.7',
+        changefreq: 'monthly',
+      }));
+
+      const allPages: Array<{
+        url: string;
+        priority: string;
+        changefreq: string;
+        lastmod?: string;
+      }> = [...staticPages, ...postPages, ...projectPages];
+
+      const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${allPages.map(page => `  <url>
+    <loc>${page.url}</loc>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priority}</priority>
+    ${page.lastmod ? `<lastmod>${page.lastmod}</lastmod>` : ''}
+  </url>`).join('\n')}
+</urlset>`;
+
+      res.header('Content-Type', 'application/xml');
+      res.send(sitemap);
+    } catch (error) {
+      console.error("Error generating sitemap:", error);
+      res.status(500).send("Error generating sitemap");
+    }
+  });
+
+  // Robots.txt route
+  app.get("/robots.txt", (req, res) => {
+    const baseUrl = process.env.REPLIT_DOMAINS 
+      ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}`
+      : 'http://localhost:5000';
+
+    const robots = `User-agent: *
+Allow: /
+Sitemap: ${baseUrl}/sitemap.xml`;
+
+    res.header('Content-Type', 'text/plain');
+    res.send(robots);
+  });
 
   const httpServer = createServer(app);
 

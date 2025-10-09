@@ -4,40 +4,68 @@ import { SearchBar } from "@/components/SearchBar";
 import { Pagination } from "@/components/Pagination";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { personalPosts } from "@/data/mockData";
+import { useQuery } from "@tanstack/react-query";
+import { SEO } from "@/components/SEO";
+
+interface Post {
+  id: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  image: string;
+  category: string;
+  slug: string;
+  date: string;
+  readTime: number;
+  tags: string[];
+}
 
 export default function PersonalBlog() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const postsPerPage = 9;
 
+  const { data: postsResponse, isLoading } = useQuery<{ posts: Post[]; total: number }>({
+    queryKey: ["/api/posts/category", "Personal Blog"],
+  });
+
+  const allPosts = postsResponse?.posts;
+
   const filteredPosts = useMemo(() => {
-    return personalPosts.filter((post) => {
-      const query = searchQuery.toLowerCase();
-      return (
-        post.title.toLowerCase().includes(query) ||
-        post.excerpt.toLowerCase().includes(query) ||
-        post.tags.some((tag) => tag.toLowerCase().includes(query))
-      );
-    });
-  }, [searchQuery]);
+    if (!allPosts) return [];
+    if (!searchQuery) return allPosts;
+    
+    const query = searchQuery.toLowerCase();
+    return allPosts.filter((post) => (
+      post.title.toLowerCase().includes(query) ||
+      post.excerpt.toLowerCase().includes(query) ||
+      post.tags.some((tag) => tag.toLowerCase().includes(query))
+    ));
+  }, [allPosts, searchQuery]);
 
   const totalPages = Math.ceil(filteredPosts.length / postsPerPage);
   const startIndex = (currentPage - 1) * postsPerPage;
   const paginatedPosts = filteredPosts.slice(startIndex, startIndex + postsPerPage);
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen">
+      <SEO title="Personal Blog" description="Productivity, travel, gear reviews, and personal insights" />
       <div className="sticky top-16 z-40 glass-panel">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center gap-4">
             <span className="text-sm font-semibold text-primary">Personal Blog</span>
             <Link href="/blog/tech">
-              <a>
-                <Button variant="ghost" size="sm" data-testid="button-switch-tech">
-                  Tech Blog
-                </Button>
-              </a>
+              <Button variant="ghost" size="sm" data-testid="button-switch-tech">
+                Tech Blog
+              </Button>
             </Link>
           </div>
         </div>

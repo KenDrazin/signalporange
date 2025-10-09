@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Mail, Linkedin } from "lucide-react";
 import { SiLinkedin } from "react-icons/si";
+import { SEO } from "@/components/SEO";
 
 export default function About() {
   const skills = [
@@ -17,6 +18,7 @@ export default function About() {
 
   return (
     <div className="min-h-screen">
+      <SEO title="About Me" description="Learn about Ken Drazin's expertise in CX AI, contact center innovation, and technology leadership." />
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-4xl mx-auto">
           <div className="mb-12">
