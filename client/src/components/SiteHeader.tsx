@@ -25,7 +25,7 @@ export function SiteHeader() {
           <Link href="/" data-testid="link-home">
             <a className="flex items-center gap-2 hover-elevate active-elevate-2 rounded-md px-3 py-2 -ml-3">
               <span className="font-headline text-xl font-bold tracking-tight">
-                Signal Orange
+                <span className="text-primary">Signal</span> Orange
               </span>
             </a>
           </Link>
