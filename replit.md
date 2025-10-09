@@ -1,0 +1,139 @@
+# Signal Orange - Personal Blog Platform
+
+## Overview
+
+Signal Orange is a personal blog and portfolio site for Ken Drazin, focused on CX AI, contact center innovation, and technology leadership. The platform features a modern, magazine-style design with glassmorphism aesthetics inspired by Wired.com and Gizmodo, combined with Apple iOS liquid glass styling.
+
+The application serves as a content platform showcasing tech insights, personal reflections, and professional projects with an emphasis on visual hierarchy, accessibility, and user experience.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework & Routing**: React-based SPA using Wouter for client-side routing. The application follows a component-based architecture with reusable UI components built on shadcn/ui and Radix UI primitives.
+
+**Styling System**: TailwindCSS with custom design tokens for the "YETI King Crab Orange" brand color (#FF6A00) and comprehensive theming. Glassmorphism effects are implemented using backdrop-filter with graceful fallbacks. The design system supports both light and dark modes with automatic detection via `prefers-color-scheme` and manual toggle with localStorage persistence.
+
+**State Management**: TanStack Query (React Query) handles server state management, data fetching, and caching. Query keys follow a RESTful pattern (e.g., `["/api/posts"]`, `["/api/posts/slug", slug]`).
+
+**UI Components**: Comprehensive component library including HeroCard, PostCard, ProjectCard, SearchBar, Pagination, TOC (Table of Contents), ShareBar, and more. All components are designed for accessibility with WCAG AA compliance, proper ARIA labels, and keyboard navigation support.
+
+### Backend Architecture
+
+**Server Framework**: Express.js running on Node.js with ESM module support. The server handles API routes, serves the Vite-built frontend in production, and provides development middleware.
+
+**API Design**: RESTful API with the following endpoints:
+- `GET /api/posts` - Paginated list of all posts
+- `GET /api/posts/category/:category` - Posts filtered by category (Tech Blog/Personal Blog)
+- `GET /api/posts/slug/:slug` - Individual post by slug
+- `GET /api/posts/featured` - Featured posts for homepage hero
+- `GET /api/projects` - List of all projects
+- `GET /api/projects/:slug` - Individual project details
+
+**Data Layer**: Storage abstraction layer (`IStorage` interface) with `DbStorage` implementation using Drizzle ORM. This enables easy swapping of data sources while maintaining consistent API contracts.
+
+### Database Schema
+
+**ORM**: Drizzle ORM with Neon serverless PostgreSQL adapter, configured for edge runtime compatibility.
+
+**Tables**:
+
+**Posts Table**:
+- id (UUID, primary key)
+- title, excerpt, content (text fields)
+- image (URL string)
+- category (Tech Blog or Personal Blog)
+- slug (unique identifier for routing)
+- date (timestamp)
+- readTime (integer, minutes)
+- tags (text array)
+- featured (boolean flag)
+- createdAt (timestamp)
+
+**Projects Table**:
+- id (UUID, primary key)
+- title, description, outcome (text fields)
+- metric (optional achievement metric)
+- tags (text array)
+- slug (unique identifier)
+- image (optional URL)
+- content (full project details)
+- createdAt (timestamp)
+
+### Content Management
+
+**Content Types**: 
+- Tech Blog posts (CX AI, contact centers, leadership, vendor comparisons)
+- Personal Blog posts (productivity, travel, gear reviews)
+- Projects (professional work showcasing metrics and outcomes)
+
+**Search & Discovery**: Client-side search implemented using text filtering across titles, excerpts, and tags. Scoped within category pages (Tech Blog vs Personal Blog).
+
+**SEO Implementation**: Custom SEO component manages meta tags, Open Graph tags, and JSON-LD structured data. Each page has custom title, description, canonical URLs, and social sharing metadata.
+
+### Design System
+
+**Typography**: 
+- Headlines: Inter Tight or similar condensed font for tight line-height, bold hierarchy
+- Body: Inter or system UI stack
+- Generous whitespace with condensed headline treatment
+
+**Color System**:
+- Primary brand: YETI King Crab Orange with full tonal scale (--crab-50 through --crab-900)
+- Neutral grayscale foundation with high contrast
+- Theme-aware CSS custom properties for light/dark modes
+
+**Glassmorphism**: Semi-transparent panels with `backdrop-filter: blur(16px) saturate(120%)` applied to sticky header, category bars, and featured callouts. Includes fallback styling for unsupported browsers.
+
+**Layout Patterns**:
+- Magazine grid: Hero card + multi-column card grid with varied sizes
+- Sticky navigation: Glass panel header with secondary category bar
+- Mobile-first responsive design with breakpoint handling
+
+## External Dependencies
+
+### Core Framework & Build Tools
+- **Vite**: Frontend build tool and dev server with React plugin
+- **Express.js**: Backend server framework
+- **TypeScript**: Type safety across frontend and backend
+- **Wouter**: Lightweight client-side routing
+
+### UI & Styling
+- **TailwindCSS**: Utility-first CSS framework
+- **Radix UI**: Headless UI components (@radix-ui/react-*)
+- **shadcn/ui**: Component library built on Radix
+- **class-variance-authority**: Component variant management
+- **Lucide React**: Icon library
+
+### Data & State Management
+- **TanStack Query**: Server state management and data fetching
+- **Drizzle ORM**: TypeScript ORM with Zod schema validation
+- **@neondatabase/serverless**: Neon PostgreSQL driver with WebSocket support
+- **Zod**: Runtime type validation and schema definition
+
+### Development & Deployment
+- **Replit-specific plugins**: 
+  - @replit/vite-plugin-runtime-error-modal
+  - @replit/vite-plugin-cartographer
+  - @replit/vite-plugin-dev-banner
+- **esbuild**: Production bundling for server code
+- **drizzle-kit**: Database migrations and schema management
+
+### Forms & Validation
+- **React Hook Form**: Form state management
+- **@hookform/resolvers**: Form validation resolvers
+
+### Additional Libraries
+- **date-fns**: Date formatting and manipulation
+- **embla-carousel-react**: Carousel/slider functionality
+- **cmdk**: Command palette component
+- **nanoid**: Unique ID generation
+
+### Font & Typography
+- **Google Fonts**: Inter and Inter Tight font families via CDN
+
+The application is optimized for Replit deployment with environment-specific configurations for development and production modes.
