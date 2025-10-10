@@ -16,6 +16,8 @@ declare module "express-session" {
     userId?: string;
     username?: string;
     requiresTwoFactor?: boolean;
+    paidUserId?: string;
+    paidUserEmail?: string;
   }
 }
 
@@ -60,5 +62,13 @@ export function requireTwoFactor(req: Request, res: Response, next: NextFunction
     return res.status(403).json({ message: 'Two-factor authentication required' });
   }
   
+  next();
+}
+
+// Paid user authentication middleware - checks if paid user is authenticated
+export function requirePaidUser(req: Request, res: Response, next: NextFunction) {
+  if (!req.session.paidUserId) {
+    return res.status(401).json({ message: 'Unauthorized - Please log in to access training materials' });
+  }
   next();
 }

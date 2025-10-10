@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { requireAuth, requireTwoFactor } from "./auth";
+import { requireAuth, requireTwoFactor, requirePaidUser } from "./auth";
 import { insertPostSchema } from "@shared/schema";
 import bcrypt from "bcryptjs";
 import speakeasy from "speakeasy";
@@ -257,6 +257,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching project:", error);
       res.status(500).json({ error: "Failed to fetch project" });
+    }
+  });
+
+  // Paid user authentication routes
+  app.post("/api/paid-auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      const user = await storage.getPaidUserByEmail(email);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      const isValidPassword = await bcrypt.compare(password, user.passwordHash);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Check if user has paid access
+      if (!user.isPaid) {
+        return res.status(403).json({ message: "Your subscription has expired. Please renew to access training materials." });
+      }
+
+      // Set session data
+      req.session.paidUserId = user.id;
+      req.session.paidUserEmail = user.email;
+
+      res.json({ 
+        success: true, 
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          name: user.name 
+        } 
+      });
+    } catch (error) {
+      console.error("Paid user login error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/paid-auth/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        console.error("Logout error:", err);
+        return res.status(500).json({ message: "Failed to logout" });
+      }
+      res.json({ success: true });
+    });
+  });
+
+  // Training materials routes (protected)
+  app.get("/api/training-materials", requirePaidUser, async (req, res) => {
+    try {
+      const { category } = req.query;
+      
+      let materials;
+      if (category && typeof category === "string") {
+        materials = await storage.getTrainingMaterialsByCategory(category);
+      } else {
+        materials = await storage.getAllTrainingMaterials();
+      }
+      
+      res.json({ materials, total: materials.length });
+    } catch (error) {
+      console.error("Error fetching training materials:", error);
+      res.status(500).json({ error: "Failed to fetch training materials" });
     }
   });
 
