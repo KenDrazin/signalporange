@@ -42,7 +42,7 @@ export function HeroCard({
                 {category}
               </span>
               {tags.slice(0, 2).map((tag) => (
-                <TagPill key={tag} tag={tag} variant="light" />
+                <TagPill key={tag} tag={tag} variant="light" category={category} clickable />
               ))}
             </div>
 

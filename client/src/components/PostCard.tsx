@@ -45,7 +45,7 @@ export function PostCard({
               {category}
             </span>
             {tags.slice(0, 2).map((tag) => (
-              <TagPill key={tag} tag={tag} size="sm" />
+              <TagPill key={tag} tag={tag} size="sm" category={category} clickable />
             ))}
           </div>
 

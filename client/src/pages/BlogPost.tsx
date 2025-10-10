@@ -113,7 +113,7 @@ export default function BlogPost() {
 
           <div className="flex flex-wrap gap-2 mb-8">
             {post.tags.map((tag) => (
-              <TagPill key={tag} tag={tag} />
+              <TagPill key={tag} tag={tag} category={post.category} clickable />
             ))}
           </div>
 
