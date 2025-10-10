@@ -18,6 +18,8 @@ import Login from "@/pages/Login";
 import Verify2FA from "@/pages/Verify2FA";
 import Setup2FA from "@/pages/Setup2FA";
 import AdminDashboard from "@/pages/AdminDashboard";
+import PaidLogin from "@/pages/PaidLogin";
+import TrainingMaterials from "@/pages/TrainingMaterials";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -35,6 +37,8 @@ function Router() {
       <Route path="/admin/verify-2fa" component={Verify2FA} />
       <Route path="/admin/setup-2fa" component={Setup2FA} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
+      <Route path="/training/login" component={PaidLogin} />
+      <Route path="/training" component={TrainingMaterials} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -43,8 +47,9 @@ function Router() {
 function Layout() {
   const [location] = useLocation();
   const isAdminRoute = location.startsWith("/admin");
+  const isTrainingRoute = location.startsWith("/training");
 
-  if (isAdminRoute) {
+  if (isAdminRoute || isTrainingRoute) {
     return <Router />;
   }
 
