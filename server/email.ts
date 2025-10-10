@@ -1,15 +1,25 @@
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = process.env.FROM_EMAIL || 'onboarding@resend.dev';
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5000';
+
+let resend: Resend | null = null;
+
+if (RESEND_API_KEY) {
+  resend = new Resend(RESEND_API_KEY);
+}
 
 export async function sendPasswordResetEmail(
   to: string,
   resetToken: string,
   userType: 'admin' | 'paid'
 ) {
+  if (!resend) {
+    console.warn('Email service not configured. Missing RESEND_API_KEY.');
+    throw new Error('Email service not configured. Please contact the administrator.');
+  }
+
   const resetPath = userType === 'admin' 
     ? `/admin/reset-password/${resetToken}`
     : `/training/reset-password/${resetToken}`;
@@ -68,6 +78,11 @@ export async function sendUsernameRecoveryEmail(
   to: string,
   username: string
 ) {
+  if (!resend) {
+    console.warn('Email service not configured. Missing RESEND_API_KEY.');
+    throw new Error('Email service not configured. Please contact the administrator.');
+  }
+
   try {
     const { data, error } = await resend.emails.send({
       from: FROM_EMAIL,

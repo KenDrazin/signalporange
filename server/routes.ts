@@ -579,6 +579,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const page = parseInt(req.query.page as string) || 1;
       const pageSize = parseInt(req.query.pageSize as string) || 100;
       const result = await storage.getAllPosts(page, pageSize);
+      
+      res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
+      
       res.json(result);
     } catch (error) {
       console.error("Error fetching posts:", error);

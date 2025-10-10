@@ -3,7 +3,9 @@ import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { insertPostSchema } from "@shared/schema";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import type { Post } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,9 +13,27 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { PenSquare, LogOut, Users, Settings } from "lucide-react";
+import { PenSquare, LogOut, Users, Settings, Edit, Trash2, List } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const createPostSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -35,6 +55,9 @@ export default function AdminDashboard() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [tagsInput, setTagsInput] = useState("");
+  const [deletePostId, setDeletePostId] = useState<string | null>(null);
+  const [editingPost, setEditingPost] = useState<Post | null>(null);
+  const [editTagsInput, setEditTagsInput] = useState("");
 
   const form = useForm<CreatePostFormData>({
     resolver: zodResolver(createPostSchema),
@@ -52,13 +75,73 @@ export default function AdminDashboard() {
     },
   });
 
+  const editForm = useForm<CreatePostFormData>({
+    resolver: zodResolver(createPostSchema),
+    defaultValues: {
+      title: "",
+      excerpt: "",
+      content: "",
+      image: "",
+      category: "Tech Blog",
+      slug: "",
+      date: new Date().toISOString().split('T')[0],
+      readTime: 5,
+      tags: [],
+      featured: false,
+    },
+  });
+
+  const { data: postsData, isLoading: postsLoading } = useQuery<{ posts: Post[]; total: number }>({
+    queryKey: ["/api/posts"],
+  });
+
+  const deletePostMutation = useMutation({
+    mutationFn: async (postId: string) => {
+      return await apiRequest("DELETE", `/api/admin/posts/${postId}`);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      toast({
+        title: "Success",
+        description: "Post deleted successfully",
+      });
+      setDeletePostId(null);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete post",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updatePostMutation = useMutation({
+    mutationFn: async ({ postId, data }: { postId: string; data: any }) => {
+      return await apiRequest("PUT", `/api/admin/posts/${postId}`, data);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/posts"] });
+      toast({
+        title: "Success",
+        description: "Post updated successfully",
+      });
+      setEditingPost(null);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update post",
+        variant: "destructive",
+      });
+    },
+  });
+
   async function onSubmit(data: CreatePostFormData) {
     setIsLoading(true);
     try {
-      // Convert tags from input string to array
       const tags = tagsInput.split(',').map(t => t.trim()).filter(Boolean);
-      
-      // Convert date string to ISO timestamp
       const dateISO = new Date(data.date).toISOString();
       
       const postData = {
@@ -84,6 +167,7 @@ export default function AdminDashboard() {
         description: "Blog post created successfully",
       });
 
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       form.reset();
       setTagsInput("");
     } catch (error) {
@@ -95,6 +179,38 @@ export default function AdminDashboard() {
     } finally {
       setIsLoading(false);
     }
+  }
+
+  async function onEditSubmit(data: CreatePostFormData) {
+    if (!editingPost) return;
+
+    const tags = editTagsInput.split(',').map(t => t.trim()).filter(Boolean);
+    const dateISO = new Date(data.date).toISOString();
+    
+    const postData = {
+      ...data,
+      tags,
+      date: dateISO,
+    };
+
+    updatePostMutation.mutate({ postId: editingPost.id, data: postData });
+  }
+
+  function handleEditPost(post: Post) {
+    setEditingPost(post);
+    setEditTagsInput(post.tags.join(', '));
+    editForm.reset({
+      title: post.title,
+      excerpt: post.excerpt,
+      content: post.content,
+      image: post.image,
+      category: post.category,
+      slug: post.slug,
+      date: new Date(post.date).toISOString().split('T')[0],
+      readTime: post.readTime,
+      tags: post.tags,
+      featured: post.featured || false,
+    });
   }
 
   async function handleLogout() {
@@ -114,7 +230,6 @@ export default function AdminDashboard() {
     }
   }
 
-  // Auto-generate slug from title
   function generateSlug(title: string) {
     return title
       .toLowerCase()
@@ -129,7 +244,7 @@ export default function AdminDashboard() {
         description="Create and manage blog posts"
       />
       <div className="min-h-screen bg-gradient-to-br from-background to-muted p-4 md:p-8">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           <div className="flex items-center justify-between mb-8">
             <div>
               <h1 className="text-3xl font-bold">
@@ -165,239 +280,556 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <Card>
-            <CardHeader>
-              <div className="flex items-center gap-2">
-                <PenSquare className="h-5 w-5 text-primary" />
-                <CardTitle>Create New Blog Post</CardTitle>
-              </div>
-              <CardDescription>
-                Fill in the details below to publish a new blog post
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  <FormField
-                    control={form.control}
-                    name="title"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Title</FormLabel>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            placeholder="Enter post title"
-                            disabled={isLoading}
-                            data-testid="input-title"
-                            onChange={(e) => {
-                              field.onChange(e);
-                              if (!form.getValues("slug")) {
-                                form.setValue("slug", generateSlug(e.target.value));
-                              }
-                            }}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+          <Tabs defaultValue="create" className="w-full">
+            <TabsList className="grid w-full max-w-md grid-cols-2">
+              <TabsTrigger value="create" data-testid="tab-create">
+                <PenSquare className="h-4 w-4 mr-2" />
+                Create New Post
+              </TabsTrigger>
+              <TabsTrigger value="manage" data-testid="tab-manage">
+                <List className="h-4 w-4 mr-2" />
+                Manage Posts
+              </TabsTrigger>
+            </TabsList>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="category"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Category</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger data-testid="select-category">
-                                <SelectValue placeholder="Select category" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="Tech Blog">Tech Blog</SelectItem>
-                              <SelectItem value="Personal Blog">Personal Blog</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="slug"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Slug</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              placeholder="post-url-slug"
-                              disabled={isLoading}
-                              data-testid="input-slug"
-                            />
-                          </FormControl>
-                          <FormDescription>URL-friendly version of the title</FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+            <TabsContent value="create" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <PenSquare className="h-5 w-5 text-primary" />
+                    <CardTitle>Create New Blog Post</CardTitle>
                   </div>
-
-                  <FormField
-                    control={form.control}
-                    name="excerpt"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Excerpt</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            {...field}
-                            placeholder="Brief description of the post"
-                            disabled={isLoading}
-                            data-testid="input-excerpt"
-                            rows={3}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="content"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Content</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            {...field}
-                            placeholder="Write your post content here"
-                            disabled={isLoading}
-                            data-testid="input-content"
-                            rows={10}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="image"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Image URL</FormLabel>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            type="url"
-                            placeholder="https://example.com/image.jpg"
-                            disabled={isLoading}
-                            data-testid="input-image"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="date"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Date</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              type="date"
-                              disabled={isLoading}
-                              data-testid="input-date"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="readTime"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Read Time (minutes)</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              type="number"
-                              min="1"
-                              placeholder="5"
-                              disabled={isLoading}
-                              data-testid="input-readtime"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="featured"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-col justify-end">
-                          <div className="flex items-center gap-2 h-9">
+                  <CardDescription>
+                    Fill in the details below to publish a new blog post
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                      <FormField
+                        control={form.control}
+                        name="title"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Title</FormLabel>
                             <FormControl>
-                              <Switch
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
+                              <Input
+                                {...field}
+                                placeholder="Enter post title"
                                 disabled={isLoading}
-                                data-testid="switch-featured"
+                                data-testid="input-title"
+                                onChange={(e) => {
+                                  field.onChange(e);
+                                  if (!form.getValues("slug")) {
+                                    form.setValue("slug", generateSlug(e.target.value));
+                                  }
+                                }}
                               />
                             </FormControl>
-                            <FormLabel className="!mt-0">Featured Post</FormLabel>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="category"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Category</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger data-testid="select-category">
+                                    <SelectValue placeholder="Select category" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="Tech Blog">Tech Blog</SelectItem>
+                                  <SelectItem value="Personal Blog">Personal Blog</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="slug"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Slug</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  placeholder="post-url-slug"
+                                  disabled={isLoading}
+                                  data-testid="input-slug"
+                                />
+                              </FormControl>
+                              <FormDescription>URL-friendly version of the title</FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <FormField
+                        control={form.control}
+                        name="excerpt"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Excerpt</FormLabel>
+                            <FormControl>
+                              <Textarea
+                                {...field}
+                                placeholder="Brief description of the post"
+                                disabled={isLoading}
+                                data-testid="input-excerpt"
+                                rows={3}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="content"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Content</FormLabel>
+                            <FormControl>
+                              <Textarea
+                                {...field}
+                                placeholder="Write your post content here"
+                                disabled={isLoading}
+                                data-testid="input-content"
+                                rows={10}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="image"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Image URL</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                type="url"
+                                placeholder="https://example.com/image.jpg"
+                                disabled={isLoading}
+                                data-testid="input-image"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="date"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Date</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  type="date"
+                                  disabled={isLoading}
+                                  data-testid="input-date"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="readTime"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Read Time (minutes)</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  type="number"
+                                  min="1"
+                                  placeholder="5"
+                                  disabled={isLoading}
+                                  data-testid="input-readtime"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="featured"
+                          render={({ field }) => (
+                            <FormItem className="flex flex-col justify-end">
+                              <div className="flex items-center gap-2 h-9">
+                                <FormControl>
+                                  <Switch
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                    disabled={isLoading}
+                                    data-testid="switch-featured"
+                                  />
+                                </FormControl>
+                                <FormLabel className="!mt-0">Featured Post</FormLabel>
+                              </div>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                          Tags
+                        </label>
+                        <Input
+                          value={tagsInput}
+                          onChange={(e) => setTagsInput(e.target.value)}
+                          placeholder="AI, CX, Contact Centers (comma-separated)"
+                          disabled={isLoading}
+                          data-testid="input-tags"
+                        />
+                        <p className="text-sm text-muted-foreground">Separate tags with commas</p>
+                      </div>
+
+                      <Button
+                        type="submit"
+                        className="w-full"
+                        disabled={isLoading}
+                        data-testid="button-create-post"
+                      >
+                        {isLoading ? "Creating..." : "Create Post"}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="manage" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <List className="h-5 w-5 text-primary" />
+                    <CardTitle>Manage Blog Posts</CardTitle>
+                  </div>
+                  <CardDescription>
+                    Edit or delete existing blog posts
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {postsLoading ? (
+                    <div className="text-center py-8 text-muted-foreground">Loading posts...</div>
+                  ) : !postsData?.posts?.length ? (
+                    <div className="text-center py-8 text-muted-foreground">No posts found</div>
+                  ) : (
+                    <div className="space-y-3">
+                      {postsData.posts.map((post) => (
+                        <div
+                          key={post.id}
+                          className="flex items-center justify-between p-4 border rounded-md hover-elevate"
+                          data-testid={`post-item-${post.id}`}
+                        >
+                          <div className="flex-1">
+                            <h3 className="font-semibold">{post.title}</h3>
+                            <p className="text-sm text-muted-foreground">
+                              {post.category} • {new Date(post.date).toLocaleDateString()} • {post.featured ? "Featured" : ""}
+                            </p>
                           </div>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                      Tags
-                    </label>
-                    <Input
-                      value={tagsInput}
-                      onChange={(e) => setTagsInput(e.target.value)}
-                      placeholder="AI, CX, Contact Centers (comma-separated)"
-                      disabled={isLoading}
-                      data-testid="input-tags"
-                    />
-                    <p className="text-sm text-muted-foreground">Separate tags with commas</p>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    className="w-full"
-                    disabled={isLoading}
-                    data-testid="button-create-post"
-                  >
-                    {isLoading ? "Creating..." : "Create Post"}
-                  </Button>
-                </form>
-              </Form>
-            </CardContent>
-          </Card>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEditPost(post)}
+                              data-testid={`button-edit-${post.id}`}
+                            >
+                              <Edit className="h-4 w-4 mr-2" />
+                              Edit
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setDeletePostId(post.id)}
+                              data-testid={`button-delete-${post.id}`}
+                            >
+                              <Trash2 className="h-4 w-4 mr-2" />
+                              Delete
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deletePostId} onOpenChange={() => setDeletePostId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the blog post.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deletePostId && deletePostMutation.mutate(deletePostId)}
+              data-testid="button-confirm-delete"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Edit Post Dialog */}
+      <Dialog open={!!editingPost} onOpenChange={() => setEditingPost(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Blog Post</DialogTitle>
+            <DialogDescription>
+              Update the details of your blog post
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...editForm}>
+            <form onSubmit={editForm.handleSubmit(onEditSubmit)} className="space-y-6">
+              <FormField
+                control={editForm.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Title</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder="Enter post title"
+                        data-testid="input-edit-title"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={editForm.control}
+                  name="category"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Category</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-edit-category">
+                            <SelectValue placeholder="Select category" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Tech Blog">Tech Blog</SelectItem>
+                          <SelectItem value="Personal Blog">Personal Blog</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editForm.control}
+                  name="slug"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Slug</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="post-url-slug"
+                          data-testid="input-edit-slug"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={editForm.control}
+                name="excerpt"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Excerpt</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        {...field}
+                        placeholder="Brief description of the post"
+                        data-testid="input-edit-excerpt"
+                        rows={3}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={editForm.control}
+                name="content"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Content</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        {...field}
+                        placeholder="Write your post content here"
+                        data-testid="input-edit-content"
+                        rows={10}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={editForm.control}
+                name="image"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Image URL</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        type="url"
+                        placeholder="https://example.com/image.jpg"
+                        data-testid="input-edit-image"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormField
+                  control={editForm.control}
+                  name="date"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="date"
+                          data-testid="input-edit-date"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editForm.control}
+                  name="readTime"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Read Time (minutes)</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="number"
+                          min="1"
+                          placeholder="5"
+                          data-testid="input-edit-readtime"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editForm.control}
+                  name="featured"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col justify-end">
+                      <div className="flex items-center gap-2 h-9">
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            data-testid="switch-edit-featured"
+                          />
+                        </FormControl>
+                        <FormLabel className="!mt-0">Featured Post</FormLabel>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                  Tags
+                </label>
+                <Input
+                  value={editTagsInput}
+                  onChange={(e) => setEditTagsInput(e.target.value)}
+                  placeholder="AI, CX, Contact Centers (comma-separated)"
+                  data-testid="input-edit-tags"
+                />
+                <p className="text-sm text-muted-foreground">Separate tags with commas</p>
+              </div>
+
+              <div className="flex gap-2 justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setEditingPost(null)}
+                  data-testid="button-cancel-edit"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={updatePostMutation.isPending}
+                  data-testid="button-save-edit"
+                >
+                  {updatePostMutation.isPending ? "Saving..." : "Save Changes"}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
