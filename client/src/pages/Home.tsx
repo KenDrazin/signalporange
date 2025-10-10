@@ -132,7 +132,8 @@ export default function Home() {
             <Button 
               size="lg" 
               data-testid="button-training-login" 
-              className="gap-2 !bg-[var(--crab-500)] hover:!bg-[var(--crab-600)] !text-white"
+              className="gap-2"
+              style={{ backgroundColor: '#FF6A00', color: 'white' }}
             >
               Login <ArrowRight className="h-4 w-4" />
             </Button>
