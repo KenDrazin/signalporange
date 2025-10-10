@@ -20,9 +20,14 @@ import Setup2FA from "@/pages/Setup2FA";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminAccountSettings from "@/pages/AdminAccountSettings";
 import AdminForcePasswordChange from "@/pages/AdminForcePasswordChange";
+import AdminForgotPassword from "@/pages/AdminForgotPassword";
+import AdminResetPassword from "@/pages/AdminResetPassword";
+import AdminRecoverUsername from "@/pages/AdminRecoverUsername";
 import ManageTrainingUsers from "@/pages/ManageTrainingUsers";
 import PaidLogin from "@/pages/PaidLogin";
 import PaidForcePasswordChange from "@/pages/PaidForcePasswordChange";
+import PaidForgotPassword from "@/pages/PaidForgotPassword";
+import PaidResetPassword from "@/pages/PaidResetPassword";
 import PaidAccountSettings from "@/pages/PaidAccountSettings";
 import TrainingMaterials from "@/pages/TrainingMaterials";
 import NotFound from "@/pages/not-found";
@@ -40,6 +45,9 @@ function Router() {
       <Route path="/podcast" component={Podcast} />
       <Route path="/admin/login" component={Login} />
       <Route path="/admin/force-password-change" component={AdminForcePasswordChange} />
+      <Route path="/admin/forgot-password" component={AdminForgotPassword} />
+      <Route path="/admin/reset-password/:token" component={AdminResetPassword} />
+      <Route path="/admin/recover-username" component={AdminRecoverUsername} />
       <Route path="/admin/verify-2fa" component={Verify2FA} />
       <Route path="/admin/setup-2fa" component={Setup2FA} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
@@ -47,6 +55,8 @@ function Router() {
       <Route path="/admin/training-users" component={ManageTrainingUsers} />
       <Route path="/training/login" component={PaidLogin} />
       <Route path="/training/force-password-change" component={PaidForcePasswordChange} />
+      <Route path="/training/forgot-password" component={PaidForgotPassword} />
+      <Route path="/training/reset-password/:token" component={PaidResetPassword} />
       <Route path="/training/account-settings" component={PaidAccountSettings} />
       <Route path="/training" component={TrainingMaterials} />
       <Route component={NotFound} />

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 
@@ -105,6 +105,13 @@ export default function PaidLogin() {
             </Button>
           </form>
         </CardContent>
+        <CardFooter className="flex justify-center">
+          <div className="text-sm text-center text-muted-foreground">
+            <a href="/training/forgot-password" className="text-primary hover:underline" data-testid="link-forgot-password">
+              Forgot password?
+            </a>
+          </div>
+        </CardFooter>
       </Card>
     </div>
   );

@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -140,6 +140,17 @@ export default function Login() {
               </form>
             </Form>
           </CardContent>
+          <CardFooter className="flex flex-col gap-2">
+            <div className="text-sm text-center text-muted-foreground w-full">
+              <a href="/admin/forgot-password" className="text-primary hover:underline" data-testid="link-forgot-password">
+                Forgot password?
+              </a>
+              {" · "}
+              <a href="/admin/recover-username" className="text-primary hover:underline" data-testid="link-forgot-username">
+                Forgot username?
+              </a>
+            </div>
+          </CardFooter>
         </Card>
       </div>
     </>
