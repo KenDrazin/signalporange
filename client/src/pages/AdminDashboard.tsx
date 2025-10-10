@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { PenSquare, LogOut, Users } from "lucide-react";
+import { PenSquare, LogOut, Users, Settings } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { Switch } from "@/components/ui/switch";
 
@@ -138,6 +138,14 @@ export default function AdminDashboard() {
               <p className="text-muted-foreground mt-1">Create and manage blog posts</p>
             </div>
             <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setLocation("/admin/account-settings")}
+                data-testid="button-account-settings"
+              >
+                <Settings className="h-4 w-4 mr-2" />
+                Account Settings
+              </Button>
               <Button
                 variant="outline"
                 onClick={() => setLocation("/admin/training-users")}
