@@ -2,9 +2,11 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { requireAuth, requireTwoFactor } from "./auth";
+import { insertPostSchema } from "@shared/schema";
 import bcrypt from "bcryptjs";
 import speakeasy from "speakeasy";
 import QRCode from "qrcode";
+import { fromZodError } from "zod-validation-error";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -77,7 +79,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  app.get("/api/auth/setup-2fa", requireTwoFactor, async (req, res) => {
+  app.post("/api/auth/setup-2fa", requireTwoFactor, async (req, res) => {
     try {
       const user = await storage.getAdminUserByUsername(req.session.username!);
       if (!user) {
@@ -137,7 +139,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin routes
   app.post("/api/admin/posts", requireTwoFactor, async (req, res) => {
     try {
-      const post = await storage.createPost(req.body);
+      // Parse and validate date string
+      const dateString = req.body.date;
+      const parsedDate = new Date(dateString);
+      
+      // Check for invalid date
+      if (isNaN(parsedDate.getTime())) {
+        return res.status(400).json({ message: "Invalid date format" });
+      }
+
+      // Validate request body with Zod schema
+      const validationResult = insertPostSchema.safeParse({
+        ...req.body,
+        date: parsedDate,
+      });
+
+      if (!validationResult.success) {
+        const validationError = fromZodError(validationResult.error);
+        return res.status(400).json({ message: validationError.message });
+      }
+
+      const post = await storage.createPost(validationResult.data);
       res.json(post);
     } catch (error) {
       console.error("Create post error:", error);

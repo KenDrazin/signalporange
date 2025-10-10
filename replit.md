@@ -46,11 +46,43 @@ Preferred communication style: Simple, everyday language.
 
 **Data Layer**: Storage abstraction layer (`IStorage` interface) with `DbStorage` implementation using Drizzle ORM. This enables easy swapping of data sources while maintaining consistent API contracts.
 
+**Authentication & Security**: Secure admin authentication system for content management:
+- Session-based authentication with PostgreSQL session storage (connect-pg-simple)
+- Bcrypt password hashing with 10 salt rounds
+- TOTP-based two-factor authentication (2FA) using speakeasy library
+- Protected admin routes with middleware chain (requireAuth → requireTwoFactor)
+- SameSite='strict' cookies for CSRF protection
+- httpOnly and secure cookies in production
+- Input validation with Zod schemas on all admin endpoints
+- Date validation to prevent Invalid Date storage
+- SESSION_SECRET requirement enforced in production
+
+**Admin Routes**:
+- `POST /api/auth/login` - Username/password authentication
+- `POST /api/auth/verify-2fa` - TOTP verification
+- `POST /api/auth/setup-2fa` - Generate 2FA QR code (protected)
+- `POST /api/auth/enable-2fa` - Enable 2FA after verification
+- `POST /api/auth/logout` - Destroy session
+- `POST /api/admin/posts` - Create new blog post (protected with 2FA)
+
+**Admin Pages**:
+- `/admin/login` - Login page with username/password
+- `/admin/verify-2fa` - 2FA verification with TOTP code
+- `/admin/setup-2fa` - First-time 2FA setup with QR code
+- `/admin/dashboard` - Content management dashboard
+
 ### Database Schema
 
 **ORM**: Drizzle ORM with Neon serverless PostgreSQL adapter, configured for edge runtime compatibility.
 
 **Tables**:
+
+**Admin Users Table**:
+- id (serial, primary key)
+- username (text, unique)
+- passwordHash (text)
+- twoFactorSecret (text, nullable)
+- twoFactorEnabled (boolean, default false)
 
 **Posts Table**:
 - id (UUID, primary key)
@@ -133,6 +165,14 @@ Preferred communication style: Simple, everyday language.
   - @replit/vite-plugin-dev-banner
 - **esbuild**: Production bundling for server code
 - **drizzle-kit**: Database migrations and schema management
+
+### Authentication & Security
+- **bcryptjs**: Password hashing
+- **speakeasy**: TOTP-based 2FA
+- **qrcode**: QR code generation for 2FA setup
+- **express-session**: Session management
+- **connect-pg-simple**: PostgreSQL session store
+- **@types/passport**: Type definitions for authentication
 
 ### Forms & Validation
 - **React Hook Form**: Form state management

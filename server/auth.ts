@@ -1,9 +1,15 @@
 import { Request, Response, NextFunction } from "express";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
-import { db } from "./db";
+import pkg from "pg";
+const { Pool } = pkg;
 
 const PgSession = connectPg(session);
+
+// Create a separate PostgreSQL pool for sessions
+const sessionPool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
 
 declare module "express-session" {
   interface SessionData {
@@ -13,20 +19,26 @@ declare module "express-session" {
   }
 }
 
+// Ensure SESSION_SECRET is set in production
+if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
+  throw new Error('SESSION_SECRET environment variable must be set in production');
+}
+
 // Session configuration
 export const sessionMiddleware = session({
   store: new PgSession({
-    pool: db as any,
+    pool: sessionPool,
     tableName: 'session',
     createTableIfMissing: true,
   }),
-  secret: process.env.SESSION_SECRET || 'signal-orange-secret-change-in-production',
+  secret: process.env.SESSION_SECRET || 'dev-secret-change-in-production',
   resave: false,
   saveUninitialized: false,
   cookie: {
     secure: process.env.NODE_ENV === 'production',
     httpOnly: true,
     maxAge: 24 * 60 * 60 * 1000, // 24 hours
+    sameSite: 'strict', // CSRF protection
   },
 });
 

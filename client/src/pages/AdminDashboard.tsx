@@ -23,7 +23,7 @@ const createPostSchema = z.object({
   category: z.string().min(1, "Category is required"),
   slug: z.string().min(1, "Slug is required"),
   date: z.string().min(1, "Date is required"),
-  readTime: z.number().min(1, "Read time must be at least 1 minute"),
+  readTime: z.coerce.number().min(1, "Read time must be at least 1 minute"),
   tags: z.array(z.string()),
   featured: z.boolean().optional(),
 });
@@ -58,10 +58,13 @@ export default function AdminDashboard() {
       // Convert tags from input string to array
       const tags = tagsInput.split(',').map(t => t.trim()).filter(Boolean);
       
+      // Convert date string to ISO timestamp
+      const dateISO = new Date(data.date).toISOString();
+      
       const postData = {
         ...data,
         tags,
-        date: new Date(data.date),
+        date: dateISO,
       };
 
       const response = await fetch("/api/admin/posts", {
