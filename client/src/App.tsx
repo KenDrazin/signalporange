@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -14,6 +14,8 @@ import Projects from "@/pages/Projects";
 import Podcast from "@/pages/Podcast";
 import BlogPost from "@/pages/BlogPost";
 import ProjectDetail from "@/pages/ProjectDetail";
+import Login from "@/pages/Login";
+import Verify2FA from "@/pages/Verify2FA";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -27,8 +29,29 @@ function Router() {
       <Route path="/projects" component={Projects} />
       <Route path="/projects/:slug" component={ProjectDetail} />
       <Route path="/podcast" component={Podcast} />
+      <Route path="/admin/login" component={Login} />
+      <Route path="/admin/verify-2fa" component={Verify2FA} />
       <Route component={NotFound} />
     </Switch>
+  );
+}
+
+function Layout() {
+  const [location] = useLocation();
+  const isAdminRoute = location.startsWith("/admin");
+
+  if (isAdminRoute) {
+    return <Router />;
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <SiteHeader />
+      <main className="flex-1">
+        <Router />
+      </main>
+      <Footer />
+    </div>
   );
 }
 
@@ -37,13 +60,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <TooltipProvider>
-          <div className="min-h-screen flex flex-col">
-            <SiteHeader />
-            <main className="flex-1">
-              <Router />
-            </main>
-            <Footer />
-          </div>
+          <Layout />
           <Toaster />
         </TooltipProvider>
       </ThemeProvider>
