@@ -37,6 +37,7 @@ export const adminUsers = pgTable("admin_users", {
   passwordHash: text("password_hash").notNull(),
   twoFactorSecret: text("two_factor_secret"),
   twoFactorEnabled: boolean("two_factor_enabled").default(false),
+  firstLogin: boolean("first_login").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -46,6 +47,7 @@ export const paidUsers = pgTable("paid_users", {
   passwordHash: text("password_hash").notNull(),
   name: text("name").notNull(),
   isPaid: boolean("is_paid").default(true),
+  firstLogin: boolean("first_login").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
