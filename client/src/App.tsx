@@ -19,8 +19,10 @@ import Verify2FA from "@/pages/Verify2FA";
 import Setup2FA from "@/pages/Setup2FA";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminAccountSettings from "@/pages/AdminAccountSettings";
+import AdminForcePasswordChange from "@/pages/AdminForcePasswordChange";
 import ManageTrainingUsers from "@/pages/ManageTrainingUsers";
 import PaidLogin from "@/pages/PaidLogin";
+import PaidForcePasswordChange from "@/pages/PaidForcePasswordChange";
 import TrainingMaterials from "@/pages/TrainingMaterials";
 import NotFound from "@/pages/not-found";
 
@@ -36,12 +38,14 @@ function Router() {
       <Route path="/projects/:slug" component={ProjectDetail} />
       <Route path="/podcast" component={Podcast} />
       <Route path="/admin/login" component={Login} />
+      <Route path="/admin/force-password-change" component={AdminForcePasswordChange} />
       <Route path="/admin/verify-2fa" component={Verify2FA} />
       <Route path="/admin/setup-2fa" component={Setup2FA} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
       <Route path="/admin/account-settings" component={AdminAccountSettings} />
       <Route path="/admin/training-users" component={ManageTrainingUsers} />
       <Route path="/training/login" component={PaidLogin} />
+      <Route path="/training/force-password-change" component={PaidForcePasswordChange} />
       <Route path="/training" component={TrainingMaterials} />
       <Route component={NotFound} />
     </Switch>

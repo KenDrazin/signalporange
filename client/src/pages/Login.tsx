@@ -46,7 +46,10 @@ export default function Login() {
         throw new Error(result.message || "Login failed");
       }
 
-      if (result.requiresTwoFactor) {
+      if (result.requiresPasswordChange) {
+        // Redirect to forced password change page
+        setLocation("/admin/force-password-change");
+      } else if (result.requiresTwoFactor) {
         // Redirect to 2FA verification page
         setLocation("/admin/verify-2fa");
       } else {

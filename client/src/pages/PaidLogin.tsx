@@ -35,6 +35,12 @@ export default function PaidLogin() {
         return;
       }
 
+      if (data.requiresPasswordChange) {
+        // Redirect to forced password change page
+        setLocation("/training/force-password-change");
+        return;
+      }
+
       toast({
         title: "Login Successful",
         description: `Welcome back, ${data.user.name}!`,
