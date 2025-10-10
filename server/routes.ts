@@ -28,6 +28,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       req.session.userId = user.id;
       req.session.username = user.username;
 
+      // Check if this is first login
+      if (user.firstLogin) {
+        req.session.requiresPasswordChange = true;
+        return res.json({ requiresPasswordChange: true });
+      }
+
       // Check if 2FA is enabled
       if (user.twoFactorEnabled) {
         req.session.requiresTwoFactor = true;
@@ -209,6 +215,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true, message: "Password updated successfully" });
     } catch (error) {
       console.error("Change password error:", error);
+      res.status(500).json({ message: "Failed to update password" });
+    }
+  });
+
+  // Forced password change for first-time admin login
+  app.post("/api/auth/force-password-change", requireAuth, async (req, res) => {
+    try {
+      const { newPassword } = req.body;
+      const userId = req.session.userId!;
+
+      if (!newPassword) {
+        return res.status(400).json({ message: "New password is required" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+
+      // Get current user
+      const user = await storage.getAdminUserById(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Hash new password
+      const newPasswordHash = await bcrypt.hash(newPassword, 10);
+
+      // Update password and set firstLogin to false
+      await storage.updateAdminPassword(userId, newPasswordHash);
+      await storage.updateAdminFirstLogin(userId, false);
+
+      // Clear password change requirement
+      req.session.requiresPasswordChange = false;
+
+      res.json({ success: true, message: "Password updated successfully" });
+    } catch (error) {
+      console.error("Force password change error:", error);
+      res.status(500).json({ message: "Failed to update password" });
+    }
+  });
+
+  // Forced password change for first-time paid user login
+  app.post("/api/paid-auth/force-password-change", requireAuth, async (req, res) => {
+    try {
+      const { newPassword } = req.body;
+      const userId = req.session.paidUserId!;
+
+      if (!newPassword) {
+        return res.status(400).json({ message: "New password is required" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+
+      // Get current user
+      const user = await storage.getPaidUserById(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Hash new password
+      const newPasswordHash = await bcrypt.hash(newPassword, 10);
+
+      // Update password and set firstLogin to false
+      await storage.updatePaidUserPassword(userId, newPasswordHash);
+      await storage.updatePaidUserFirstLogin(userId, false);
+
+      // Clear password change requirement
+      req.session.paidRequiresPasswordChange = false;
+
+      res.json({ success: true, message: "Password updated successfully" });
+    } catch (error) {
+      console.error("Force password change error:", error);
       res.status(500).json({ message: "Failed to update password" });
     }
   });
@@ -405,6 +485,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Set session data
       req.session.paidUserId = user.id;
       req.session.paidUserEmail = user.email;
+
+      // Check if this is first login
+      if (user.firstLogin) {
+        req.session.paidRequiresPasswordChange = true;
+        return res.json({ requiresPasswordChange: true });
+      }
 
       res.json({ 
         success: true, 

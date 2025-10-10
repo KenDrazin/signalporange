@@ -23,10 +23,14 @@ export interface IStorage {
   updateAdminUser2FA(userId: string, secret: string, enabled: boolean): Promise<void>;
   updateAdminUsername(userId: string, newUsername: string): Promise<void>;
   updateAdminPassword(userId: string, newPasswordHash: string): Promise<void>;
+  updateAdminFirstLogin(userId: string, firstLogin: boolean): Promise<void>;
 
   // Paid Users
   getPaidUserByEmail(email: string): Promise<PaidUser | undefined>;
+  getPaidUserById(userId: string): Promise<PaidUser | undefined>;
   createPaidUser(user: InsertPaidUser): Promise<PaidUser>;
+  updatePaidUserPassword(userId: string, newPasswordHash: string): Promise<void>;
+  updatePaidUserFirstLogin(userId: string, firstLogin: boolean): Promise<void>;
 
   // Training Materials
   getAllTrainingMaterials(): Promise<TrainingMaterial[]>;
@@ -145,15 +149,38 @@ export class DbStorage implements IStorage {
       .where(eq(adminUsers.id, userId));
   }
 
+  async updateAdminFirstLogin(userId: string, firstLogin: boolean): Promise<void> {
+    await db.update(adminUsers)
+      .set({ firstLogin })
+      .where(eq(adminUsers.id, userId));
+  }
+
   // Paid Users
   async getPaidUserByEmail(email: string): Promise<PaidUser | undefined> {
     const result = await db.select().from(paidUsers).where(eq(paidUsers.email, email)).limit(1);
     return result[0];
   }
 
+  async getPaidUserById(userId: string): Promise<PaidUser | undefined> {
+    const result = await db.select().from(paidUsers).where(eq(paidUsers.id, userId)).limit(1);
+    return result[0];
+  }
+
   async createPaidUser(user: InsertPaidUser): Promise<PaidUser> {
     const result = await db.insert(paidUsers).values(user).returning();
     return result[0];
+  }
+
+  async updatePaidUserPassword(userId: string, newPasswordHash: string): Promise<void> {
+    await db.update(paidUsers)
+      .set({ passwordHash: newPasswordHash })
+      .where(eq(paidUsers.id, userId));
+  }
+
+  async updatePaidUserFirstLogin(userId: string, firstLogin: boolean): Promise<void> {
+    await db.update(paidUsers)
+      .set({ firstLogin })
+      .where(eq(paidUsers.id, userId));
   }
 
   // Training Materials
