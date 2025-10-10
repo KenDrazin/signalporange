@@ -134,7 +134,7 @@ export default function Home() {
               data-testid="button-training-login" 
               className="gap-2 bg-[var(--crab-500)] hover:bg-[var(--crab-600)] text-white"
             >
-              Access Training Portal <ArrowRight className="h-4 w-4" />
+              Login <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>
         </div>
