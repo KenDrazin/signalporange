@@ -11,6 +11,8 @@ export interface IStorage {
   getFeaturedPosts(): Promise<Post[]>;
   searchPosts(query: string, category?: string, page?: number, pageSize?: number): Promise<{ posts: Post[]; total: number }>;
   createPost(post: InsertPost): Promise<Post>;
+  updatePost(id: string, post: Partial<InsertPost>): Promise<Post>;
+  deletePost(id: string): Promise<void>;
   
   // Projects
   getAllProjects(page?: number, pageSize?: number): Promise<{ projects: Project[]; total: number }>;
@@ -18,19 +20,26 @@ export interface IStorage {
   
   // Admin Users
   getAdminUserByUsername(username: string): Promise<AdminUser | undefined>;
+  getAdminUserByEmail(email: string): Promise<AdminUser | undefined>;
   getAdminUserById(userId: string): Promise<AdminUser | undefined>;
+  getAdminUserByResetToken(token: string): Promise<AdminUser | undefined>;
   createAdminUser(user: InsertAdminUser): Promise<AdminUser>;
   updateAdminUser2FA(userId: string, secret: string, enabled: boolean): Promise<void>;
   updateAdminUsername(userId: string, newUsername: string): Promise<void>;
   updateAdminPassword(userId: string, newPasswordHash: string): Promise<void>;
   updateAdminFirstLogin(userId: string, firstLogin: boolean): Promise<void>;
+  setAdminResetToken(userId: string, token: string, expiry: Date): Promise<void>;
+  clearAdminResetToken(userId: string): Promise<void>;
 
   // Paid Users
   getPaidUserByEmail(email: string): Promise<PaidUser | undefined>;
   getPaidUserById(userId: string): Promise<PaidUser | undefined>;
+  getPaidUserByResetToken(token: string): Promise<PaidUser | undefined>;
   createPaidUser(user: InsertPaidUser): Promise<PaidUser>;
   updatePaidUserPassword(userId: string, newPasswordHash: string): Promise<void>;
   updatePaidUserFirstLogin(userId: string, firstLogin: boolean): Promise<void>;
+  setPaidUserResetToken(userId: string, token: string, expiry: Date): Promise<void>;
+  clearPaidUserResetToken(userId: string): Promise<void>;
 
   // Training Materials
   getAllTrainingMaterials(): Promise<TrainingMaterial[]>;
@@ -197,6 +206,70 @@ export class DbStorage implements IStorage {
   async createTrainingMaterial(material: InsertTrainingMaterial): Promise<TrainingMaterial> {
     const result = await db.insert(trainingMaterials).values(material).returning();
     return result[0];
+  }
+
+  // Post Management
+  async updatePost(id: string, post: Partial<InsertPost>): Promise<Post> {
+    const result = await db.update(posts)
+      .set(post)
+      .where(eq(posts.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deletePost(id: string): Promise<void> {
+    await db.delete(posts).where(eq(posts.id, id));
+  }
+
+  // Admin Password Reset
+  async getAdminUserByEmail(email: string): Promise<AdminUser | undefined> {
+    const result = await db.select().from(adminUsers).where(eq(adminUsers.email, email)).limit(1);
+    return result[0];
+  }
+
+  async getAdminUserByResetToken(token: string): Promise<AdminUser | undefined> {
+    const result = await db.select().from(adminUsers)
+      .where(and(
+        eq(adminUsers.resetToken, token),
+        sql`${adminUsers.resetTokenExpiry} > NOW()`
+      ))
+      .limit(1);
+    return result[0];
+  }
+
+  async setAdminResetToken(userId: string, token: string, expiry: Date): Promise<void> {
+    await db.update(adminUsers)
+      .set({ resetToken: token, resetTokenExpiry: expiry })
+      .where(eq(adminUsers.id, userId));
+  }
+
+  async clearAdminResetToken(userId: string): Promise<void> {
+    await db.update(adminUsers)
+      .set({ resetToken: null, resetTokenExpiry: null })
+      .where(eq(adminUsers.id, userId));
+  }
+
+  // Paid User Password Reset
+  async getPaidUserByResetToken(token: string): Promise<PaidUser | undefined> {
+    const result = await db.select().from(paidUsers)
+      .where(and(
+        eq(paidUsers.resetToken, token),
+        sql`${paidUsers.resetTokenExpiry} > NOW()`
+      ))
+      .limit(1);
+    return result[0];
+  }
+
+  async setPaidUserResetToken(userId: string, token: string, expiry: Date): Promise<void> {
+    await db.update(paidUsers)
+      .set({ resetToken: token, resetTokenExpiry: expiry })
+      .where(eq(paidUsers.id, userId));
+  }
+
+  async clearPaidUserResetToken(userId: string): Promise<void> {
+    await db.update(paidUsers)
+      .set({ resetToken: null, resetTokenExpiry: null })
+      .where(eq(paidUsers.id, userId));
   }
 }
 
