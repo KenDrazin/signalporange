@@ -7,6 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Lock } from "lucide-react";
@@ -107,9 +108,8 @@ export default function PaidAccountSettings() {
                         <FormItem>
                           <FormLabel>Current Password</FormLabel>
                           <FormControl>
-                            <Input
+                            <PasswordInput
                               {...field}
-                              type="password"
                               placeholder="Enter current password"
                               disabled={changePasswordMutation.isPending}
                               data-testid="input-current-password"
@@ -126,9 +126,8 @@ export default function PaidAccountSettings() {
                         <FormItem>
                           <FormLabel>New Password</FormLabel>
                           <FormControl>
-                            <Input
+                            <PasswordInput
                               {...field}
-                              type="password"
                               placeholder="Enter new password"
                               disabled={changePasswordMutation.isPending}
                               data-testid="input-new-password"
@@ -148,9 +147,8 @@ export default function PaidAccountSettings() {
                         <FormItem>
                           <FormLabel>Confirm Password</FormLabel>
                           <FormControl>
-                            <Input
+                            <PasswordInput
                               {...field}
-                              type="password"
                               placeholder="Confirm new password"
                               disabled={changePasswordMutation.isPending}
                               data-testid="input-confirm-password"
