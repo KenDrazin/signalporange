@@ -1,61 +1,61 @@
-import { useState } from "react";
 import { useLocation } from "wouter";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft } from "lucide-react";
+import { createPaidUserSchema, type CreatePaidUser } from "@shared/schema";
 
 export default function ManageTrainingUsers() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setIsLoading(true);
+  const form = useForm<CreatePaidUser>({
+    resolver: zodResolver(createPaidUserSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+      name: "",
+    },
+  });
 
-    try {
+  const createUserMutation = useMutation({
+    mutationFn: async (data: CreatePaidUser) => {
       const response = await fetch("/api/admin/training-users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, name }),
+        body: JSON.stringify(data),
       });
 
       if (!response.ok) {
-        const data = await response.json();
-        toast({
-          title: "Error",
-          description: data.message || "Failed to create user",
-          variant: "destructive",
-        });
-        return;
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to create user");
       }
 
-      const data = await response.json();
-
+      return response.json();
+    },
+    onSuccess: (data) => {
       toast({
         title: "Success",
         description: `Training user ${data.user.name} created successfully!`,
       });
-
-      // Clear form
-      setEmail("");
-      setPassword("");
-      setName("");
-    } catch (error) {
+      form.reset();
+    },
+    onError: (error: Error) => {
       toast({
         title: "Error",
-        description: "An error occurred. Please try again.",
+        description: error.message,
         variant: "destructive",
       });
-    } finally {
-      setIsLoading(false);
-    }
+    },
+  });
+
+  function onSubmit(data: CreatePaidUser) {
+    createUserMutation.mutate(data);
   }
 
   return (
@@ -87,56 +87,77 @@ export default function ManageTrainingUsers() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Full Name</Label>
-                <Input
-                  id="name"
-                  type="text"
-                  placeholder="John Doe"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  data-testid="input-name"
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Name</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="John Doe"
+                          disabled={createUserMutation.isPending}
+                          data-testid="input-name"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="user@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  data-testid="input-email"
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email Address</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="email"
+                          placeholder="user@example.com"
+                          disabled={createUserMutation.isPending}
+                          data-testid="input-email"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="Create a secure password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength={6}
-                  data-testid="input-password"
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="password"
+                          placeholder="Create a secure password"
+                          disabled={createUserMutation.isPending}
+                          data-testid="input-password"
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Minimum 6 characters. Share this password with the user.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-                <p className="text-sm text-muted-foreground">
-                  Minimum 6 characters. Share this password with the user.
-                </p>
-              </div>
-              <Button 
-                type="submit" 
-                className="w-full" 
-                disabled={isLoading}
-                data-testid="button-create-user"
-              >
-                {isLoading ? "Creating User..." : "Create Training User"}
-              </Button>
-            </form>
+                <Button 
+                  type="submit" 
+                  className="w-full" 
+                  disabled={createUserMutation.isPending}
+                  data-testid="button-create-user"
+                >
+                  {createUserMutation.isPending ? "Creating User..." : "Create Training User"}
+                </Button>
+              </form>
+            </Form>
           </CardContent>
         </Card>
       </div>
