@@ -7,6 +7,8 @@ import bcrypt from "bcryptjs";
 import speakeasy from "speakeasy";
 import QRCode from "qrcode";
 import { fromZodError } from "zod-validation-error";
+import crypto from "crypto";
+import { sendPasswordResetEmail, sendUsernameRecoveryEmail } from "./email";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -298,6 +300,162 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Password Reset Routes - Admin
+  app.post("/api/auth/forgot-password", async (req, res) => {
+    try {
+      const { email } = req.body;
+
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      const user = await storage.getAdminUserByEmail(email);
+      
+      // Always return success to prevent email enumeration
+      if (!user) {
+        return res.json({ message: "If an account with that email exists, a password reset link has been sent" });
+      }
+
+      // Generate reset token
+      const resetToken = crypto.randomBytes(32).toString('hex');
+      const hashedToken = crypto.createHash('sha256').update(resetToken).digest('hex');
+      const tokenExpiry = new Date(Date.now() + 3600000); // 1 hour
+
+      // Save hashed token to database
+      await storage.setAdminResetToken(user.id, hashedToken, tokenExpiry);
+
+      // Send email with plain token
+      await sendPasswordResetEmail(email, resetToken, 'admin');
+
+      res.json({ message: "If an account with that email exists, a password reset link has been sent" });
+    } catch (error) {
+      console.error("Forgot password error:", error);
+      res.status(500).json({ message: "Failed to process password reset request" });
+    }
+  });
+
+  app.post("/api/auth/reset-password/:token", async (req, res) => {
+    try {
+      const { token } = req.params;
+      const { newPassword } = req.body;
+
+      if (!newPassword || newPassword.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+
+      // Hash the token from URL to match database
+      const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+
+      // Find user with valid token
+      const user = await storage.getAdminUserByResetToken(hashedToken);
+      if (!user) {
+        return res.status(400).json({ message: "Invalid or expired reset token" });
+      }
+
+      // Hash new password
+      const newPasswordHash = await bcrypt.hash(newPassword, 10);
+
+      // Update password and clear reset token
+      await storage.updateAdminPassword(user.id, newPasswordHash);
+      await storage.clearAdminResetToken(user.id);
+
+      res.json({ message: "Password reset successful. You can now log in with your new password." });
+    } catch (error) {
+      console.error("Reset password error:", error);
+      res.status(500).json({ message: "Failed to reset password" });
+    }
+  });
+
+  app.post("/api/auth/recover-username", async (req, res) => {
+    try {
+      const { email } = req.body;
+
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      const user = await storage.getAdminUserByEmail(email);
+      
+      // Always return success to prevent email enumeration
+      if (!user) {
+        return res.json({ message: "If an account with that email exists, the username has been sent" });
+      }
+
+      await sendUsernameRecoveryEmail(email, user.username);
+
+      res.json({ message: "If an account with that email exists, the username has been sent" });
+    } catch (error) {
+      console.error("Recover username error:", error);
+      res.status(500).json({ message: "Failed to recover username" });
+    }
+  });
+
+  // Password Reset Routes - Paid Users
+  app.post("/api/paid-auth/forgot-password", async (req, res) => {
+    try {
+      const { email } = req.body;
+
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      const user = await storage.getPaidUserByEmail(email);
+      
+      // Always return success to prevent email enumeration
+      if (!user) {
+        return res.json({ message: "If an account with that email exists, a password reset link has been sent" });
+      }
+
+      // Generate reset token
+      const resetToken = crypto.randomBytes(32).toString('hex');
+      const hashedToken = crypto.createHash('sha256').update(resetToken).digest('hex');
+      const tokenExpiry = new Date(Date.now() + 3600000); // 1 hour
+
+      // Save hashed token to database
+      await storage.setPaidUserResetToken(user.id, hashedToken, tokenExpiry);
+
+      // Send email with plain token
+      await sendPasswordResetEmail(email, resetToken, 'paid');
+
+      res.json({ message: "If an account with that email exists, a password reset link has been sent" });
+    } catch (error) {
+      console.error("Forgot password error:", error);
+      res.status(500).json({ message: "Failed to process password reset request" });
+    }
+  });
+
+  app.post("/api/paid-auth/reset-password/:token", async (req, res) => {
+    try {
+      const { token } = req.params;
+      const { newPassword } = req.body;
+
+      if (!newPassword || newPassword.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+
+      // Hash the token from URL to match database
+      const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+
+      // Find user with valid token
+      const user = await storage.getPaidUserByResetToken(hashedToken);
+      if (!user) {
+        return res.status(400).json({ message: "Invalid or expired reset token" });
+      }
+
+      // Hash new password
+      const newPasswordHash = await bcrypt.hash(newPassword, 10);
+
+      // Update password and clear reset token
+      await storage.updatePaidUserPassword(user.id, newPasswordHash);
+      await storage.clearPaidUserResetToken(user.id);
+
+      res.json({ message: "Password reset successful. You can now log in with your new password." });
+    } catch (error) {
+      console.error("Reset password error:", error);
+      res.status(500).json({ message: "Failed to reset password" });
+    }
+  });
+
   // Admin routes
   app.post("/api/admin/posts", requireTwoFactor, async (req, res) => {
     try {
@@ -326,6 +484,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Create post error:", error);
       res.status(500).json({ message: "Failed to create post" });
+    }
+  });
+
+  app.put("/api/admin/posts/:id", requireTwoFactor, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Parse and validate date string if provided
+      const updatedData = { ...req.body };
+      if (updatedData.date) {
+        const parsedDate = new Date(updatedData.date);
+        if (isNaN(parsedDate.getTime())) {
+          return res.status(400).json({ message: "Invalid date format" });
+        }
+        updatedData.date = parsedDate;
+      }
+
+      // Validate request body with Zod schema (partial)
+      const validationResult = insertPostSchema.partial().safeParse(updatedData);
+
+      if (!validationResult.success) {
+        const validationError = fromZodError(validationResult.error);
+        return res.status(400).json({ message: validationError.message });
+      }
+
+      const post = await storage.updatePost(id, validationResult.data);
+      res.json(post);
+    } catch (error) {
+      console.error("Update post error:", error);
+      res.status(500).json({ message: "Failed to update post" });
+    }
+  });
+
+  app.delete("/api/admin/posts/:id", requireTwoFactor, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deletePost(id);
+      res.json({ success: true, message: "Post deleted successfully" });
+    } catch (error) {
+      console.error("Delete post error:", error);
+      res.status(500).json({ message: "Failed to delete post" });
     }
   });
 
