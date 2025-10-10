@@ -24,7 +24,6 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
           size="icon"
           className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
           onClick={() => setShowPassword(!showPassword)}
-          tabIndex={-1}
           data-testid="button-toggle-password"
         >
           {showPassword ? (
