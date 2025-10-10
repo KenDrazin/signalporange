@@ -16,8 +16,10 @@ declare module "express-session" {
     userId?: string;
     username?: string;
     requiresTwoFactor?: boolean;
+    requiresPasswordChange?: boolean;
     paidUserId?: string;
     paidUserEmail?: string;
+    paidRequiresPasswordChange?: boolean;
   }
 }
 

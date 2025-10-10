@@ -257,8 +257,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Forced password change for first-time paid user login
-  app.post("/api/paid-auth/force-password-change", requireAuth, async (req, res) => {
+  app.post("/api/paid-auth/force-password-change", async (req, res) => {
     try {
+      // Check if paid user is logged in
+      if (!req.session.paidUserId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
       const { newPassword } = req.body;
       const userId = req.session.paidUserId!;
 
