@@ -1,8 +1,150 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { requireAuth, requireTwoFactor } from "./auth";
+import bcrypt from "bcryptjs";
+import speakeasy from "speakeasy";
+import QRCode from "qrcode";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Authentication routes
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      const user = await storage.getAdminUserByUsername(username);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      const isValidPassword = await bcrypt.compare(password, user.passwordHash);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Set session data
+      req.session.userId = user.id;
+      req.session.username = user.username;
+
+      // Check if 2FA is enabled
+      if (user.twoFactorEnabled) {
+        req.session.requiresTwoFactor = true;
+        return res.json({ requiresTwoFactor: true });
+      }
+
+      res.json({ success: true, requiresTwoFactor: false });
+    } catch (error) {
+      console.error("Login error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/auth/verify-2fa", requireAuth, async (req, res) => {
+    try {
+      const { code } = req.body;
+      const userId = req.session.userId!;
+
+      const user = await storage.getAdminUserByUsername(req.session.username!);
+      if (!user || !user.twoFactorSecret) {
+        return res.status(400).json({ message: "2FA not configured" });
+      }
+
+      const verified = speakeasy.totp.verify({
+        secret: user.twoFactorSecret,
+        encoding: 'base32',
+        token: code,
+      });
+
+      if (!verified) {
+        return res.status(401).json({ message: "Invalid code" });
+      }
+
+      // 2FA verified, remove the requirement flag
+      req.session.requiresTwoFactor = false;
+      res.json({ success: true });
+    } catch (error) {
+      console.error("2FA verification error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: "Logout failed" });
+      }
+      res.json({ success: true });
+    });
+  });
+
+  app.get("/api/auth/setup-2fa", requireTwoFactor, async (req, res) => {
+    try {
+      const user = await storage.getAdminUserByUsername(req.session.username!);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Generate secret
+      const secret = speakeasy.generateSecret({
+        name: `Signal Orange (${user.username})`,
+      });
+
+      // Save secret to database
+      await storage.updateAdminUser2FA(user.id, secret.base32, false);
+
+      // Generate QR code
+      const qrCodeUrl = await QRCode.toDataURL(secret.otpauth_url!);
+
+      res.json({
+        secret: secret.base32,
+        qrCode: qrCodeUrl,
+      });
+    } catch (error) {
+      console.error("2FA setup error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/auth/enable-2fa", requireTwoFactor, async (req, res) => {
+    try {
+      const { code } = req.body;
+      const user = await storage.getAdminUserByUsername(req.session.username!);
+      
+      if (!user || !user.twoFactorSecret) {
+        return res.status(400).json({ message: "2FA not set up" });
+      }
+
+      // Verify the code
+      const verified = speakeasy.totp.verify({
+        secret: user.twoFactorSecret,
+        encoding: 'base32',
+        token: code,
+      });
+
+      if (!verified) {
+        return res.status(401).json({ message: "Invalid code" });
+      }
+
+      // Enable 2FA
+      await storage.updateAdminUser2FA(user.id, user.twoFactorSecret, true);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("2FA enable error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Admin routes
+  app.post("/api/admin/posts", requireTwoFactor, async (req, res) => {
+    try {
+      const post = await storage.createPost(req.body);
+      res.json(post);
+    } catch (error) {
+      console.error("Create post error:", error);
+      res.status(500).json({ message: "Failed to create post" });
+    }
+  });
+
   // Posts routes
   app.get("/api/posts", async (req, res) => {
     try {
