@@ -1,6 +1,6 @@
-import { type Post, type InsertPost, type Project, type InsertProject, type AdminUser, type InsertAdminUser } from "@shared/schema";
+import { type Post, type InsertPost, type Project, type InsertProject, type AdminUser, type InsertAdminUser, type PaidUser, type InsertPaidUser, type TrainingMaterial, type InsertTrainingMaterial } from "@shared/schema";
 import { db } from "./db";
-import { posts, projects, adminUsers } from "@shared/schema";
+import { posts, projects, adminUsers, paidUsers, trainingMaterials } from "@shared/schema";
 import { eq, desc, and, or, like, sql } from "drizzle-orm";
 
 export interface IStorage {
@@ -20,6 +20,15 @@ export interface IStorage {
   getAdminUserByUsername(username: string): Promise<AdminUser | undefined>;
   createAdminUser(user: InsertAdminUser): Promise<AdminUser>;
   updateAdminUser2FA(userId: string, secret: string, enabled: boolean): Promise<void>;
+
+  // Paid Users
+  getPaidUserByEmail(email: string): Promise<PaidUser | undefined>;
+  createPaidUser(user: InsertPaidUser): Promise<PaidUser>;
+
+  // Training Materials
+  getAllTrainingMaterials(): Promise<TrainingMaterial[]>;
+  getTrainingMaterialsByCategory(category: string): Promise<TrainingMaterial[]>;
+  createTrainingMaterial(material: InsertTrainingMaterial): Promise<TrainingMaterial>;
 }
 
 export class DbStorage implements IStorage {
@@ -114,6 +123,33 @@ export class DbStorage implements IStorage {
     await db.update(adminUsers)
       .set({ twoFactorSecret: secret, twoFactorEnabled: enabled })
       .where(eq(adminUsers.id, userId));
+  }
+
+  // Paid Users
+  async getPaidUserByEmail(email: string): Promise<PaidUser | undefined> {
+    const result = await db.select().from(paidUsers).where(eq(paidUsers.email, email)).limit(1);
+    return result[0];
+  }
+
+  async createPaidUser(user: InsertPaidUser): Promise<PaidUser> {
+    const result = await db.insert(paidUsers).values(user).returning();
+    return result[0];
+  }
+
+  // Training Materials
+  async getAllTrainingMaterials(): Promise<TrainingMaterial[]> {
+    return await db.select().from(trainingMaterials).orderBy(desc(trainingMaterials.createdAt));
+  }
+
+  async getTrainingMaterialsByCategory(category: string): Promise<TrainingMaterial[]> {
+    return await db.select().from(trainingMaterials)
+      .where(eq(trainingMaterials.category, category))
+      .orderBy(desc(trainingMaterials.createdAt));
+  }
+
+  async createTrainingMaterial(material: InsertTrainingMaterial): Promise<TrainingMaterial> {
+    const result = await db.insert(trainingMaterials).values(material).returning();
+    return result[0];
   }
 }
 
