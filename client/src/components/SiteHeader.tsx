@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { Moon, Sun, Menu } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 
 export function SiteHeader() {
@@ -14,6 +15,7 @@ export function SiteHeader() {
     { label: "Tech Blog", href: "/blog/tech" },
     { label: "Personal Blog", href: "/blog/personal" },
     { label: "Projects", href: "/projects" },
+    { label: "Podcast", href: "/podcast", badge: "Coming Soon" },
   ];
 
   const isActive = (href: string) => location === href;
@@ -38,13 +40,18 @@ export function SiteHeader() {
                 key={item.href} 
                 href={item.href}
                 data-testid={`link-nav-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors hover-elevate active-elevate-2 ${
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors hover-elevate active-elevate-2 flex items-center gap-2 ${
                   isActive(item.href)
                     ? "text-primary"
                     : "text-muted-foreground"
                 }`}
               >
                 {item.label}
+                {item.badge && (
+                  <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
+                    {item.badge}
+                  </Badge>
+                )}
               </Link>
             ))}
           </nav>
@@ -86,13 +93,18 @@ export function SiteHeader() {
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   data-testid={`link-mobile-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
-                  className={`px-4 py-3 rounded-md text-sm font-medium transition-colors hover-elevate active-elevate-2 ${
+                  className={`px-4 py-3 rounded-md text-sm font-medium transition-colors hover-elevate active-elevate-2 flex items-center gap-2 ${
                     isActive(item.href)
                       ? "text-primary"
                       : "text-muted-foreground"
                   }`}
                 >
                   {item.label}
+                  {item.badge && (
+                    <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
+                      {item.badge}
+                    </Badge>
+                  )}
                 </Link>
               ))}
             </div>

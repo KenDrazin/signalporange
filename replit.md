@@ -34,6 +34,16 @@ Preferred communication style: Simple, everyday language.
 - `GET /api/projects` - List of all projects
 - `GET /api/projects/:slug` - Individual project details
 
+**Pages**:
+- `/` - Homepage with featured posts
+- `/about` - About Me page
+- `/blog/tech` - Tech Blog listing
+- `/blog/personal` - Personal Blog listing
+- `/blog/:category/:slug` - Individual blog post
+- `/projects` - Projects listing
+- `/projects/:slug` - Individual project detail
+- `/podcast` - Podcast coming soon page (shows in nav with "Coming Soon" badge)
+
 **Data Layer**: Storage abstraction layer (`IStorage` interface) with `DbStorage` implementation using Drizzle ORM. This enables easy swapping of data sources while maintaining consistent API contracts.
 
 ### Database Schema
@@ -70,6 +80,7 @@ Preferred communication style: Simple, everyday language.
 - Tech Blog posts (CX AI, contact centers, leadership, vendor comparisons)
 - Personal Blog posts (productivity, travel, gear reviews)
 - Projects (professional work showcasing metrics and outcomes)
+- Podcast (coming soon page with notification signup)
 
 **Search & Discovery**: Client-side search implemented using text filtering across titles, excerpts, and tags. Scoped within category pages (Tech Blog vs Personal Blog).
 

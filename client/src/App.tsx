@@ -11,6 +11,7 @@ import About from "@/pages/About";
 import TechBlog from "@/pages/TechBlog";
 import PersonalBlog from "@/pages/PersonalBlog";
 import Projects from "@/pages/Projects";
+import Podcast from "@/pages/Podcast";
 import BlogPost from "@/pages/BlogPost";
 import ProjectDetail from "@/pages/ProjectDetail";
 import NotFound from "@/pages/not-found";
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/blog/:category/:slug" component={BlogPost} />
       <Route path="/projects" component={Projects} />
       <Route path="/projects/:slug" component={ProjectDetail} />
+      <Route path="/podcast" component={Podcast} />
       <Route component={NotFound} />
     </Switch>
   );
