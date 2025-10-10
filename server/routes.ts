@@ -136,6 +136,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin account management routes
+  app.post("/api/admin/change-username", requireTwoFactor, async (req, res) => {
+    try {
+      const { currentPassword, newUsername } = req.body;
+      const userId = req.session.userId!;
+
+      if (!currentPassword || !newUsername) {
+        return res.status(400).json({ message: "Current password and new username are required" });
+      }
+
+      // Get current user
+      const user = await storage.getAdminUserById(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Verify current password
+      const isValidPassword = await bcrypt.compare(currentPassword, user.passwordHash);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid current password" });
+      }
+
+      // Check if username already exists
+      const existingUser = await storage.getAdminUserByUsername(newUsername);
+      if (existingUser && existingUser.id !== userId) {
+        return res.status(409).json({ message: "Username already exists" });
+      }
+
+      // Update username
+      await storage.updateAdminUsername(userId, newUsername);
+      req.session.username = newUsername;
+
+      res.json({ success: true, message: "Username updated successfully" });
+    } catch (error) {
+      console.error("Change username error:", error);
+      res.status(500).json({ message: "Failed to update username" });
+    }
+  });
+
+  app.post("/api/admin/change-password", requireTwoFactor, async (req, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      const userId = req.session.userId!;
+
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Current password and new password are required" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "New password must be at least 6 characters" });
+      }
+
+      // Get current user
+      const user = await storage.getAdminUserById(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Verify current password
+      const isValidPassword = await bcrypt.compare(currentPassword, user.passwordHash);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid current password" });
+      }
+
+      // Hash new password
+      const newPasswordHash = await bcrypt.hash(newPassword, 10);
+
+      // Update password
+      await storage.updateAdminPassword(userId, newPasswordHash);
+
+      res.json({ success: true, message: "Password updated successfully" });
+    } catch (error) {
+      console.error("Change password error:", error);
+      res.status(500).json({ message: "Failed to update password" });
+    }
+  });
+
   // Admin routes
   app.post("/api/admin/posts", requireTwoFactor, async (req, res) => {
     try {

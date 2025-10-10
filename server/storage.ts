@@ -18,8 +18,11 @@ export interface IStorage {
   
   // Admin Users
   getAdminUserByUsername(username: string): Promise<AdminUser | undefined>;
+  getAdminUserById(userId: string): Promise<AdminUser | undefined>;
   createAdminUser(user: InsertAdminUser): Promise<AdminUser>;
   updateAdminUser2FA(userId: string, secret: string, enabled: boolean): Promise<void>;
+  updateAdminUsername(userId: string, newUsername: string): Promise<void>;
+  updateAdminPassword(userId: string, newPasswordHash: string): Promise<void>;
 
   // Paid Users
   getPaidUserByEmail(email: string): Promise<PaidUser | undefined>;
@@ -122,6 +125,23 @@ export class DbStorage implements IStorage {
   async updateAdminUser2FA(userId: string, secret: string, enabled: boolean): Promise<void> {
     await db.update(adminUsers)
       .set({ twoFactorSecret: secret, twoFactorEnabled: enabled })
+      .where(eq(adminUsers.id, userId));
+  }
+
+  async getAdminUserById(userId: string): Promise<AdminUser | undefined> {
+    const result = await db.select().from(adminUsers).where(eq(adminUsers.id, userId)).limit(1);
+    return result[0];
+  }
+
+  async updateAdminUsername(userId: string, newUsername: string): Promise<void> {
+    await db.update(adminUsers)
+      .set({ username: newUsername })
+      .where(eq(adminUsers.id, userId));
+  }
+
+  async updateAdminPassword(userId: string, newPasswordHash: string): Promise<void> {
+    await db.update(adminUsers)
+      .set({ passwordHash: newPasswordHash })
       .where(eq(adminUsers.id, userId));
   }
 
