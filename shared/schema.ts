@@ -95,3 +95,12 @@ export type InsertPaidUser = z.infer<typeof insertPaidUserSchema>;
 export type PaidUser = typeof paidUsers.$inferSelect;
 export type InsertTrainingMaterial = z.infer<typeof insertTrainingMaterialSchema>;
 export type TrainingMaterial = typeof trainingMaterials.$inferSelect;
+
+// Schema for admin creating paid users (requires plain password instead of hash)
+export const createPaidUserSchema = z.object({
+  email: z.string().email("Must be a valid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  name: z.string().min(1, "Name is required"),
+});
+
+export type CreatePaidUser = z.infer<typeof createPaidUserSchema>;

@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { requireAuth, requireTwoFactor, requirePaidUser } from "./auth";
-import { insertPostSchema } from "@shared/schema";
+import { insertPostSchema, createPaidUserSchema } from "@shared/schema";
 import bcrypt from "bcryptjs";
 import speakeasy from "speakeasy";
 import QRCode from "qrcode";
@@ -169,12 +169,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/training-users", requireTwoFactor, async (req, res) => {
     try {
-      const { email, password, name } = req.body;
-
-      // Validate required fields
-      if (!email || !password || !name) {
-        return res.status(400).json({ message: "Email, password, and name are required" });
+      // Validate request body with Zod
+      const validationResult = createPaidUserSchema.safeParse(req.body);
+      
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: validationResult.error.errors 
+        });
       }
+
+      const { email, password, name } = validationResult.data;
 
       // Check if user already exists
       const existingUser = await storage.getPaidUserByEmail(email);
