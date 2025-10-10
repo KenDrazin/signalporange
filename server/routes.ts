@@ -167,6 +167,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/admin/training-users", requireTwoFactor, async (req, res) => {
+    try {
+      const { email, password, name } = req.body;
+
+      // Validate required fields
+      if (!email || !password || !name) {
+        return res.status(400).json({ message: "Email, password, and name are required" });
+      }
+
+      // Check if user already exists
+      const existingUser = await storage.getPaidUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ message: "A user with this email already exists" });
+      }
+
+      // Hash the password
+      const passwordHash = await bcrypt.hash(password, 10);
+
+      // Create the paid user
+      const user = await storage.createPaidUser({
+        email,
+        passwordHash,
+        name,
+        isPaid: true,
+      });
+
+      res.json({ 
+        success: true, 
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          name: user.name 
+        } 
+      });
+    } catch (error) {
+      console.error("Create training user error:", error);
+      res.status(500).json({ message: "Failed to create training user" });
+    }
+  });
+
   // Posts routes
   app.get("/api/posts", async (req, res) => {
     try {
