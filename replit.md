@@ -71,6 +71,22 @@ Preferred communication style: Simple, everyday language.
 - `/admin/setup-2fa` - First-time 2FA setup with QR code
 - `/admin/dashboard` - Content management dashboard
 
+**Paid User Authentication**: Separate authentication system for paid users to access AI training materials:
+- Session-based authentication with PostgreSQL session storage
+- Bcrypt password hashing for credentials
+- Protected training materials routes with requirePaidUser middleware
+- Access control based on isPaid status
+
+**Paid User Routes**:
+- `POST /api/paid-auth/login` - Email/password authentication
+- `POST /api/paid-auth/logout` - Destroy session
+- `GET /api/training-materials` - Get all training materials (protected)
+- `GET /api/training-materials?category={category}` - Filter by category (protected)
+
+**Training Portal Pages**:
+- `/training/login` - Login page for paid users
+- `/training` - Training materials download page with category filtering
+
 ### Database Schema
 
 **ORM**: Drizzle ORM with Neon serverless PostgreSQL adapter, configured for edge runtime compatibility.
@@ -83,6 +99,24 @@ Preferred communication style: Simple, everyday language.
 - passwordHash (text)
 - twoFactorSecret (text, nullable)
 - twoFactorEnabled (boolean, default false)
+
+**Paid Users Table**:
+- id (UUID, primary key)
+- email (text, unique)
+- passwordHash (text)
+- name (text)
+- isPaid (boolean, default true)
+- createdAt (timestamp)
+
+**Training Materials Table**:
+- id (UUID, primary key)
+- title (text)
+- description (text)
+- fileUrl (text)
+- fileType (text) - pdf, video, doc, etc.
+- category (text) - Fundamentals, Advanced, Use Cases, etc.
+- tags (text array)
+- createdAt (timestamp)
 
 **Posts Table**:
 - id (UUID, primary key)
