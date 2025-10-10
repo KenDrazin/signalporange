@@ -1,6 +1,6 @@
-import { type Post, type InsertPost, type Project, type InsertProject } from "@shared/schema";
+import { type Post, type InsertPost, type Project, type InsertProject, type AdminUser, type InsertAdminUser } from "@shared/schema";
 import { db } from "./db";
-import { posts, projects } from "@shared/schema";
+import { posts, projects, adminUsers } from "@shared/schema";
 import { eq, desc, and, or, like, sql } from "drizzle-orm";
 
 export interface IStorage {
@@ -10,10 +10,16 @@ export interface IStorage {
   getPostBySlug(slug: string): Promise<Post | undefined>;
   getFeaturedPosts(): Promise<Post[]>;
   searchPosts(query: string, category?: string, page?: number, pageSize?: number): Promise<{ posts: Post[]; total: number }>;
+  createPost(post: InsertPost): Promise<Post>;
   
   // Projects
   getAllProjects(page?: number, pageSize?: number): Promise<{ projects: Project[]; total: number }>;
   getProjectBySlug(slug: string): Promise<Project | undefined>;
+  
+  // Admin Users
+  getAdminUserByUsername(username: string): Promise<AdminUser | undefined>;
+  createAdminUser(user: InsertAdminUser): Promise<AdminUser>;
+  updateAdminUser2FA(userId: string, secret: string, enabled: boolean): Promise<void>;
 }
 
 export class DbStorage implements IStorage {
@@ -86,6 +92,28 @@ export class DbStorage implements IStorage {
   async getProjectBySlug(slug: string): Promise<Project | undefined> {
     const result = await db.select().from(projects).where(eq(projects.slug, slug)).limit(1);
     return result[0];
+  }
+
+  async createPost(post: InsertPost): Promise<Post> {
+    const result = await db.insert(posts).values(post).returning();
+    return result[0];
+  }
+
+  // Admin Users
+  async getAdminUserByUsername(username: string): Promise<AdminUser | undefined> {
+    const result = await db.select().from(adminUsers).where(eq(adminUsers.username, username)).limit(1);
+    return result[0];
+  }
+
+  async createAdminUser(user: InsertAdminUser): Promise<AdminUser> {
+    const result = await db.insert(adminUsers).values(user).returning();
+    return result[0];
+  }
+
+  async updateAdminUser2FA(userId: string, secret: string, enabled: boolean): Promise<void> {
+    await db.update(adminUsers)
+      .set({ twoFactorSecret: secret, twoFactorEnabled: enabled })
+      .where(eq(adminUsers.id, userId));
   }
 }
 
