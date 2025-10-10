@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Download, FileText, Video, File, LogOut } from "lucide-react";
+import { Download, FileText, Video, File, LogOut, Settings } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { TrainingMaterial } from "@shared/schema";
 
@@ -101,14 +101,24 @@ export default function TrainingMaterials() {
               Access your exclusive training content
             </p>
           </div>
-          <Button 
-            variant="outline" 
-            onClick={handleLogout}
-            data-testid="button-logout"
-          >
-            <LogOut className="mr-2 h-4 w-4" />
-            Logout
-          </Button>
+          <div className="flex gap-2">
+            <Button 
+              variant="outline" 
+              onClick={() => setLocation("/training/account-settings")}
+              data-testid="button-account-settings"
+            >
+              <Settings className="mr-2 h-4 w-4" />
+              Account Settings
+            </Button>
+            <Button 
+              variant="outline" 
+              onClick={handleLogout}
+              data-testid="button-logout"
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
+            </Button>
+          </div>
         </div>
 
         {/* Category Filter */}
