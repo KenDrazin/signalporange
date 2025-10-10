@@ -516,6 +516,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Paid user account settings
+  app.post("/api/paid-auth/change-password", requirePaidUser, async (req, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      const userId = req.session.paidUserId!;
+
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Current password and new password are required" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "New password must be at least 6 characters" });
+      }
+
+      // Get current user
+      const user = await storage.getPaidUserById(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Verify current password
+      const isValidPassword = await bcrypt.compare(currentPassword, user.passwordHash);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid current password" });
+      }
+
+      // Hash new password
+      const newPasswordHash = await bcrypt.hash(newPassword, 10);
+
+      // Update password
+      await storage.updatePaidUserPassword(userId, newPasswordHash);
+
+      res.json({ success: true, message: "Password updated successfully" });
+    } catch (error) {
+      console.error("Change password error:", error);
+      res.status(500).json({ message: "Failed to update password" });
+    }
+  });
+
   // Training materials routes (protected)
   app.get("/api/training-materials", requirePaidUser, async (req, res) => {
     try {

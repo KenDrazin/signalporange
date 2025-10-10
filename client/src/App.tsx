@@ -23,6 +23,7 @@ import AdminForcePasswordChange from "@/pages/AdminForcePasswordChange";
 import ManageTrainingUsers from "@/pages/ManageTrainingUsers";
 import PaidLogin from "@/pages/PaidLogin";
 import PaidForcePasswordChange from "@/pages/PaidForcePasswordChange";
+import PaidAccountSettings from "@/pages/PaidAccountSettings";
 import TrainingMaterials from "@/pages/TrainingMaterials";
 import NotFound from "@/pages/not-found";
 
@@ -46,6 +47,7 @@ function Router() {
       <Route path="/admin/training-users" component={ManageTrainingUsers} />
       <Route path="/training/login" component={PaidLogin} />
       <Route path="/training/force-password-change" component={PaidForcePasswordChange} />
+      <Route path="/training/account-settings" component={PaidAccountSettings} />
       <Route path="/training" component={TrainingMaterials} />
       <Route component={NotFound} />
     </Switch>
