@@ -16,6 +16,7 @@ import BlogPost from "@/pages/BlogPost";
 import ProjectDetail from "@/pages/ProjectDetail";
 import Login from "@/pages/Login";
 import Verify2FA from "@/pages/Verify2FA";
+import Setup2FA from "@/pages/Setup2FA";
 import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/not-found";
 
@@ -32,6 +33,7 @@ function Router() {
       <Route path="/podcast" component={Podcast} />
       <Route path="/admin/login" component={Login} />
       <Route path="/admin/verify-2fa" component={Verify2FA} />
+      <Route path="/admin/setup-2fa" component={Setup2FA} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
       <Route component={NotFound} />
     </Switch>
