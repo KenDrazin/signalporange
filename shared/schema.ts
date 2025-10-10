@@ -40,6 +40,26 @@ export const adminUsers = pgTable("admin_users", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const paidUsers = pgTable("paid_users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  name: text("name").notNull(),
+  isPaid: boolean("is_paid").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const trainingMaterials = pgTable("training_materials", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  fileUrl: text("file_url").notNull(),
+  fileType: text("file_type").notNull(), // "pdf", "video", "doc", etc.
+  category: text("category").notNull(), // "Fundamentals", "Advanced", "Use Cases", etc.
+  tags: text("tags").array().notNull().default(sql`ARRAY[]::text[]`),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertPostSchema = createInsertSchema(posts).omit({
   id: true,
   createdAt: true,
@@ -55,9 +75,23 @@ export const insertAdminUserSchema = createInsertSchema(adminUsers).omit({
   createdAt: true,
 });
 
+export const insertPaidUserSchema = createInsertSchema(paidUsers).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertTrainingMaterialSchema = createInsertSchema(trainingMaterials).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Post = typeof posts.$inferSelect;
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
 export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
 export type AdminUser = typeof adminUsers.$inferSelect;
+export type InsertPaidUser = z.infer<typeof insertPaidUserSchema>;
+export type PaidUser = typeof paidUsers.$inferSelect;
+export type InsertTrainingMaterial = z.infer<typeof insertTrainingMaterialSchema>;
+export type TrainingMaterial = typeof trainingMaterials.$inferSelect;
