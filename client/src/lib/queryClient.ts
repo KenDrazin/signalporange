@@ -13,6 +13,8 @@ export async function apiRequest(
   data?: unknown | undefined,
 ): Promise<Response> {
   console.log(`[API REQUEST] ${method} ${url}`, data);
+  console.log(`[API REQUEST] Full URL: ${window.location.origin}${url}`);
+  console.log(`[API REQUEST] Credentials: include`);
   
   const res = await fetch(url, {
     method,
@@ -22,6 +24,7 @@ export async function apiRequest(
   });
 
   console.log(`[API RESPONSE] ${method} ${url} - Status: ${res.status}`);
+  console.log(`[API RESPONSE] Headers:`, Object.fromEntries(res.headers.entries()));
   
   await throwIfResNotOk(res);
   return res;
