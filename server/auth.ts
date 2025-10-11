@@ -60,7 +60,8 @@ export function requireTwoFactor(req: Request, res: Response, next: NextFunction
     return res.status(401).json({ message: 'Unauthorized - Please log in' });
   }
   
-  if (req.session.requiresTwoFactor) {
+  // Only block if 2FA is explicitly required (strict check)
+  if (req.session.requiresTwoFactor === true) {
     return res.status(403).json({ message: 'Two-factor authentication required' });
   }
   
