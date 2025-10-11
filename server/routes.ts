@@ -36,6 +36,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json({ requiresTwoFactor: true });
       }
 
+      // Explicitly clear 2FA requirement if not enabled
+      req.session.requiresTwoFactor = false;
       res.json({ success: true, requiresTwoFactor: false });
     } catch (error) {
       console.error("Login error:", error);
