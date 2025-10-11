@@ -485,6 +485,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/admin/posts/:id", requireTwoFactor, async (req, res) => {
     try {
+      console.log("[UPDATE POST] Session:", {
+        userId: req.session.userId,
+        username: req.session.username,
+        requiresTwoFactor: req.session.requiresTwoFactor
+      });
       const { id } = req.params;
       
       // Parse and validate date string if provided

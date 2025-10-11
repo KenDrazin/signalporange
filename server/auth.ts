@@ -56,15 +56,24 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
 
 // Two-factor authentication middleware - checks if 2FA is completed
 export function requireTwoFactor(req: Request, res: Response, next: NextFunction) {
+  console.log("[AUTH] requireTwoFactor check:", {
+    userId: req.session.userId,
+    requiresTwoFactor: req.session.requiresTwoFactor,
+    path: req.path
+  });
+  
   if (!req.session.userId) {
+    console.log("[AUTH] No userId in session - returning 401");
     return res.status(401).json({ message: 'Unauthorized - Please log in' });
   }
   
   // Only block if 2FA is explicitly required (strict check)
   if (req.session.requiresTwoFactor === true) {
+    console.log("[AUTH] 2FA required but not completed - returning 403");
     return res.status(403).json({ message: 'Two-factor authentication required' });
   }
   
+  console.log("[AUTH] Authentication successful - proceeding");
   next();
 }
 
