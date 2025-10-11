@@ -47,10 +47,7 @@ export default function Login() {
         throw new Error(result.message || "Login failed");
       }
 
-      if (result.requiresPasswordChange) {
-        // Redirect to forced password change page
-        setLocation("/admin/force-password-change");
-      } else if (result.requiresTwoFactor) {
+      if (result.requiresTwoFactor) {
         // Redirect to 2FA verification page
         setLocation("/admin/verify-2fa");
       } else {
@@ -148,6 +145,12 @@ export default function Login() {
               {" · "}
               <a href="/admin/recover-username" className="text-primary hover:underline" data-testid="link-forgot-username">
                 Forgot username?
+              </a>
+            </div>
+            <div className="text-sm text-center text-muted-foreground w-full pt-2 border-t">
+              Need to update your credentials?{" "}
+              <a href="/admin/account-settings" className="text-primary hover:underline" data-testid="link-account-settings">
+                Account Settings
               </a>
             </div>
           </CardFooter>

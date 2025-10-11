@@ -30,12 +30,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       req.session.userId = user.id;
       req.session.username = user.username;
 
-      // Check if this is first login
-      if (user.firstLogin) {
-        req.session.requiresPasswordChange = true;
-        return res.json({ requiresPasswordChange: true });
-      }
-
       // Check if 2FA is enabled
       if (user.twoFactorEnabled) {
         req.session.requiresTwoFactor = true;
