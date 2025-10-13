@@ -941,6 +941,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Subscription signup (public route)
+  app.post("/api/subscribe", async (req, res) => {
+    try {
+      const { name, email, password, subscriptionPlan, subscriptionRenewalDate, stripeCustomerId, stripeSubscriptionId } = req.body;
+
+      // Check if user already exists
+      const existingUser = await storage.getPaidUserByEmail(email);
+      if (existingUser) {
+        return res.status(409).json({ message: "An account with this email already exists" });
+      }
+
+      // Hash password
+      const passwordHash = await bcrypt.hash(password, 10);
+
+      // Create user with subscription
+      const user = await storage.createPaidUser({
+        email,
+        name,
+        passwordHash,
+        isPaid: true,
+        subscriptionPlan,
+        subscriptionStatus: "active",
+        subscriptionRenewalDate: new Date(subscriptionRenewalDate),
+        stripeCustomerId,
+        stripeSubscriptionId,
+        firstLogin: false, // Set to false since they just signed up
+      });
+
+      // Auto-login the user
+      req.session.paidUserId = user.id;
+      req.session.paidUserEmail = user.email;
+
+      res.json({ 
+        success: true, 
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          name: user.name 
+        } 
+      });
+    } catch (error: any) {
+      console.error("Subscription signup error:", error);
+      res.status(500).json({ message: error.message || "Failed to create subscription" });
+    }
+  });
+
   // Paid user account settings
   app.post("/api/paid-auth/change-password", requirePaidUser, async (req, res) => {
     try {
