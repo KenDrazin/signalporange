@@ -830,6 +830,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // About Me routes
+  app.get("/api/about", async (req, res) => {
+    try {
+      const about = await storage.getAboutMe();
+      if (!about) {
+        return res.status(404).json({ error: "About content not found" });
+      }
+      res.json(about);
+    } catch (error) {
+      console.error("Error fetching about content:", error);
+      res.status(500).json({ error: "Failed to fetch about content" });
+    }
+  });
+
+  app.patch("/api/about", requireTwoFactor, async (req, res) => {
+    try {
+      const about = await storage.updateAboutMe(req.body);
+      res.json(about);
+    } catch (error) {
+      console.error("Error updating about content:", error);
+      res.status(500).json({ error: "Failed to update about content" });
+    }
+  });
+
   // Paid user authentication routes
   app.post("/api/paid-auth/login", async (req, res) => {
     try {
