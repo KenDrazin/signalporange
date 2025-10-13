@@ -67,6 +67,18 @@ export const trainingMaterials = pgTable("training_materials", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const aboutMe = pgTable("about_me", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  title: text("title").notNull(), // e.g., "Transforming customer experience..."
+  bio: text("bio").notNull(), // Rich text HTML content
+  profileImage: text("profile_image").notNull(),
+  email: text("email").notNull(),
+  linkedinUrl: text("linkedin_url").notNull(),
+  skills: text("skills").array().notNull().default(sql`ARRAY[]::text[]`),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertPostSchema = createInsertSchema(posts).omit({
   id: true,
   createdAt: true,
@@ -92,6 +104,11 @@ export const insertTrainingMaterialSchema = createInsertSchema(trainingMaterials
   createdAt: true,
 });
 
+export const insertAboutMeSchema = createInsertSchema(aboutMe).omit({
+  id: true,
+  updatedAt: true,
+});
+
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Post = typeof posts.$inferSelect;
 export type InsertProject = z.infer<typeof insertProjectSchema>;
@@ -102,6 +119,8 @@ export type InsertPaidUser = z.infer<typeof insertPaidUserSchema>;
 export type PaidUser = typeof paidUsers.$inferSelect;
 export type InsertTrainingMaterial = z.infer<typeof insertTrainingMaterialSchema>;
 export type TrainingMaterial = typeof trainingMaterials.$inferSelect;
+export type InsertAboutMe = z.infer<typeof insertAboutMeSchema>;
+export type AboutMe = typeof aboutMe.$inferSelect;
 
 // Schema for admin creating paid users (requires plain password instead of hash)
 export const createPaidUserSchema = z.object({
