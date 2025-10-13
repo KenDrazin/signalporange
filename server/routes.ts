@@ -9,7 +9,7 @@ import QRCode from "qrcode";
 import { fromZodError } from "zod-validation-error";
 import crypto from "crypto";
 import { sendPasswordResetEmail, sendUsernameRecoveryEmail } from "./email";
-import { ObjectStorageService } from "./objectStorage";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -627,6 +627,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error setting image ACL:", error);
       res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Serve uploaded objects (images, files, etc.)
+  app.get("/objects/*", async (req, res) => {
+    try {
+      const objectPath = req.path;
+      const objectStorageService = new ObjectStorageService();
+      
+      // Get the object file
+      const objectFile = await objectStorageService.getObjectEntityFile(objectPath);
+      
+      // Check if user can access this object
+      const canAccess = await objectStorageService.canAccessObjectEntity({
+        userId: req.session.userId?.toString(),
+        objectFile,
+        requestedPermission: "view",
+      });
+
+      if (!canAccess) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
+      // Serve the object with a 1 hour cache for public images
+      await objectStorageService.downloadObject(objectFile, res, 3600);
+    } catch (error) {
+      if (error instanceof ObjectNotFoundError) {
+        return res.status(404).json({ error: "Object not found" });
+      }
+      console.error("Error serving object:", error);
+      if (!res.headersSent) {
+        res.status(500).json({ error: "Internal server error" });
+      }
     }
   });
 
