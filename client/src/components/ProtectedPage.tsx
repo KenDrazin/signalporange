@@ -23,8 +23,13 @@ export function ProtectedPage({ pageKey, pageName, children }: ProtectedPageProp
 
   const setting = pageSettings?.find(s => s.pageKey === pageKey);
   
-  // If no setting found or page is disabled, show coming soon
-  if (setting && !setting.isEnabled) {
+  // If no setting found, treat as disabled for security (fail-safe)
+  if (!setting) {
+    return <ComingSoon pageName={pageName} message="This page is currently unavailable. Please contact the administrator if you believe this is an error." />;
+  }
+
+  // If page is disabled, show coming soon
+  if (!setting.isEnabled) {
     return <ComingSoon pageName={setting.pageName} message={setting.comingSoonMessage || undefined} />;
   }
 

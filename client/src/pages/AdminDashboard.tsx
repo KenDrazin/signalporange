@@ -1683,7 +1683,7 @@ export default function AdminDashboard() {
                           <div className="flex items-center gap-4">
                             <div className="flex items-center gap-2">
                               <Switch
-                                checked={setting.isEnabled}
+                                checked={setting.isEnabled ?? false}
                                 onCheckedChange={(checked) => {
                                   updatePageSettingMutation.mutate({
                                     id: setting.id,
