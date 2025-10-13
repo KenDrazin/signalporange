@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { Post, TrainingMaterial, AboutMe } from "@shared/schema";
+import type { Post, TrainingMaterial, AboutMe, PageSetting } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -186,6 +186,30 @@ export default function AdminDashboard() {
 
   const { data: aboutData } = useQuery<AboutMe>({
     queryKey: ["/api/about"],
+  });
+
+  const { data: pageSettingsData, isLoading: pageSettingsLoading } = useQuery<PageSetting[]>({
+    queryKey: ["/api/page-settings"],
+  });
+
+  const updatePageSettingMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<PageSetting> }) => {
+      return await apiRequest("PATCH", `/api/admin/page-settings/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/page-settings"] });
+      toast({
+        title: "Success",
+        description: "Page setting updated successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update page setting",
+        variant: "destructive",
+      });
+    },
   });
 
   const deletePostMutation = useMutation({
@@ -789,7 +813,7 @@ export default function AdminDashboard() {
           </div>
 
           <Tabs defaultValue="posts" className="w-full">
-            <TabsList className="grid w-full max-w-4xl grid-cols-4">
+            <TabsList className="grid w-full max-w-5xl grid-cols-5">
               <TabsTrigger value="posts" data-testid="tab-posts">
                 <PenSquare className="h-4 w-4 mr-2" />
                 Blog Posts
@@ -805,6 +829,10 @@ export default function AdminDashboard() {
               <TabsTrigger value="users" data-testid="tab-users">
                 <Users className="h-4 w-4 mr-2" />
                 Paid Users
+              </TabsTrigger>
+              <TabsTrigger value="pages" data-testid="tab-pages">
+                <Settings className="h-4 w-4 mr-2" />
+                Page Settings
               </TabsTrigger>
             </TabsList>
 
@@ -1617,6 +1645,66 @@ export default function AdminDashboard() {
                   </CardContent>
                 </Card>
               </div>
+            </TabsContent>
+
+            <TabsContent value="pages" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <Settings className="h-5 w-5 text-primary" />
+                    <CardTitle>Page Visibility Settings</CardTitle>
+                  </div>
+                  <CardDescription>
+                    Control which pages are visible to users. Disabled pages will show a "Coming Soon" message.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {pageSettingsLoading ? (
+                    <p className="text-muted-foreground">Loading page settings...</p>
+                  ) : pageSettingsData && pageSettingsData.length > 0 ? (
+                    <div className="space-y-4">
+                      {pageSettingsData.map((setting) => (
+                        <div
+                          key={setting.id}
+                          className="flex items-center justify-between p-4 border rounded-md hover-elevate"
+                          data-testid={`page-setting-${setting.pageKey}`}
+                        >
+                          <div className="flex-1">
+                            <h3 className="font-semibold">{setting.pageName}</h3>
+                            <p className="text-sm text-muted-foreground">
+                              Page Key: {setting.pageKey}
+                            </p>
+                            {setting.comingSoonMessage && (
+                              <p className="text-sm text-muted-foreground mt-1">
+                                Message: {setting.comingSoonMessage}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-2">
+                              <Switch
+                                checked={setting.isEnabled}
+                                onCheckedChange={(checked) => {
+                                  updatePageSettingMutation.mutate({
+                                    id: setting.id,
+                                    data: { isEnabled: checked },
+                                  });
+                                }}
+                                data-testid={`switch-page-${setting.pageKey}`}
+                              />
+                              <span className="text-sm font-medium">
+                                {setting.isEnabled ? "Enabled" : "Disabled"}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">No page settings found</p>
+                  )}
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
         </div>
