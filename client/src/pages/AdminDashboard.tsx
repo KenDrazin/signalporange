@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/dialog";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import type { UploadResult } from "@uppy/core";
+import { RichTextEditor } from "@/components/RichTextEditor";
 
 const createPostSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -634,12 +635,11 @@ export default function AdminDashboard() {
                           <FormItem>
                             <FormLabel>Content</FormLabel>
                             <FormControl>
-                              <Textarea
-                                {...field}
+                              <RichTextEditor
+                                content={field.value}
+                                onChange={field.onChange}
                                 placeholder="Write your post content here"
-                                disabled={isLoading}
-                                data-testid="input-content"
-                                rows={10}
+                                className="data-[disabled]:opacity-50"
                               />
                             </FormControl>
                             <FormMessage />
@@ -1288,11 +1288,10 @@ export default function AdminDashboard() {
                   <FormItem>
                     <FormLabel>Content</FormLabel>
                     <FormControl>
-                      <Textarea
-                        {...field}
+                      <RichTextEditor
+                        content={field.value}
+                        onChange={field.onChange}
                         placeholder="Write your post content here"
-                        data-testid="input-edit-content"
-                        rows={10}
                       />
                     </FormControl>
                     <FormMessage />
