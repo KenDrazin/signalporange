@@ -1,0 +1,93 @@
+Create a production-ready website where users can sign up and pay for access to my AI training collateral.
+
+Pricing & plans (USD)
+
+Monthly: $14.99 / month, auto-renews.
+
+Yearly: $99.00 / year, auto-renews (show savings vs monthly).
+
+Let users switch plans anytime (handle proration cleanly).
+
+Show plan selector (Monthly ↔ Yearly) on the Pricing page and checkout.
+
+Core requirements
+
+Sign up / Sign in
+
+Options: “Continue with Google”, “Continue with Apple”, or email signup (name, email, password, phone optional).
+
+Secure login for returning users; logout included.
+
+Paid access (subscriptions)
+
+Implement a trustworthy payments platform with recurring billing for the two plans above.
+
+Include a Checkout button from Pricing, a success page after purchase, and a customer billing portal so users can update cards, switch plans, or cancel.
+
+Process payment events so access is granted only while the subscription is active; remove access when failed/canceled/expired.
+
+Charge in USD; support taxes if configured.
+
+Gated content
+
+A “Training” area visible only to authenticated users with an active subscription.
+
+Content items can be markdown pages with title, summary, tags, and last-updated; include an index with search and tag filters.
+
+Email notifications via Zoho Mail
+
+Use my Zoho Mail SMTP to send:
+
+Welcome email on signup
+
+Receipt / “Access granted” email after successful purchase or renewal
+
+“Payment issue / past due” email on failed renewal
+
+Password reset emails
+
+(Optional) admin broadcast to all active subscribers when new content is added
+
+Sender name/address must be configurable.
+
+Admin
+
+An Admin page (restricted) to view users, plan, and subscription status; resend emails; manually grant/revoke access (temporary override); and create/edit training content (markdown + tags).
+
+Security & reliability
+
+Validate inputs, rate-limit auth and payment endpoints, protect gated routes server-side, and verify payment event signatures before trusting them.
+
+Log important actions (signup, login, purchase, cancel, content edits).
+
+Nice UX
+
+Clean, modern design with Home (hero + benefits + CTA), Pricing (clearly shows $14.99/mo and $99/yr), About, Sign In/Up, Terms, and Privacy.
+
+After successful checkout, send users to a friendly Welcome page with a “Go to Training” button.
+
+A Billing page that displays current plan, renewal date, and a link to the customer portal.
+
+Environment variables to expose as settings (do not hard-code):
+
+Google sign-in credentials (client ID/secret)
+
+Apple sign-in credentials (service ID / keys)
+
+Zoho Mail SMTP (host, port, user, password/app password, from name, from email)
+
+Payment provider keys and webhook secret
+
+App secret for sessions/tokens
+
+Admin bootstrap email (first user with this email becomes admin)
+
+Deliverables
+
+Running app with the above flows and the two plans ($14.99/mo and $99/yr).
+
+Sample training items to demonstrate the gated content.
+
+Clear README with where to paste credentials, how to set allowed callback/redirect URLs for Google and Apple, how to set up payment webhooks, and how to configure Zoho SMTP.
+
+Do not lock me into any particular tech stack beyond using Google and Apple for sign-in and Zoho Mail for email—choose reasonable defaults that work well on Replit
