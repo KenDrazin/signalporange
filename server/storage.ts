@@ -1,6 +1,6 @@
-import { type Post, type InsertPost, type Project, type InsertProject, type AdminUser, type InsertAdminUser, type PaidUser, type InsertPaidUser, type TrainingMaterial, type InsertTrainingMaterial } from "@shared/schema";
+import { type Post, type InsertPost, type Project, type InsertProject, type AdminUser, type InsertAdminUser, type PaidUser, type InsertPaidUser, type TrainingMaterial, type InsertTrainingMaterial, type AboutMe, type InsertAboutMe } from "@shared/schema";
 import { db } from "./db";
-import { posts, projects, adminUsers, paidUsers, trainingMaterials } from "@shared/schema";
+import { posts, projects, adminUsers, paidUsers, trainingMaterials, aboutMe } from "@shared/schema";
 import { eq, desc, and, or, like, sql } from "drizzle-orm";
 
 export interface IStorage {
@@ -50,6 +50,10 @@ export interface IStorage {
   deleteTrainingMaterial(id: string): Promise<void>;
   getAllPaidUsers(): Promise<PaidUser[]>;
   deletePaidUser(userId: string): Promise<void>;
+
+  // About Me
+  getAboutMe(): Promise<AboutMe | undefined>;
+  updateAboutMe(data: InsertAboutMe): Promise<AboutMe>;
 }
 
 export class DbStorage implements IStorage {
@@ -300,6 +304,28 @@ export class DbStorage implements IStorage {
     await db.update(paidUsers)
       .set({ resetToken: null, resetTokenExpiry: null })
       .where(eq(paidUsers.id, userId));
+  }
+
+  // About Me
+  async getAboutMe(): Promise<AboutMe | undefined> {
+    const result = await db.select().from(aboutMe).limit(1);
+    return result[0];
+  }
+
+  async updateAboutMe(data: InsertAboutMe): Promise<AboutMe> {
+    const existing = await this.getAboutMe();
+    
+    if (existing) {
+      const updated = await db
+        .update(aboutMe)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(aboutMe.id, existing.id))
+        .returning();
+      return updated[0];
+    } else {
+      const created = await db.insert(aboutMe).values(data).returning();
+      return created[0];
+    }
   }
 }
 
