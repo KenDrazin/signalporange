@@ -4,21 +4,49 @@ import { useTheme } from "./ThemeProvider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { PageSetting } from "@shared/schema";
 
 export function SiteHeader() {
   const [location] = useLocation();
   const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navItems = [
-    { label: "About Me", href: "/about" },
-    { label: "Tech Blog", href: "/blog/tech" },
-    { label: "Personal Blog", href: "/blog/personal" },
-    { label: "Projects", href: "/projects" },
-    { label: "Pricing", href: "/pricing" },
-    { label: "Contact", href: "/contact" },
-    { label: "Podcast", href: "/podcast", badge: "Coming Soon" },
+  const { data: pageSettings } = useQuery<PageSetting[]>({
+    queryKey: ["/api/page-settings"],
+  });
+
+  // Map page keys to their corresponding routes
+  const pageKeyToRoute: Record<string, string> = {
+    "about": "/about",
+    "tech-blog": "/blog/tech",
+    "personal-blog": "/blog/personal",
+    "projects": "/projects",
+    "contact": "/contact",
+    "podcast": "/podcast",
+  };
+
+  // Base navigation items
+  const baseNavItems = [
+    { label: "About Me", href: "/about", pageKey: "about" },
+    { label: "Tech Blog", href: "/blog/tech", pageKey: "tech-blog" },
+    { label: "Personal Blog", href: "/blog/personal", pageKey: "personal-blog" },
+    { label: "Projects", href: "/projects", pageKey: "projects" },
+    { label: "Pricing", href: "/pricing", pageKey: null }, // No page setting for pricing
+    { label: "Contact", href: "/contact", pageKey: "contact" },
+    { label: "Podcast", href: "/podcast", pageKey: "podcast" },
   ];
+
+  // Add "Coming Soon" badges to disabled pages
+  const navItems = baseNavItems.map(item => {
+    if (!item.pageKey) return { ...item, badge: undefined };
+    
+    const setting = pageSettings?.find(s => s.pageKey === item.pageKey);
+    if (setting && !setting.isEnabled) {
+      return { ...item, badge: "Coming Soon" as const };
+    }
+    return { ...item, badge: undefined };
+  });
 
   const isActive = (href: string) => location === href;
 
