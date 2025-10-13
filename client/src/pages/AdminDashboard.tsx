@@ -1301,12 +1301,17 @@ export default function AdminDashboard() {
                                   </div>
                                 </ObjectUploader>
                                 <p className="text-sm text-muted-foreground">Max size: 10MB. JPG, PNG, WebP</p>
-                                {field.value && (
+                                {(uploadedAboutImageUrl || field.value) && (
                                   <div className="mt-2">
+                                    <p className="text-sm text-muted-foreground mb-2">Preview:</p>
                                     <img 
-                                      src={field.value} 
+                                      src={uploadedAboutImageUrl || field.value} 
                                       alt="Profile preview" 
-                                      className="w-24 h-24 object-cover rounded-full border-2 border-border"
+                                      className="w-24 h-24 object-cover rounded-full border-2 border-primary/40 shadow-lg"
+                                      onError={(e) => {
+                                        console.error('Preview image failed to load:', uploadedAboutImageUrl || field.value);
+                                        e.currentTarget.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect width="100" height="100" fill="%23ddd"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" fill="%23999"%3EError%3C/text%3E%3C/svg%3E';
+                                      }}
                                     />
                                   </div>
                                 )}
