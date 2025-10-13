@@ -44,7 +44,12 @@ export interface IStorage {
   // Training Materials
   getAllTrainingMaterials(): Promise<TrainingMaterial[]>;
   getTrainingMaterialsByCategory(category: string): Promise<TrainingMaterial[]>;
+  getTrainingMaterialById(id: string): Promise<TrainingMaterial | undefined>;
   createTrainingMaterial(material: InsertTrainingMaterial): Promise<TrainingMaterial>;
+  updateTrainingMaterial(id: string, material: Partial<InsertTrainingMaterial>): Promise<TrainingMaterial>;
+  deleteTrainingMaterial(id: string): Promise<void>;
+  getAllPaidUsers(): Promise<PaidUser[]>;
+  deletePaidUser(userId: string): Promise<void>;
 }
 
 export class DbStorage implements IStorage {
@@ -203,9 +208,34 @@ export class DbStorage implements IStorage {
       .orderBy(desc(trainingMaterials.createdAt));
   }
 
+  async getTrainingMaterialById(id: string): Promise<TrainingMaterial | undefined> {
+    const result = await db.select().from(trainingMaterials).where(eq(trainingMaterials.id, id)).limit(1);
+    return result[0];
+  }
+
   async createTrainingMaterial(material: InsertTrainingMaterial): Promise<TrainingMaterial> {
     const result = await db.insert(trainingMaterials).values(material).returning();
     return result[0];
+  }
+
+  async updateTrainingMaterial(id: string, material: Partial<InsertTrainingMaterial>): Promise<TrainingMaterial> {
+    const result = await db.update(trainingMaterials)
+      .set(material)
+      .where(eq(trainingMaterials.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteTrainingMaterial(id: string): Promise<void> {
+    await db.delete(trainingMaterials).where(eq(trainingMaterials.id, id));
+  }
+
+  async getAllPaidUsers(): Promise<PaidUser[]> {
+    return await db.select().from(paidUsers).orderBy(desc(paidUsers.createdAt));
+  }
+
+  async deletePaidUser(userId: string): Promise<void> {
+    await db.delete(paidUsers).where(eq(paidUsers.id, userId));
   }
 
   // Post Management

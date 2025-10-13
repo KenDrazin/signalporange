@@ -574,6 +574,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Training materials admin routes
+  app.get("/api/admin/training-materials", requireTwoFactor, async (req, res) => {
+    try {
+      const materials = await storage.getAllTrainingMaterials();
+      res.json(materials);
+    } catch (error) {
+      console.error("Error fetching training materials:", error);
+      res.status(500).json({ message: "Failed to fetch training materials" });
+    }
+  });
+
+  app.post("/api/admin/training-materials", requireTwoFactor, async (req, res) => {
+    try {
+      const material = await storage.createTrainingMaterial(req.body);
+      res.json(material);
+    } catch (error) {
+      console.error("Error creating training material:", error);
+      res.status(500).json({ message: "Failed to create training material" });
+    }
+  });
+
+  app.put("/api/admin/training-materials/:id", requireTwoFactor, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const material = await storage.updateTrainingMaterial(id, req.body);
+      res.json(material);
+    } catch (error) {
+      console.error("Error updating training material:", error);
+      res.status(500).json({ message: "Failed to update training material" });
+    }
+  });
+
+  app.delete("/api/admin/training-materials/:id", requireTwoFactor, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteTrainingMaterial(id);
+      res.json({ success: true, message: "Training material deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting training material:", error);
+      res.status(500).json({ message: "Failed to delete training material" });
+    }
+  });
+
+  // Paid users admin routes
+  app.get("/api/admin/paid-users", requireTwoFactor, async (req, res) => {
+    try {
+      const users = await storage.getAllPaidUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching paid users:", error);
+      res.status(500).json({ message: "Failed to fetch paid users" });
+    }
+  });
+
+  app.delete("/api/admin/paid-users/:id", requireTwoFactor, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deletePaidUser(id);
+      res.json({ success: true, message: "Paid user deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting paid user:", error);
+      res.status(500).json({ message: "Failed to delete paid user" });
+    }
+  });
+
   // Posts routes
   app.get("/api/posts", async (req, res) => {
     try {
