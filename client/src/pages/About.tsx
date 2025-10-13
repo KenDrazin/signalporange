@@ -3,30 +3,46 @@ import { Badge } from "@/components/ui/badge";
 import { Mail, Linkedin } from "lucide-react";
 import { SiLinkedin } from "react-icons/si";
 import { SEO } from "@/components/SEO";
+import { useQuery } from "@tanstack/react-query";
+import type { AboutMe } from "@shared/schema";
 
 export default function About() {
-  const skills = [
-    "CX AI",
-    "Contact Centers",
-    "Leadership",
-    "Strategy",
-    "Omnichannel",
-    "Platform Migration",
-    "Team Building",
-    "Customer Analytics",
-  ];
+  const { data: about, isLoading } = useQuery<AboutMe>({
+    queryKey: ["/api/about"],
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!about) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-muted-foreground">About content not found</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">
-      <SEO title="About Me" description="Learn about Ken Drazin's expertise in CX AI, contact center innovation, and technology leadership." />
+      <SEO title="About Me" description={about.title} />
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-4xl mx-auto">
           <div className="mb-12">
             <div className="flex flex-col md:flex-row gap-8 items-start mb-8">
               <div className="w-48 h-48 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
                 <img
-                  src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop"
-                  alt="Ken Drazin"
+                  src={about.profileImage}
+                  alt={about.name}
                   className="w-full h-full object-cover rounded-lg"
                 />
               </div>
@@ -36,12 +52,12 @@ export default function About() {
                   About Me
                 </h1>
                 <p className="text-xl text-muted-foreground mb-6">
-                  Transforming customer experience through innovative technology and strategic leadership
+                  {about.title}
                 </p>
 
                 <div className="flex flex-wrap gap-3 mb-6">
                   <a
-                    href="https://www.linkedin.com/in/kendrazin/"
+                    href={about.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     data-testid="button-linkedin"
@@ -51,7 +67,7 @@ export default function About() {
                       LinkedIn Profile
                     </Button>
                   </a>
-                  <a href="mailto:ken.drazin@gmail.com" data-testid="button-email">
+                  <a href={`mailto:${about.email}`} data-testid="button-email">
                     <Button className="gap-2">
                       <Mail className="h-4 w-4" />
                       Work With Me
@@ -61,25 +77,16 @@ export default function About() {
               </div>
             </div>
 
-            <div className="prose prose-lg max-w-none">
-              <p className="text-lg leading-relaxed">
-                I'm a customer experience leader with a passion for leveraging AI and innovative technology to transform how organizations connect with their customers. With extensive experience in contact center operations, platform migrations, and team leadership, I help companies navigate the evolving landscape of customer service.
-              </p>
-
-              <p className="text-lg leading-relaxed mt-4">
-                Throughout my career, I've led major digital transformation initiatives, implemented AI-powered solutions that have measurably improved customer satisfaction, and built high-performing teams that consistently exceed expectations. I believe that the future of customer experience lies at the intersection of cutting-edge technology and genuine human empathy.
-              </p>
-
-              <p className="text-lg leading-relaxed mt-4">
-                When I'm not working on CX innovation, you'll find me exploring new cities as a digital nomad, optimizing my productivity workflows, or testing the latest gear (I'm a bit of a YETI enthusiast). I'm always eager to connect with fellow CX professionals and technology leaders who share a passion for pushing the boundaries of what's possible.
-              </p>
-            </div>
+            <div 
+              className="prose prose-lg max-w-none"
+              dangerouslySetInnerHTML={{ __html: about.bio }}
+            />
           </div>
 
           <div className="mb-12">
             <h2 className="font-headline text-2xl font-bold tracking-tight mb-6">Areas of Expertise</h2>
             <div className="flex flex-wrap gap-3">
-              {skills.map((skill) => (
+              {about.skills.map((skill) => (
                 <Badge key={skill} variant="secondary" className="text-base px-4 py-2">
                   {skill}
                 </Badge>
@@ -93,14 +100,14 @@ export default function About() {
               I'm always interested in discussing CX innovation, AI implementation strategies, or potential collaboration opportunities. Feel free to reach out!
             </p>
             <div className="flex flex-wrap gap-3">
-              <a href="mailto:ken.drazin@gmail.com" data-testid="button-contact-email">
+              <a href={`mailto:${about.email}`} data-testid="button-contact-email">
                 <Button className="gap-2">
                   <Mail className="h-4 w-4" />
-                  ken.drazin@gmail.com
+                  {about.email}
                 </Button>
               </a>
               <a
-                href="https://www.linkedin.com/in/kendrazin/"
+                href={about.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="button-contact-linkedin"
