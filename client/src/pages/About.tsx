@@ -51,28 +51,13 @@ export default function About() {
                 <h1 className="font-headline text-4xl sm:text-5xl font-bold tracking-tight mb-4">
                   About Me
                 </h1>
-                <p className="text-xl text-muted-foreground mb-6">
-                  {about.title}
-                </p>
-
-                <div className="flex flex-wrap gap-3 mb-6">
-                  <a
-                    href={about.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-testid="button-linkedin"
-                  >
-                    <Button variant="outline" className="gap-2">
-                      <SiLinkedin className="h-4 w-4" />
-                      LinkedIn Profile
-                    </Button>
-                  </a>
-                  <a href={`mailto:${about.email}`} data-testid="button-email">
-                    <Button className="gap-2">
-                      <Mail className="h-4 w-4" />
-                      Work With Me
-                    </Button>
-                  </a>
+                <div className="relative overflow-visible">
+                  <div className="glass-panel-orange p-6 rounded-xl border border-primary/20 backdrop-blur-xl bg-gradient-to-br from-primary/10 via-background/80 to-primary/5 shadow-lg shadow-primary/5">
+                    <p className="text-xl font-medium leading-relaxed bg-gradient-to-r from-primary via-primary to-orange-500 bg-clip-text text-transparent">
+                      {about.title}
+                    </p>
+                  </div>
+                  <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-orange-500/20 rounded-xl blur opacity-30 -z-10"></div>
                 </div>
               </div>
             </div>
