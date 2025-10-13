@@ -40,11 +40,15 @@ export default function About() {
           <div className="mb-12">
             <div className="flex flex-col md:flex-row gap-8 items-start mb-8">
               {about.profileImage && (
-                <div className="w-48 h-48 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                <div className="w-full md:w-64 h-64 rounded-lg overflow-hidden flex-shrink-0 border border-border shadow-lg">
                   <img
                     src={about.profileImage}
                     alt={about.name}
-                    className="w-full h-full object-cover rounded-lg"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      console.error('Failed to load profile image:', about.profileImage);
+                      e.currentTarget.style.display = 'none';
+                    }}
                   />
                 </div>
               )}
