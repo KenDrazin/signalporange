@@ -61,17 +61,6 @@ export function RichTextEditor({ content, onChange, className, placeholder }: Ri
     },
   });
 
-  // Update editor content when the content prop changes
-  useEffect(() => {
-    if (editor && content !== undefined && content !== null) {
-      const currentContent = editor.getHTML();
-      // Only update if content is actually different (trim and compare to avoid whitespace issues)
-      if (content.trim() !== currentContent.trim()) {
-        editor.commands.setContent(content, false);
-      }
-    }
-  }, [content, editor]);
-
   if (!editor) {
     return null;
   }

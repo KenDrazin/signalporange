@@ -1304,8 +1304,11 @@ export default function AdminDashboard() {
                     <FormControl>
                       <RichTextEditor
                         key={editingPost?.id}
-                        content={field.value}
-                        onChange={field.onChange}
+                        content={field.value || ''}
+                        onChange={(html) => {
+                          console.log('[EDITOR CHANGE] New content:', html);
+                          field.onChange(html);
+                        }}
                         placeholder="Write your post content here"
                       />
                     </FormControl>
