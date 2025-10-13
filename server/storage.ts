@@ -1,6 +1,6 @@
-import { type Post, type InsertPost, type Project, type InsertProject, type AdminUser, type InsertAdminUser, type PaidUser, type InsertPaidUser, type TrainingMaterial, type InsertTrainingMaterial, type AboutMe, type InsertAboutMe } from "@shared/schema";
+import { type Post, type InsertPost, type Project, type InsertProject, type AdminUser, type InsertAdminUser, type PaidUser, type InsertPaidUser, type TrainingMaterial, type InsertTrainingMaterial, type AboutMe, type InsertAboutMe, type PageSetting, type InsertPageSetting } from "@shared/schema";
 import { db } from "./db";
-import { posts, projects, adminUsers, paidUsers, trainingMaterials, aboutMe } from "@shared/schema";
+import { posts, projects, adminUsers, paidUsers, trainingMaterials, aboutMe, pageSettings } from "@shared/schema";
 import { eq, desc, and, or, like, sql } from "drizzle-orm";
 
 export interface IStorage {
@@ -54,6 +54,11 @@ export interface IStorage {
   // About Me
   getAboutMe(): Promise<AboutMe | undefined>;
   updateAboutMe(data: InsertAboutMe): Promise<AboutMe>;
+
+  // Page Settings
+  getAllPageSettings(): Promise<PageSetting[]>;
+  getPageSettingByKey(pageKey: string): Promise<PageSetting | undefined>;
+  updatePageSetting(id: string, data: Partial<InsertPageSetting>): Promise<PageSetting>;
 }
 
 export class DbStorage implements IStorage {
@@ -326,6 +331,25 @@ export class DbStorage implements IStorage {
       const created = await db.insert(aboutMe).values(data).returning();
       return created[0];
     }
+  }
+
+  // Page Settings
+  async getAllPageSettings(): Promise<PageSetting[]> {
+    return await db.select().from(pageSettings).orderBy(pageSettings.pageName);
+  }
+
+  async getPageSettingByKey(pageKey: string): Promise<PageSetting | undefined> {
+    const result = await db.select().from(pageSettings).where(eq(pageSettings.pageKey, pageKey)).limit(1);
+    return result[0];
+  }
+
+  async updatePageSetting(id: string, data: Partial<InsertPageSetting>): Promise<PageSetting> {
+    const updated = await db
+      .update(pageSettings)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(pageSettings.id, id))
+      .returning();
+    return updated[0];
   }
 }
 
