@@ -153,7 +153,11 @@ export default function AdminDashboard() {
       return await apiRequest("DELETE", `/api/admin/posts/${postId}`);
     },
     onSuccess: async () => {
+      // Invalidate all post-related queries
       await queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/posts/category"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/posts/featured"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/posts/slug"] });
       toast({
         title: "Success",
         description: "Post deleted successfully",
@@ -174,8 +178,11 @@ export default function AdminDashboard() {
       return await apiRequest("PUT", `/api/admin/posts/${postId}`, data);
     },
     onSuccess: async () => {
+      // Invalidate all post-related queries
       await queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      await queryClient.refetchQueries({ queryKey: ["/api/posts"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/posts/category"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/posts/featured"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/posts/slug"] });
       toast({
         title: "Success",
         description: "Post updated successfully",
@@ -274,7 +281,10 @@ export default function AdminDashboard() {
         description: "Blog post created successfully",
       });
 
+      // Invalidate all post-related queries
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts/category"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts/featured"] });
       form.reset();
       setTagsInput("");
     } catch (error) {
