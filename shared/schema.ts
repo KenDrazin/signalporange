@@ -50,6 +50,11 @@ export const paidUsers = pgTable("paid_users", {
   passwordHash: text("password_hash").notNull(),
   name: text("name").notNull(),
   isPaid: boolean("is_paid").default(true),
+  subscriptionPlan: text("subscription_plan"), // "monthly" or "yearly"
+  subscriptionStatus: text("subscription_status").default("active"), // "active", "canceled", "past_due"
+  subscriptionRenewalDate: timestamp("subscription_renewal_date"),
+  stripeCustomerId: text("stripe_customer_id"), // For real Stripe integration later
+  stripeSubscriptionId: text("stripe_subscription_id"), // For real Stripe integration later
   firstLogin: boolean("first_login").default(true),
   resetToken: text("reset_token"),
   resetTokenExpiry: timestamp("reset_token_expiry"),
