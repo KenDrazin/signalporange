@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Footer } from "@/components/Footer";
+import { ProtectedPage } from "@/components/ProtectedPage";
 import Home from "@/pages/Home";
 import About from "@/pages/About";
 import TechBlog from "@/pages/TechBlog";
@@ -45,14 +46,38 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/about" component={About} />
-      <Route path="/blog/tech" component={TechBlog} />
-      <Route path="/blog/personal" component={PersonalBlog} />
+      <Route path="/about">
+        <ProtectedPage pageKey="about" pageName="About Me">
+          <About />
+        </ProtectedPage>
+      </Route>
+      <Route path="/blog/tech">
+        <ProtectedPage pageKey="tech-blog" pageName="Tech Blog">
+          <TechBlog />
+        </ProtectedPage>
+      </Route>
+      <Route path="/blog/personal">
+        <ProtectedPage pageKey="personal-blog" pageName="Personal Blog">
+          <PersonalBlog />
+        </ProtectedPage>
+      </Route>
       <Route path="/blog/:category/:slug" component={BlogPost} />
-      <Route path="/projects" component={Projects} />
+      <Route path="/projects">
+        <ProtectedPage pageKey="projects" pageName="Projects">
+          <Projects />
+        </ProtectedPage>
+      </Route>
       <Route path="/projects/:slug" component={ProjectDetail} />
-      <Route path="/podcast" component={Podcast} />
-      <Route path="/contact" component={Contact} />
+      <Route path="/podcast">
+        <ProtectedPage pageKey="podcast" pageName="Podcast">
+          <Podcast />
+        </ProtectedPage>
+      </Route>
+      <Route path="/contact">
+        <ProtectedPage pageKey="contact" pageName="Contact">
+          <Contact />
+        </ProtectedPage>
+      </Route>
       <Route path="/pricing" component={Pricing} />
       <Route path="/subscribe" component={Subscribe} />
       <Route path="/welcome" component={Welcome} />
