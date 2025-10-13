@@ -59,6 +59,7 @@ export interface IStorage {
   getAllPageSettings(): Promise<PageSetting[]>;
   getPageSettingByKey(pageKey: string): Promise<PageSetting | undefined>;
   updatePageSetting(id: string, data: Partial<InsertPageSetting>): Promise<PageSetting>;
+  seedPageSettings(): Promise<void>;
 }
 
 export class DbStorage implements IStorage {
@@ -350,6 +351,61 @@ export class DbStorage implements IStorage {
       .where(eq(pageSettings.id, id))
       .returning();
     return updated[0];
+  }
+
+  async seedPageSettings(): Promise<void> {
+    const defaultSettings: InsertPageSetting[] = [
+      {
+        pageKey: "about",
+        pageName: "About Me",
+        isEnabled: true,
+      },
+      {
+        pageKey: "tech-blog",
+        pageName: "Tech Blog",
+        isEnabled: true,
+      },
+      {
+        pageKey: "personal-blog",
+        pageName: "Personal Blog",
+        isEnabled: true,
+      },
+      {
+        pageKey: "projects",
+        pageName: "Projects",
+        isEnabled: true,
+      },
+      {
+        pageKey: "contact",
+        pageName: "Contact",
+        isEnabled: true,
+      },
+      {
+        pageKey: "podcast",
+        pageName: "Podcast",
+        isEnabled: false,
+        comingSoonMessage: "Our podcast is coming soon! Stay tuned for insights on CX AI and contact center innovation.",
+      },
+    ];
+
+    // Check if any settings exist
+    const existing = await this.getAllPageSettings();
+    
+    if (existing.length === 0) {
+      // No settings exist, seed them all
+      console.log("Seeding page settings...");
+      await db.insert(pageSettings).values(defaultSettings);
+      console.log("Page settings seeded successfully");
+    } else {
+      // Only add missing settings
+      for (const setting of defaultSettings) {
+        const exists = existing.find(s => s.pageKey === setting.pageKey);
+        if (!exists) {
+          console.log(`Adding missing page setting: ${setting.pageKey}`);
+          await db.insert(pageSettings).values(setting);
+        }
+      }
+    }
   }
 }
 
