@@ -116,7 +116,7 @@ export default function Contact() {
                   <li>CX AI & Automation</li>
                   <li>Contact Center Innovation</li>
                   <li>Technology Leadership</li>
-                  <li>Vendor Evaluations</li>
+                  <li>Your Favorite YETI Product or Costco Find</li>
                   <li>Speaking Opportunities</li>
                 </ul>
               </div>
