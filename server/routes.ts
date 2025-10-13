@@ -493,6 +493,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       const { id } = req.params;
       
+      console.log("[UPDATE POST] Request body:", req.body);
+      console.log("[UPDATE POST] Content field in body:", req.body.content);
+      
       // Parse and validate date string if provided
       const updatedData = { ...req.body };
       if (updatedData.date) {
@@ -503,15 +506,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         updatedData.date = parsedDate;
       }
 
+      console.log("[UPDATE POST] Updated data before validation:", updatedData);
+      console.log("[UPDATE POST] Content in updatedData:", updatedData.content);
+
       // Validate request body with Zod schema (partial)
       const validationResult = insertPostSchema.partial().safeParse(updatedData);
 
       if (!validationResult.success) {
         const validationError = fromZodError(validationResult.error);
+        console.log("[UPDATE POST] Validation failed:", validationError.message);
         return res.status(400).json({ message: validationError.message });
       }
 
+      console.log("[UPDATE POST] Validated data:", validationResult.data);
+      console.log("[UPDATE POST] Content in validated data:", validationResult.data.content);
+
       const post = await storage.updatePost(id, validationResult.data);
+      console.log("[UPDATE POST] Updated post from DB:", post);
       res.json(post);
     } catch (error) {
       console.error("Update post error:", error);

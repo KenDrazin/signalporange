@@ -310,6 +310,10 @@ export default function AdminDashboard() {
       date: dateISO,
     };
 
+    console.log('[EDIT SUBMIT] Form data:', data);
+    console.log('[EDIT SUBMIT] Post data being sent:', postData);
+    console.log('[EDIT SUBMIT] Content field:', postData.content);
+
     updatePostMutation.mutate({ postId: editingPost.id, data: postData });
   }
 
