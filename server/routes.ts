@@ -912,7 +912,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/page-settings/:id", requireTwoFactor, async (req, res) => {
+  app.patch("/api/admin/page-settings/:id", requireAuth, async (req, res) => {
     try {
       const { id } = req.params;
       const setting = await storage.updatePageSetting(id, req.body);
