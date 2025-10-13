@@ -665,6 +665,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/admin/paid-users", requireTwoFactor, async (req, res) => {
+    try {
+      // Validate request body
+      const validationResult = createPaidUserSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: validationResult.error.format() 
+        });
+      }
+
+      const { email, password, name } = validationResult.data;
+      
+      // Check if user already exists
+      const existingUser = await storage.getPaidUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ message: "User with this email already exists" });
+      }
+      
+      // Hash password
+      const passwordHash = await bcrypt.hash(password, 10);
+      
+      // Create user
+      const user = await storage.createPaidUser({
+        email,
+        passwordHash,
+        name,
+        isPaid: true,
+      });
+      
+      res.json(user);
+    } catch (error) {
+      console.error("Error creating paid user:", error);
+      res.status(500).json({ message: "Failed to create paid user" });
+    }
+  });
+
   app.delete("/api/admin/paid-users/:id", requireTwoFactor, async (req, res) => {
     try {
       const { id } = req.params;

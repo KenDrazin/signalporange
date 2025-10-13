@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { PenSquare, LogOut, Users, Settings, Edit, Trash2, List, Upload, FileText } from "lucide-react";
+import { PenSquare, LogOut, Users, UserPlus, Settings, Edit, Trash2, List, Upload, FileText } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -63,6 +63,14 @@ const createTrainingMaterialSchema = z.object({
 
 type CreateTrainingMaterialFormData = z.infer<typeof createTrainingMaterialSchema>;
 
+const createPaidUserSchema = z.object({
+  email: z.string().email("Must be a valid email"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  name: z.string().min(1, "Name is required"),
+});
+
+type CreatePaidUserFormData = z.infer<typeof createPaidUserSchema>;
+
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -76,6 +84,7 @@ export default function AdminDashboard() {
   const [uploadedFileUrl, setUploadedFileUrl] = useState<string>("");
   const [materialTagsInput, setMaterialTagsInput] = useState("");
   const [deleteMaterialId, setDeleteMaterialId] = useState<string | null>(null);
+  const [deleteUserId, setDeleteUserId] = useState<string | null>(null);
 
   const form = useForm<CreatePostFormData>({
     resolver: zodResolver(createPostSchema),
@@ -118,6 +127,15 @@ export default function AdminDashboard() {
       fileType: "pdf",
       category: "Fundamentals",
       tags: [],
+    },
+  });
+
+  const userForm = useForm<CreatePaidUserFormData>({
+    resolver: zodResolver(createPaidUserSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+      name: "",
     },
   });
 
@@ -188,6 +206,38 @@ export default function AdminDashboard() {
       toast({
         title: "Error",
         description: error.message || "Failed to delete training material",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Paid users queries and mutations
+  const { data: paidUsersData, isLoading: paidUsersLoading } = useQuery<Array<{
+    id: string;
+    email: string;
+    name: string;
+    isPaid: boolean;
+    createdAt: string;
+  }>>({
+    queryKey: ["/api/admin/paid-users"],
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      return await apiRequest("DELETE", `/api/admin/paid-users/${userId}`);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/admin/paid-users"] });
+      toast({
+        title: "Success",
+        description: "Paid user deleted successfully",
+      });
+      setDeleteUserId(null);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete user",
         variant: "destructive",
       });
     },
@@ -347,6 +397,37 @@ export default function AdminDashboard() {
       toast({
         title: "Error",
         description: error instanceof Error ? error.message : "Failed to create training material",
+        variant: "destructive",
+      });
+    }
+  }
+
+  async function onUserSubmit(data: CreatePaidUserFormData) {
+    try {
+      const response = await fetch("/api/admin/paid-users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to create paid user");
+      }
+
+      toast({
+        title: "Success",
+        description: "Paid user created successfully",
+      });
+
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/paid-users"] });
+      userForm.reset();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to create paid user",
         variant: "destructive",
       });
     }
@@ -917,15 +998,131 @@ export default function AdminDashboard() {
             </TabsContent>
 
             <TabsContent value="users" className="mt-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Paid Users Management</CardTitle>
-                  <CardDescription>Create and manage paid user accounts</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">Paid users management coming soon...</p>
-                </CardContent>
-              </Card>
+              <div className="grid gap-6">
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <UserPlus className="h-5 w-5 text-primary" />
+                      <CardTitle>Create Paid User</CardTitle>
+                    </div>
+                    <CardDescription>Create a new paid user account for training portal access</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Form {...userForm}>
+                      <form onSubmit={userForm.handleSubmit(onUserSubmit)} className="space-y-6">
+                        <FormField
+                          control={userForm.control}
+                          name="name"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Full Name</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  placeholder="Enter user's full name"
+                                  data-testid="input-user-name"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={userForm.control}
+                          name="email"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Email</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  type="email"
+                                  placeholder="Enter user's email"
+                                  data-testid="input-user-email"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={userForm.control}
+                          name="password"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Password</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  type="password"
+                                  placeholder="Enter password (min 8 characters)"
+                                  data-testid="input-user-password"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <Button
+                          type="submit"
+                          className="w-full"
+                          data-testid="button-create-user"
+                        >
+                          Create User
+                        </Button>
+                      </form>
+                    </Form>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Users className="h-5 w-5 text-primary" />
+                      <CardTitle>Manage Paid Users</CardTitle>
+                    </div>
+                    <CardDescription>
+                      View and delete existing paid user accounts
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {paidUsersLoading ? (
+                      <div className="text-center py-8 text-muted-foreground">Loading users...</div>
+                    ) : !paidUsersData?.length ? (
+                      <div className="text-center py-8 text-muted-foreground">No paid users found</div>
+                    ) : (
+                      <div className="space-y-3">
+                        {paidUsersData.map((user) => (
+                          <div
+                            key={user.id}
+                            className="flex items-center justify-between p-4 border rounded-md hover-elevate"
+                            data-testid={`user-item-${user.id}`}
+                          >
+                            <div className="flex-1">
+                              <h3 className="font-semibold">{user.name}</h3>
+                              <p className="text-sm text-muted-foreground">
+                                {user.email} • {user.isPaid ? 'Paid' : 'Free'}
+                              </p>
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setDeleteUserId(user.id)}
+                              data-testid={`button-delete-user-${user.id}`}
+                            >
+                              <Trash2 className="h-4 w-4 mr-2" />
+                              Delete
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
             </TabsContent>
           </Tabs>
         </div>
@@ -966,6 +1163,27 @@ export default function AdminDashboard() {
             <AlertDialogAction
               onClick={() => deleteMaterialId && deleteMaterialMutation.mutate(deleteMaterialId)}
               data-testid="button-confirm-delete-material"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Paid User Confirmation Dialog */}
+      <AlertDialog open={!!deleteUserId} onOpenChange={() => setDeleteUserId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the paid user account.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete-user">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteUserId && deleteUserMutation.mutate(deleteUserId)}
+              data-testid="button-confirm-delete-user"
             >
               Delete
             </AlertDialogAction>
