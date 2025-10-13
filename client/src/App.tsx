@@ -30,6 +30,8 @@ import PaidForgotPassword from "@/pages/PaidForgotPassword";
 import PaidResetPassword from "@/pages/PaidResetPassword";
 import PaidAccountSettings from "@/pages/PaidAccountSettings";
 import TrainingMaterials from "@/pages/TrainingMaterials";
+import ZohoOAuthSetup from "@/pages/ZohoOAuthSetup";
+import ZohoOAuthCallback from "@/pages/ZohoOAuthCallback";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -59,6 +61,8 @@ function Router() {
       <Route path="/training/reset-password/:token" component={PaidResetPassword} />
       <Route path="/training/account-settings" component={PaidAccountSettings} />
       <Route path="/training" component={TrainingMaterials} />
+      <Route path="/admin/zoho-setup" component={ZohoOAuthSetup} />
+      <Route path="/admin/zoho-callback" component={ZohoOAuthCallback} />
       <Route component={NotFound} />
     </Switch>
   );

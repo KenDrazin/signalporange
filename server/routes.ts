@@ -993,6 +993,79 @@ Sitemap: ${baseUrl}/sitemap.xml`;
     res.send(robots);
   });
 
+  // Zoho OAuth routes
+  app.post("/api/zoho/generate-auth-url", (req, res) => {
+    try {
+      const { clientId, redirectUri, domain } = req.body;
+      
+      if (!clientId || !redirectUri) {
+        return res.status(400).json({ message: "Client ID and Redirect URI are required" });
+      }
+
+      const authDomain = domain || 'com';
+      const scopes = 'ZohoMail.messages.ALL,ZohoMail.accounts.READ';
+      
+      const authUrl = `https://accounts.zoho.${authDomain}/oauth/v2/auth?` +
+        `scope=${scopes}&` +
+        `client_id=${clientId}&` +
+        `response_type=code&` +
+        `access_type=offline&` +
+        `redirect_uri=${encodeURIComponent(redirectUri)}`;
+
+      res.json({ authUrl });
+    } catch (error) {
+      console.error("Error generating auth URL:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/zoho/exchange-token", async (req, res) => {
+    try {
+      const { code, clientId, clientSecret, redirectUri, domain } = req.body;
+      
+      if (!code || !clientId || !clientSecret || !redirectUri) {
+        return res.status(400).json({ message: "Missing required parameters" });
+      }
+
+      const authDomain = domain || 'com';
+      const tokenUrl = `https://accounts.zoho.${authDomain}/oauth/v2/token`;
+      
+      const params = new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code'
+      });
+
+      const response = await fetch(tokenUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: params.toString()
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return res.status(400).json({ 
+          message: "Token exchange failed", 
+          error: data 
+        });
+      }
+
+      res.json({
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token,
+        expiresIn: data.expires_in
+      });
+    } catch (error) {
+      console.error("Error exchanging token:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
