@@ -887,6 +887,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Page Settings routes
+  app.get("/api/page-settings", async (req, res) => {
+    try {
+      const settings = await storage.getAllPageSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching page settings:", error);
+      res.status(500).json({ error: "Failed to fetch page settings" });
+    }
+  });
+
+  app.get("/api/page-settings/:pageKey", async (req, res) => {
+    try {
+      const { pageKey } = req.params;
+      const setting = await storage.getPageSettingByKey(pageKey);
+      if (!setting) {
+        return res.status(404).json({ error: "Page setting not found" });
+      }
+      res.json(setting);
+    } catch (error) {
+      console.error("Error fetching page setting:", error);
+      res.status(500).json({ error: "Failed to fetch page setting" });
+    }
+  });
+
+  app.patch("/api/admin/page-settings/:id", requireTwoFactor, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const setting = await storage.updatePageSetting(id, req.body);
+      res.json(setting);
+    } catch (error) {
+      console.error("Error updating page setting:", error);
+      res.status(500).json({ error: "Failed to update page setting" });
+    }
+  });
+
   // Paid user authentication routes
   app.post("/api/paid-auth/login", async (req, res) => {
     try {
