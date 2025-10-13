@@ -37,6 +37,7 @@ import {
 import { ObjectUploader } from "@/components/ObjectUploader";
 import type { UploadResult } from "@uppy/core";
 import { RichTextEditor } from "@/components/RichTextEditor";
+import { ImageCropper } from "@/components/ImageCropper";
 
 const createPostSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -106,6 +107,8 @@ export default function AdminDashboard() {
   const [deleteUserId, setDeleteUserId] = useState<string | null>(null);
   const [aboutSkillsInput, setAboutSkillsInput] = useState("");
   const [uploadedAboutImageUrl, setUploadedAboutImageUrl] = useState<string>("");
+  const [cropperImage, setCropperImage] = useState<string | null>(null);
+  const [cropperOpen, setCropperOpen] = useState(false);
 
   const form = useForm<CreatePostFormData>({
     resolver: zodResolver(createPostSchema),
@@ -547,6 +550,100 @@ export default function AdminDashboard() {
           variant: "destructive",
         });
       }
+    }
+  };
+
+  const handleProfileImageFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      toast({
+        title: "Invalid file",
+        description: "Please select an image file",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate file size (10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Please select an image under 10MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Read file as data URL and show cropper
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCropperImage(reader.result as string);
+      setCropperOpen(true);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleCroppedImage = async (croppedBlob: Blob) => {
+    try {
+      // Get upload URL
+      const uploadResponse = await fetch("/api/objects/upload", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error("Failed to get upload URL");
+      }
+
+      const { uploadURL } = await uploadResponse.json();
+
+      // Upload the cropped image
+      const uploadResult = await fetch(uploadURL, {
+        method: "PUT",
+        body: croppedBlob,
+        headers: {
+          "Content-Type": "image/jpeg",
+        },
+      });
+
+      if (!uploadResult.ok) {
+        throw new Error("Failed to upload image");
+      }
+
+      // Set ACL to public
+      const aclResponse = await fetch("/api/blog-images/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fileURL: uploadURL.split("?")[0] }),
+        credentials: "include",
+      });
+
+      if (!aclResponse.ok) {
+        throw new Error("Failed to set image permissions");
+      }
+
+      const { objectPath } = await aclResponse.json();
+
+      // Update form and state
+      setUploadedAboutImageUrl(objectPath);
+      aboutForm.setValue("profileImage", objectPath);
+      setCropperOpen(false);
+      setCropperImage(null);
+
+      toast({
+        title: "Success",
+        description: "Profile image uploaded successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to upload cropped image",
+        variant: "destructive",
+      });
+      console.error("Upload error:", error);
     }
   };
 
@@ -1288,26 +1385,36 @@ export default function AdminDashboard() {
                             <FormLabel>Profile Image</FormLabel>
                             <FormControl>
                               <div className="space-y-3">
-                                <ObjectUploader
-                                  maxNumberOfFiles={1}
-                                  maxFileSize={10485760}
-                                  onGetUploadParameters={handleGetUploadParameters}
-                                  onComplete={handleAboutImageUploadComplete}
-                                  buttonClassName="w-full"
-                                >
-                                  <div className="flex items-center gap-2">
-                                    <Upload className="h-4 w-4" />
-                                    <span>{uploadedAboutImageUrl ? "Image Uploaded ✓" : "Upload Profile Image"}</span>
-                                  </div>
-                                </ObjectUploader>
-                                <p className="text-sm text-muted-foreground">Max size: 10MB. JPG, PNG, WebP</p>
+                                <div>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleProfileImageFileSelect}
+                                    className="hidden"
+                                    id="profile-image-input"
+                                    data-testid="input-profile-image"
+                                  />
+                                  <label htmlFor="profile-image-input">
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      className="w-full"
+                                      onClick={() => document.getElementById('profile-image-input')?.click()}
+                                      data-testid="button-upload-profile-image"
+                                    >
+                                      <Upload className="h-4 w-4 mr-2" />
+                                      {uploadedAboutImageUrl ? "Change Profile Image" : "Upload Profile Image"}
+                                    </Button>
+                                  </label>
+                                </div>
+                                <p className="text-sm text-muted-foreground">Max size: 10MB. JPG, PNG, WebP. You can crop after selecting.</p>
                                 {(uploadedAboutImageUrl || field.value) && (
                                   <div className="mt-2">
                                     <p className="text-sm text-muted-foreground mb-2">Preview:</p>
                                     <img 
                                       src={uploadedAboutImageUrl || field.value} 
                                       alt="Profile preview" 
-                                      className="w-24 h-24 object-cover rounded-full border-2 border-primary/40 shadow-lg"
+                                      className="w-24 h-24 object-cover rounded-full border-4 border-primary/40 shadow-lg"
                                       onError={(e) => {
                                         console.error('Preview image failed to load:', uploadedAboutImageUrl || field.value);
                                         e.currentTarget.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect width="100" height="100" fill="%23ddd"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" fill="%23999"%3EError%3C/text%3E%3C/svg%3E';
@@ -1827,6 +1934,18 @@ export default function AdminDashboard() {
           </Form>
         </DialogContent>
       </Dialog>
+
+      {cropperImage && (
+        <ImageCropper
+          image={cropperImage}
+          open={cropperOpen}
+          onClose={() => {
+            setCropperOpen(false);
+            setCropperImage(null);
+          }}
+          onCropComplete={handleCroppedImage}
+        />
+      )}
     </>
   );
 }
