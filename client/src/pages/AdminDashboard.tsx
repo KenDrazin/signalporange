@@ -185,9 +185,10 @@ export default function AdminDashboard() {
       await queryClient.invalidateQueries({ queryKey: ["/api/posts/featured"] });
       await queryClient.invalidateQueries({ queryKey: ["/api/posts/slug"] });
       
-      // Force immediate refetch
+      // Force immediate refetch of all queries
       await queryClient.refetchQueries({ queryKey: ["/api/posts"] });
       await queryClient.refetchQueries({ queryKey: ["/api/posts/category"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/posts/slug"] });
       
       console.log('[UPDATE SUCCESS] Cache invalidated and refetched');
       
@@ -318,10 +319,6 @@ export default function AdminDashboard() {
       date: dateISO,
     };
 
-    console.log('[EDIT SUBMIT] Form data:', data);
-    console.log('[EDIT SUBMIT] Post data being sent:', postData);
-    console.log('[EDIT SUBMIT] Content field:', postData.content);
-
     updatePostMutation.mutate({ postId: editingPost.id, data: postData });
   }
 
@@ -356,9 +353,9 @@ export default function AdminDashboard() {
   };
 
   const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
-    if (result.successful.length > 0) {
+    if (result.successful && result.successful.length > 0) {
       const uploadedUrl = result.successful[0].uploadURL;
-      setUploadedFileUrl(uploadedUrl);
+      setUploadedFileUrl(uploadedUrl || '');
       
       // Set ACL policy for the file
       try {
@@ -1313,10 +1310,7 @@ export default function AdminDashboard() {
                       <RichTextEditor
                         key={editingPost?.id}
                         content={field.value || ''}
-                        onChange={(html) => {
-                          console.log('[EDITOR CHANGE] New content:', html);
-                          field.onChange(html);
-                        }}
+                        onChange={field.onChange}
                         placeholder="Write your post content here"
                       />
                     </FormControl>
