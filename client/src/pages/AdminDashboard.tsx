@@ -76,7 +76,9 @@ const aboutMeSchema = z.object({
   name: z.string().min(1, "Name is required"),
   title: z.string().min(1, "Title is required"),
   bio: z.string().min(1, "Bio is required"),
-  profileImage: z.string().url("Must be a valid URL"),
+  profileImage: z.string().url("Must be a valid URL").or(z.literal("")).refine((val) => val !== "", {
+    message: "Profile image is required",
+  }),
   email: z.string().email("Must be a valid email"),
   linkedinUrl: z.string().url("Must be a valid URL"),
   skills: z.array(z.string()),
