@@ -97,57 +97,61 @@ export default function BlogPost() {
           </Button>
         </Link>
 
-        <article className="max-w-4xl mx-auto">
-          <div className="mb-6">
-            <span className="text-sm font-medium text-primary">{post.category}</span>
-          </div>
-
-          <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-6">
-            {post.title}
-          </h1>
-
-          <div className="flex flex-wrap items-center gap-4 mb-8 text-sm text-muted-foreground">
-            <div className="flex items-center gap-1.5">
-              <Calendar className="h-4 w-4" />
-              <span>
-                {new Date(post.date).toLocaleDateString("en-US", {
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </span>
+        <article className="max-w-7xl mx-auto">
+          <div className="max-w-4xl mx-auto mb-12">
+            <div className="mb-6">
+              <span className="text-sm font-medium text-primary">{post.category}</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <Clock className="h-4 w-4" />
-              <span>{post.readTime} min read</span>
+
+            <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-6">
+              {post.title}
+            </h1>
+
+            <div className="flex flex-wrap items-center gap-4 mb-8 text-sm text-muted-foreground">
+              <div className="flex items-center gap-1.5">
+                <Calendar className="h-4 w-4" />
+                <span>
+                  {new Date(post.date).toLocaleDateString("en-US", {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Clock className="h-4 w-4" />
+                <span>{post.readTime} min read</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 mb-8">
+              {post.tags.map((tag) => (
+                <TagPill key={tag} tag={tag} category={post.category} clickable />
+              ))}
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 mb-8">
-            {post.tags.map((tag) => (
-              <TagPill key={tag} tag={tag} category={post.category} clickable />
-            ))}
-          </div>
-
-          <div className="aspect-[21/9] rounded-lg overflow-hidden mb-8">
+          <div className="aspect-[21/9] rounded-lg overflow-hidden mb-12">
             <img src={post.image} alt={post.title} className="w-full h-full object-cover" />
           </div>
 
-          <div className="flex gap-8">
-            <aside className="hidden lg:block w-64 flex-shrink-0">
-              <div className="sticky top-24">
-                <TOC headings={headings} />
-              </div>
-            </aside>
+          <div className="flex gap-12 max-w-6xl mx-auto">
+            {headings.length > 0 && (
+              <aside className="hidden xl:block w-64 flex-shrink-0">
+                <div className="sticky top-24">
+                  <TOC headings={headings} />
+                </div>
+              </aside>
+            )}
 
-            <div className="flex-1">
-              <div className="prose prose-lg max-w-none mb-8">
-                <p className="text-xl text-muted-foreground leading-relaxed">{post.excerpt}</p>
+            <div className="flex-1 min-w-0">
+              <div className="prose prose-lg prose-headings:font-headline prose-headings:tracking-tight prose-a:text-primary prose-img:rounded-lg max-w-none mb-12">
+                <p className="text-xl text-muted-foreground leading-relaxed mb-8">{post.excerpt}</p>
 
                 <div dangerouslySetInnerHTML={{ __html: post.content }} />
               </div>
 
-              <div className="border-t pt-6 mb-12">
+              <div className="border-t pt-8 mb-12">
                 <ShareBar title={post.title} url={window.location.href} />
               </div>
             </div>
