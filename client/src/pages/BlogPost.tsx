@@ -66,13 +66,25 @@ export default function BlogPost() {
   const prevPost = currentIndex > 0 ? allPosts?.[currentIndex - 1] : null;
   const nextPost = (allPosts && currentIndex < allPosts.length - 1) ? allPosts[currentIndex + 1] : null;
 
-  const mockHeadings = [
-    { id: "introduction", text: "Introduction", level: 2 },
-    { id: "key-concepts", text: "Key Concepts", level: 2 },
-    { id: "implementation", text: "Implementation", level: 3 },
-    { id: "best-practices", text: "Best Practices", level: 2 },
-    { id: "conclusion", text: "Conclusion", level: 2 },
-  ];
+  // Extract headings from post content for TOC
+  const extractHeadings = (html: string) => {
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = html;
+    const headingElements = tempDiv.querySelectorAll('h1, h2, h3');
+    
+    return Array.from(headingElements).map((heading) => {
+      const text = heading.textContent || '';
+      const id = text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const level = parseInt(heading.tagName[1]);
+      
+      // Add ID to heading in the actual content
+      heading.id = id;
+      
+      return { id, text, level };
+    });
+  };
+
+  const headings = post.content ? extractHeadings(post.content) : [];
 
   return (
     <div className="min-h-screen">
@@ -124,7 +136,7 @@ export default function BlogPost() {
           <div className="flex gap-8">
             <aside className="hidden lg:block w-64 flex-shrink-0">
               <div className="sticky top-24">
-                <TOC headings={mockHeadings} />
+                <TOC headings={headings} />
               </div>
             </aside>
 
@@ -132,30 +144,7 @@ export default function BlogPost() {
               <div className="prose prose-lg max-w-none mb-8">
                 <p className="text-xl text-muted-foreground leading-relaxed">{post.excerpt}</p>
 
-                <h2 id="introduction">Introduction</h2>
-                <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.
-                </p>
-
-                <h2 id="key-concepts">Key Concepts</h2>
-                <p>
-                  Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-                </p>
-
-                <h3 id="implementation">Implementation</h3>
-                <p>
-                  Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis.
-                </p>
-
-                <h2 id="best-practices">Best Practices</h2>
-                <p>
-                  At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi.
-                </p>
-
-                <h2 id="conclusion">Conclusion</h2>
-                <p>
-                  Et harum quidem rerum facilis est et expedita distinctio. Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat.
-                </p>
+                <div dangerouslySetInnerHTML={{ __html: post.content }} />
               </div>
 
               <div className="border-t pt-6 mb-12">
