@@ -1066,6 +1066,54 @@ Sitemap: ${baseUrl}/sitemap.xml`;
     }
   });
 
+  // Contact form email endpoint
+  app.post("/api/contact", async (req, res) => {
+    try {
+      const { name, email, message } = req.body;
+      
+      if (!name || !email || !message) {
+        return res.status(400).json({ message: "All fields are required" });
+      }
+
+      // Email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return res.status(400).json({ message: "Invalid email address" });
+      }
+
+      const { zohoMailService } = await import("./zohoMail");
+
+      const emailContent = `
+        <html>
+          <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+            <h2 style="color: #FF6A00;">New Contact Form Submission</h2>
+            <p><strong>From:</strong> ${name}</p>
+            <p><strong>Email:</strong> ${email}</p>
+            <h3>Message:</h3>
+            <p style="background: #f5f5f5; padding: 15px; border-radius: 5px;">${message.replace(/\n/g, '<br>')}</p>
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+            <p style="font-size: 12px; color: #666;">
+              This email was sent from the Signal Orange contact form.
+            </p>
+          </body>
+        </html>
+      `;
+
+      await zohoMailService.sendEmail({
+        toAddress: process.env.ZOHO_FROM_EMAIL || 'contact@signalorange.io',
+        subject: `Contact Form: Message from ${name}`,
+        content: emailContent,
+      });
+
+      res.json({ success: true, message: "Message sent successfully" });
+    } catch (error) {
+      console.error("Error sending contact email:", error);
+      res.status(500).json({ 
+        message: "Failed to send message. Please try again later." 
+      });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
