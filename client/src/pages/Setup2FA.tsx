@@ -27,6 +27,7 @@ export default function Setup2FA() {
       const response = await fetch("/api/auth/setup-2fa", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
       });
       if (!response.ok) {
         throw new Error("Failed to fetch 2FA setup");
@@ -64,6 +65,7 @@ export default function Setup2FA() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code }),
+        credentials: "include",
       });
 
       const result = await response.json();

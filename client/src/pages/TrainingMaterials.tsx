@@ -36,6 +36,7 @@ export default function TrainingMaterials() {
     try {
       const response = await fetch("/api/paid-auth/logout", {
         method: "POST",
+        credentials: "include",
       });
 
       if (response.ok) {

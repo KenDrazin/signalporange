@@ -154,6 +154,7 @@ export default function AdminDashboard() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(postData),
+        credentials: "include",
       });
 
       const result = await response.json();
@@ -215,7 +216,10 @@ export default function AdminDashboard() {
 
   async function handleLogout() {
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await fetch("/api/auth/logout", { 
+        method: "POST",
+        credentials: "include",
+      });
       toast({
         title: "Logged Out",
         description: "You have been logged out successfully",
