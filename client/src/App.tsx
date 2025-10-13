@@ -32,6 +32,7 @@ import PaidAccountSettings from "@/pages/PaidAccountSettings";
 import TrainingMaterials from "@/pages/TrainingMaterials";
 import ZohoOAuthSetup from "@/pages/ZohoOAuthSetup";
 import ZohoOAuthCallback from "@/pages/ZohoOAuthCallback";
+import Contact from "@/pages/Contact";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -45,6 +46,7 @@ function Router() {
       <Route path="/projects" component={Projects} />
       <Route path="/projects/:slug" component={ProjectDetail} />
       <Route path="/podcast" component={Podcast} />
+      <Route path="/contact" component={Contact} />
       <Route path="/admin/login" component={Login} />
       <Route path="/admin/force-password-change" component={AdminForcePasswordChange} />
       <Route path="/admin/forgot-password" component={AdminForgotPassword} />
