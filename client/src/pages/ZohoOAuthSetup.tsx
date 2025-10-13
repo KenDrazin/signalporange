@@ -46,8 +46,11 @@ export default function ZohoOAuthSetup() {
 
     setLoading(true);
     try {
-      const response = await apiRequest<{ authUrl: string }>('/api/zoho/generate-auth-url', {
+      const response = await fetch('/api/zoho/generate-auth-url', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
           clientId,
           redirectUri,
@@ -55,7 +58,12 @@ export default function ZohoOAuthSetup() {
         }),
       });
 
-      setAuthUrl(response.authUrl);
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to generate auth URL');
+      }
+
+      setAuthUrl(data.authUrl);
       setStep(2);
     } catch (error) {
       toast({
@@ -80,8 +88,11 @@ export default function ZohoOAuthSetup() {
 
     setLoading(true);
     try {
-      const response = await apiRequest<{ refreshToken: string }>('/api/zoho/exchange-token', {
+      const response = await fetch('/api/zoho/exchange-token', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
           code: authCode,
           clientId,
@@ -91,7 +102,12 @@ export default function ZohoOAuthSetup() {
         }),
       });
 
-      setRefreshToken(response.refreshToken);
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to exchange token');
+      }
+
+      setRefreshToken(data.refreshToken);
       setStep(3);
       toast({
         title: "Success!",
