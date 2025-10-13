@@ -1299,6 +1299,7 @@ export default function AdminDashboard() {
                     <FormLabel>Content</FormLabel>
                     <FormControl>
                       <RichTextEditor
+                        key={editingPost?.id}
                         content={field.value}
                         onChange={field.onChange}
                         placeholder="Write your post content here"
