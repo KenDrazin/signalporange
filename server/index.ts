@@ -4,6 +4,11 @@ import { setupVite, serveStatic, log } from "./vite";
 import { sessionMiddleware } from "./auth";
 
 const app = express();
+
+// Trust first proxy (required for Replit deployments)
+// This allows Express to read X-Forwarded-* headers and correctly identify HTTPS connections
+app.set('trust proxy', 1);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(sessionMiddleware);
