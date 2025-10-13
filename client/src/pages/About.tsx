@@ -66,16 +66,23 @@ export default function About() {
               )}
 
               <div className="flex-1">
-                <h1 className="font-headline text-4xl sm:text-5xl font-bold tracking-tight mb-4">
+                <h1 className="font-headline text-4xl sm:text-5xl font-bold tracking-tight mb-6">
                   About Me
                 </h1>
-                <div className="relative overflow-visible">
-                  <div className="glass-panel-orange p-6 rounded-xl border border-primary/20 backdrop-blur-xl bg-gradient-to-br from-primary/10 via-background/80 to-primary/5 shadow-lg shadow-primary/5">
-                    <p className="text-xl font-medium leading-relaxed bg-gradient-to-r from-primary via-primary to-orange-500 bg-clip-text text-transparent">
-                      {about.title}
-                    </p>
+                <div className="relative group">
+                  <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-orange-500/20 to-primary/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                  <div className="relative backdrop-blur-2xl bg-gradient-to-br from-white/[0.07] to-white/[0.02] dark:from-white/[0.07] dark:to-white/[0.02] rounded-2xl border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.12)] overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.03] via-transparent to-orange-500/[0.03]"></div>
+                    <div className="relative px-8 py-6">
+                      <div className="flex items-start gap-3">
+                        <div className="w-1 h-12 bg-gradient-to-b from-primary via-orange-500 to-primary rounded-full mt-1 shadow-lg shadow-primary/50"></div>
+                        <p className="text-xl sm:text-2xl font-medium leading-relaxed text-foreground/90">
+                          {about.title}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"></div>
                   </div>
-                  <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-orange-500/20 rounded-xl blur opacity-30 -z-10"></div>
                 </div>
               </div>
             </div>
