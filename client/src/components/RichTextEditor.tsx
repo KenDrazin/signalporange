@@ -39,7 +39,10 @@ export function RichTextEditor({ content, onChange, className, placeholder }: Ri
 
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({
+        // Disable link from StarterKit since we're adding it separately
+        link: false,
+      }),
       Underline,
       TextStyle,
       Color,

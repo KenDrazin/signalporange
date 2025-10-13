@@ -178,11 +178,19 @@ export default function AdminDashboard() {
       return await apiRequest("PUT", `/api/admin/posts/${postId}`, data);
     },
     onSuccess: async () => {
-      // Invalidate all post-related queries
+      console.log('[UPDATE SUCCESS] Invalidating all post caches...');
+      // Clear all post-related queries
       await queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       await queryClient.invalidateQueries({ queryKey: ["/api/posts/category"] });
       await queryClient.invalidateQueries({ queryKey: ["/api/posts/featured"] });
       await queryClient.invalidateQueries({ queryKey: ["/api/posts/slug"] });
+      
+      // Force immediate refetch
+      await queryClient.refetchQueries({ queryKey: ["/api/posts"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/posts/category"] });
+      
+      console.log('[UPDATE SUCCESS] Cache invalidated and refetched');
+      
       toast({
         title: "Success",
         description: "Post updated successfully",
