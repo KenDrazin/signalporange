@@ -15,6 +15,7 @@ export function SiteHeader() {
     { label: "Tech Blog", href: "/blog/tech" },
     { label: "Personal Blog", href: "/blog/personal" },
     { label: "Projects", href: "/projects" },
+    { label: "Pricing", href: "/pricing" },
     { label: "Contact", href: "/contact" },
     { label: "Podcast", href: "/podcast", badge: "Coming Soon" },
   ];

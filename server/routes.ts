@@ -941,6 +941,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Get current paid user
+  app.get("/api/paid-auth/user", requirePaidUser, async (req, res) => {
+    try {
+      const userId = req.session.paidUserId!;
+      const user = await storage.getPaidUserById(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Return user without password hash
+      const { passwordHash, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      console.error("Get paid user error:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
   // Subscription signup (public route)
   app.post("/api/subscribe", async (req, res) => {
     try {

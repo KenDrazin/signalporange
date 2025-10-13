@@ -36,6 +36,9 @@ import Contact from "@/pages/Contact";
 import Pricing from "@/pages/Pricing";
 import Subscribe from "@/pages/Subscribe";
 import Welcome from "@/pages/Welcome";
+import Billing from "@/pages/Billing";
+import Terms from "@/pages/Terms";
+import Privacy from "@/pages/Privacy";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -53,6 +56,9 @@ function Router() {
       <Route path="/pricing" component={Pricing} />
       <Route path="/subscribe" component={Subscribe} />
       <Route path="/welcome" component={Welcome} />
+      <Route path="/billing" component={Billing} />
+      <Route path="/terms" component={Terms} />
+      <Route path="/privacy" component={Privacy} />
       <Route path="/admin/login" component={Login} />
       <Route path="/admin/force-password-change" component={AdminForcePasswordChange} />
       <Route path="/admin/forgot-password" component={AdminForgotPassword} />
