@@ -76,9 +76,7 @@ const aboutMeSchema = z.object({
   name: z.string().min(1, "Name is required"),
   title: z.string().min(1, "Title is required"),
   bio: z.string().min(1, "Bio is required"),
-  profileImage: z.string().refine((val) => !val || z.string().url().safeParse(val).success, {
-    message: "Must be a valid URL"
-  }),
+  profileImage: z.string().optional().or(z.literal("")).transform(val => val || ""),
   email: z.string().email("Must be a valid email"),
   linkedinUrl: z.string().url("Must be a valid URL"),
   skills: z.array(z.string()),
@@ -327,7 +325,7 @@ export default function AdminDashboard() {
         name: aboutData.name,
         title: aboutData.title,
         bio: aboutData.bio,
-        profileImage: aboutData.profileImage,
+        profileImage: aboutData.profileImage || "",
         email: aboutData.email,
         linkedinUrl: aboutData.linkedinUrl,
         skills: aboutData.skills,

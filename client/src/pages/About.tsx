@@ -39,13 +39,15 @@ export default function About() {
         <div className="max-w-4xl mx-auto">
           <div className="mb-12">
             <div className="flex flex-col md:flex-row gap-8 items-start mb-8">
-              <div className="w-48 h-48 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
-                <img
-                  src={about.profileImage}
-                  alt={about.name}
-                  className="w-full h-full object-cover rounded-lg"
-                />
-              </div>
+              {about.profileImage && (
+                <div className="w-48 h-48 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                  <img
+                    src={about.profileImage}
+                    alt={about.name}
+                    className="w-full h-full object-cover rounded-lg"
+                  />
+                </div>
+              )}
 
               <div className="flex-1">
                 <h1 className="font-headline text-4xl sm:text-5xl font-bold tracking-tight mb-4">

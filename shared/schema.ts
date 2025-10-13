@@ -72,7 +72,7 @@ export const aboutMe = pgTable("about_me", {
   name: text("name").notNull(),
   title: text("title").notNull(), // e.g., "Transforming customer experience..."
   bio: text("bio").notNull(), // Rich text HTML content
-  profileImage: text("profile_image").notNull(),
+  profileImage: text("profile_image"),
   email: text("email").notNull(),
   linkedinUrl: text("linkedin_url").notNull(),
   skills: text("skills").array().notNull().default(sql`ARRAY[]::text[]`),
