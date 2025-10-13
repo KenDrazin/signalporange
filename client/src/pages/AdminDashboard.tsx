@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { Post, TrainingMaterial } from "@shared/schema";
+import type { Post, TrainingMaterial, AboutMe } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -72,6 +72,18 @@ const createPaidUserSchema = z.object({
 
 type CreatePaidUserFormData = z.infer<typeof createPaidUserSchema>;
 
+const aboutMeSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  title: z.string().min(1, "Title is required"),
+  bio: z.string().min(1, "Bio is required"),
+  profileImage: z.string().url("Must be a valid URL"),
+  email: z.string().email("Must be a valid email"),
+  linkedinUrl: z.string().url("Must be a valid URL"),
+  skills: z.array(z.string()),
+});
+
+type AboutMeFormData = z.infer<typeof aboutMeSchema>;
+
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -92,6 +104,7 @@ export default function AdminDashboard() {
   const [materialTagsInput, setMaterialTagsInput] = useState("");
   const [deleteMaterialId, setDeleteMaterialId] = useState<string | null>(null);
   const [deleteUserId, setDeleteUserId] = useState<string | null>(null);
+  const [aboutSkillsInput, setAboutSkillsInput] = useState("");
 
   const form = useForm<CreatePostFormData>({
     resolver: zodResolver(createPostSchema),
@@ -146,12 +159,29 @@ export default function AdminDashboard() {
     },
   });
 
+  const aboutForm = useForm<AboutMeFormData>({
+    resolver: zodResolver(aboutMeSchema),
+    defaultValues: {
+      name: "",
+      title: "",
+      bio: "",
+      profileImage: "",
+      email: "",
+      linkedinUrl: "",
+      skills: [],
+    },
+  });
+
   const { data: postsData, isLoading: postsLoading } = useQuery<{ posts: Post[]; total: number }>({
     queryKey: ["/api/posts"],
   });
 
   const { data: materialsData, isLoading: materialsLoading } = useQuery<TrainingMaterial[]>({
     queryKey: ["/api/admin/training-materials"],
+  });
+
+  const { data: aboutData } = useQuery<AboutMe>({
+    queryKey: ["/api/about"],
   });
 
   const deletePostMutation = useMutation({
@@ -267,6 +297,41 @@ export default function AdminDashboard() {
       });
     },
   });
+
+  const updateAboutMutation = useMutation({
+    mutationFn: async (data: AboutMeFormData) => {
+      return await apiRequest("PATCH", "/api/about", data);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/about"] });
+      toast({
+        title: "Success",
+        description: "About Me content updated successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update About Me content",
+        variant: "destructive",
+      });
+    },
+  });
+
+  useEffect(() => {
+    if (aboutData) {
+      aboutForm.reset({
+        name: aboutData.name,
+        title: aboutData.title,
+        bio: aboutData.bio,
+        profileImage: aboutData.profileImage,
+        email: aboutData.email,
+        linkedinUrl: aboutData.linkedinUrl,
+        skills: aboutData.skills,
+      });
+      setAboutSkillsInput(aboutData.skills.join(', '));
+    }
+  }, [aboutData, aboutForm]);
 
   async function onSubmit(data: CreatePostFormData) {
     setIsLoading(true);
@@ -524,6 +589,15 @@ export default function AdminDashboard() {
     }
   }
 
+  async function onAboutSubmit(data: AboutMeFormData) {
+    const skills = aboutSkillsInput.split(',').map(s => s.trim()).filter(Boolean);
+    const aboutData = {
+      ...data,
+      skills,
+    };
+    updateAboutMutation.mutate(aboutData);
+  }
+
   async function handleLogout() {
     try {
       await fetch("/api/auth/logout", { 
@@ -587,10 +661,14 @@ export default function AdminDashboard() {
           </div>
 
           <Tabs defaultValue="posts" className="w-full">
-            <TabsList className="grid w-full max-w-2xl grid-cols-3">
+            <TabsList className="grid w-full max-w-4xl grid-cols-4">
               <TabsTrigger value="posts" data-testid="tab-posts">
                 <PenSquare className="h-4 w-4 mr-2" />
                 Blog Posts
+              </TabsTrigger>
+              <TabsTrigger value="about" data-testid="tab-about">
+                <Users className="h-4 w-4 mr-2" />
+                About Me
               </TabsTrigger>
               <TabsTrigger value="training" data-testid="tab-training">
                 <List className="h-4 w-4 mr-2" />
@@ -1108,6 +1186,143 @@ export default function AdminDashboard() {
                   </CardContent>
                 </Card>
               </div>
+            </TabsContent>
+
+            <TabsContent value="about" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <Users className="h-5 w-5 text-primary" />
+                    <CardTitle>Edit About Me Page</CardTitle>
+                  </div>
+                  <CardDescription>
+                    Update the About Me page content
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Form {...aboutForm}>
+                    <form onSubmit={aboutForm.handleSubmit(onAboutSubmit)} className="space-y-6">
+                      <FormField
+                        control={aboutForm.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Name</FormLabel>
+                            <FormControl>
+                              <Input {...field} data-testid="input-about-name" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={aboutForm.control}
+                        name="title"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Title/Tagline</FormLabel>
+                            <FormControl>
+                              <Input {...field} placeholder="Transforming customer experience..." data-testid="input-about-title" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={aboutForm.control}
+                        name="bio"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Bio</FormLabel>
+                            <FormControl>
+                              <RichTextEditor
+                                key="about-bio"
+                                content={field.value || ''}
+                                onChange={field.onChange}
+                                placeholder="Write your bio here..."
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={aboutForm.control}
+                        name="profileImage"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Profile Image URL</FormLabel>
+                            <FormControl>
+                              <Input {...field} type="url" placeholder="https://example.com/image.jpg" data-testid="input-about-image" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                          control={aboutForm.control}
+                          name="email"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Email</FormLabel>
+                              <FormControl>
+                                <Input {...field} type="email" data-testid="input-about-email" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={aboutForm.control}
+                          name="linkedinUrl"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>LinkedIn URL</FormLabel>
+                              <FormControl>
+                                <Input {...field} type="url" placeholder="https://www.linkedin.com/in/..." data-testid="input-about-linkedin" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <FormField
+                        control={aboutForm.control}
+                        name="skills"
+                        render={() => (
+                          <FormItem>
+                            <FormLabel>Skills</FormLabel>
+                            <FormControl>
+                              <Input
+                                value={aboutSkillsInput}
+                                onChange={(e) => setAboutSkillsInput(e.target.value)}
+                                placeholder="CX AI, Leadership, Strategy (comma separated)"
+                                data-testid="input-about-skills"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <Button
+                        type="submit"
+                        disabled={updateAboutMutation.isPending}
+                        data-testid="button-save-about"
+                      >
+                        {updateAboutMutation.isPending ? "Saving..." : "Save Changes"}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
             </TabsContent>
 
             <TabsContent value="users" className="mt-6">
