@@ -9,6 +9,7 @@ import QRCode from "qrcode";
 import { fromZodError } from "zod-validation-error";
 import crypto from "crypto";
 import { sendPasswordResetEmail, sendUsernameRecoveryEmail } from "./email";
+import { ObjectStorageService } from "./objectStorage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -571,6 +572,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Create training user error:", error);
       res.status(500).json({ message: "Failed to create training user" });
+    }
+  });
+
+  // Object storage routes for file uploads
+  app.post("/api/objects/upload", requireTwoFactor, async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ message: "Failed to get upload URL" });
+    }
+  });
+
+  app.post("/api/training-files/upload", requireTwoFactor, async (req, res) => {
+    try {
+      if (!req.body.fileURL) {
+        return res.status(400).json({ error: "fileURL is required" });
+      }
+
+      const objectStorageService = new ObjectStorageService();
+      const objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
+        req.body.fileURL,
+        {
+          owner: req.session.userId!.toString(),
+          visibility: "private",
+        },
+      );
+
+      res.status(200).json({
+        objectPath: objectPath,
+      });
+    } catch (error) {
+      console.error("Error setting file ACL:", error);
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 

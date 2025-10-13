@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { Post } from "@shared/schema";
+import type { Post, TrainingMaterial } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { PenSquare, LogOut, Users, Settings, Edit, Trash2, List } from "lucide-react";
+import { PenSquare, LogOut, Users, Settings, Edit, Trash2, List, Upload, FileText } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -34,6 +34,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import type { UploadResult } from "@uppy/core";
 
 const createPostSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -50,6 +52,17 @@ const createPostSchema = z.object({
 
 type CreatePostFormData = z.infer<typeof createPostSchema>;
 
+const createTrainingMaterialSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  description: z.string().min(1, "Description is required"),
+  fileUrl: z.string().min(1, "File is required"),
+  fileType: z.string().min(1, "File type is required"),
+  category: z.string().min(1, "Category is required"),
+  tags: z.array(z.string()),
+});
+
+type CreateTrainingMaterialFormData = z.infer<typeof createTrainingMaterialSchema>;
+
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -58,6 +71,11 @@ export default function AdminDashboard() {
   const [deletePostId, setDeletePostId] = useState<string | null>(null);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
   const [editTagsInput, setEditTagsInput] = useState("");
+  
+  // Training materials state
+  const [uploadedFileUrl, setUploadedFileUrl] = useState<string>("");
+  const [materialTagsInput, setMaterialTagsInput] = useState("");
+  const [deleteMaterialId, setDeleteMaterialId] = useState<string | null>(null);
 
   const form = useForm<CreatePostFormData>({
     resolver: zodResolver(createPostSchema),
@@ -91,8 +109,24 @@ export default function AdminDashboard() {
     },
   });
 
+  const materialForm = useForm<CreateTrainingMaterialFormData>({
+    resolver: zodResolver(createTrainingMaterialSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      fileUrl: "",
+      fileType: "pdf",
+      category: "Fundamentals",
+      tags: [],
+    },
+  });
+
   const { data: postsData, isLoading: postsLoading } = useQuery<{ posts: Post[]; total: number }>({
     queryKey: ["/api/posts"],
+  });
+
+  const { data: materialsData, isLoading: materialsLoading } = useQuery<TrainingMaterial[]>({
+    queryKey: ["/api/admin/training-materials"],
   });
 
   const deletePostMutation = useMutation({
@@ -133,6 +167,27 @@ export default function AdminDashboard() {
       toast({
         title: "Error",
         description: error.message || "Failed to update post",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteMaterialMutation = useMutation({
+    mutationFn: async (materialId: string) => {
+      return await apiRequest("DELETE", `/api/admin/training-materials/${materialId}`);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/admin/training-materials"] });
+      toast({
+        title: "Success",
+        description: "Training material deleted successfully",
+      });
+      setDeleteMaterialId(null);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete training material",
         variant: "destructive",
       });
     },
@@ -212,6 +267,89 @@ export default function AdminDashboard() {
       tags: post.tags,
       featured: post.featured || false,
     });
+  }
+
+  // Training materials handlers
+  const handleGetUploadParameters = async () => {
+    const response = await fetch("/api/objects/upload", {
+      method: "POST",
+      credentials: "include",
+    });
+    const data = await response.json();
+    return {
+      method: "PUT" as const,
+      url: data.uploadURL,
+    };
+  };
+
+  const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful.length > 0) {
+      const uploadedUrl = result.successful[0].uploadURL;
+      setUploadedFileUrl(uploadedUrl);
+      
+      // Set ACL policy for the file
+      try {
+        const response = await fetch("/api/training-files/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fileURL: uploadedUrl }),
+          credentials: "include",
+        });
+        
+        const data = await response.json();
+        materialForm.setValue("fileUrl", data.objectPath);
+        
+        toast({
+          title: "Success",
+          description: "File uploaded successfully",
+        });
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to process uploaded file",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
+  async function onMaterialSubmit(data: CreateTrainingMaterialFormData) {
+    try {
+      const tags = materialTagsInput.split(',').map(t => t.trim()).filter(Boolean);
+      const materialData = {
+        ...data,
+        tags,
+      };
+
+      const response = await fetch("/api/admin/training-materials", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(materialData),
+        credentials: "include",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to create training material");
+      }
+
+      toast({
+        title: "Success",
+        description: "Training material created successfully",
+      });
+
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/training-materials"] });
+      materialForm.reset();
+      setMaterialTagsInput("");
+      setUploadedFileUrl("");
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to create training material",
+        variant: "destructive",
+      });
+    }
   }
 
   async function handleLogout() {
@@ -600,15 +738,182 @@ export default function AdminDashboard() {
             </TabsContent>
 
             <TabsContent value="training" className="mt-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Training Materials Management</CardTitle>
-                  <CardDescription>Upload and manage AI training materials</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">Training materials management coming soon...</p>
-                </CardContent>
-              </Card>
+              <div className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Upload className="h-5 w-5 text-primary" />
+                      <CardTitle>Upload Training Material</CardTitle>
+                    </div>
+                    <CardDescription>Upload new AI training materials for paid users</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Form {...materialForm}>
+                      <form onSubmit={materialForm.handleSubmit(onMaterialSubmit)} className="space-y-6">
+                        <FormField
+                          control={materialForm.control}
+                          name="title"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Title</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Introduction to CX AI" {...field} data-testid="input-material-title" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={materialForm.control}
+                          name="description"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Description</FormLabel>
+                              <FormControl>
+                                <Textarea placeholder="Brief overview of the training material..." {...field} data-testid="input-material-description" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={materialForm.control}
+                          name="fileType"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>File Type</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger data-testid="select-file-type">
+                                    <SelectValue placeholder="Select file type" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="pdf">PDF Document</SelectItem>
+                                  <SelectItem value="video">Video</SelectItem>
+                                  <SelectItem value="doc">Word Document</SelectItem>
+                                  <SelectItem value="ppt">Presentation</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={materialForm.control}
+                          name="category"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Category</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger data-testid="select-category">
+                                    <SelectValue placeholder="Select category" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="Fundamentals">Fundamentals</SelectItem>
+                                  <SelectItem value="Advanced">Advanced</SelectItem>
+                                  <SelectItem value="Use Cases">Use Cases</SelectItem>
+                                  <SelectItem value="Best Practices">Best Practices</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                            Tags
+                          </label>
+                          <Input
+                            value={materialTagsInput}
+                            onChange={(e) => setMaterialTagsInput(e.target.value)}
+                            placeholder="AI, CX, Contact Centers (comma-separated)"
+                            data-testid="input-material-tags"
+                          />
+                          <p className="text-sm text-muted-foreground">Separate tags with commas</p>
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium leading-none">File Upload</label>
+                          <ObjectUploader
+                            maxNumberOfFiles={1}
+                            maxFileSize={52428800}
+                            onGetUploadParameters={handleGetUploadParameters}
+                            onComplete={handleUploadComplete}
+                            buttonClassName="w-full"
+                          >
+                            <div className="flex items-center gap-2">
+                              <FileText className="h-4 w-4" />
+                              <span>{uploadedFileUrl ? "File Uploaded ✓" : "Upload File"}</span>
+                            </div>
+                          </ObjectUploader>
+                          <p className="text-sm text-muted-foreground">Max size: 50MB</p>
+                        </div>
+
+                        <Button
+                          type="submit"
+                          className="w-full"
+                          disabled={!uploadedFileUrl}
+                          data-testid="button-create-material"
+                        >
+                          Create Training Material
+                        </Button>
+                      </form>
+                    </Form>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <List className="h-5 w-5 text-primary" />
+                      <CardTitle>Manage Training Materials</CardTitle>
+                    </div>
+                    <CardDescription>
+                      View and delete existing training materials
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {materialsLoading ? (
+                      <div className="text-center py-8 text-muted-foreground">Loading materials...</div>
+                    ) : !materialsData?.length ? (
+                      <div className="text-center py-8 text-muted-foreground">No training materials found</div>
+                    ) : (
+                      <div className="space-y-3">
+                        {materialsData.map((material) => (
+                          <div
+                            key={material.id}
+                            className="flex items-center justify-between p-4 border rounded-md hover-elevate"
+                            data-testid={`material-item-${material.id}`}
+                          >
+                            <div className="flex-1">
+                              <h3 className="font-semibold">{material.title}</h3>
+                              <p className="text-sm text-muted-foreground">
+                                {material.category} • {material.fileType} • {material.tags.join(', ')}
+                              </p>
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setDeleteMaterialId(material.id)}
+                              data-testid={`button-delete-material-${material.id}`}
+                            >
+                              <Trash2 className="h-4 w-4 mr-2" />
+                              Delete
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
             </TabsContent>
 
             <TabsContent value="users" className="mt-6">
@@ -640,6 +945,27 @@ export default function AdminDashboard() {
             <AlertDialogAction
               onClick={() => deletePostId && deletePostMutation.mutate(deletePostId)}
               data-testid="button-confirm-delete"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Training Material Confirmation Dialog */}
+      <AlertDialog open={!!deleteMaterialId} onOpenChange={() => setDeleteMaterialId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the training material.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete-material">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteMaterialId && deleteMaterialMutation.mutate(deleteMaterialId)}
+              data-testid="button-confirm-delete-material"
             >
               Delete
             </AlertDialogAction>
