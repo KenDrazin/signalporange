@@ -46,6 +46,8 @@ export default function ZohoOAuthSetup() {
 
     setLoading(true);
     try {
+      console.log('Generating auth URL with:', { clientId, redirectUri, domain });
+      
       const response = await fetch('/api/zoho/generate-auth-url', {
         method: 'POST',
         headers: {
@@ -59,16 +61,27 @@ export default function ZohoOAuthSetup() {
       });
 
       const data = await response.json();
+      console.log('Response:', data);
+      
       if (!response.ok) {
-        throw new Error(data.message || 'Failed to generate auth URL');
+        const errorMsg = data.message || 'Failed to generate auth URL';
+        console.error('Error response:', data);
+        throw new Error(errorMsg);
       }
 
       setAuthUrl(data.authUrl);
       setStep(2);
+      
+      toast({
+        title: "Success!",
+        description: "Authorization URL generated. Click the button to authorize in Zoho.",
+      });
     } catch (error) {
+      console.error('Generate auth URL error:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Failed to generate authorization URL';
       toast({
         title: "Error",
-        description: "Failed to generate authorization URL",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
