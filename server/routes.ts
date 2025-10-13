@@ -1066,6 +1066,21 @@ Sitemap: ${baseUrl}/sitemap.xml`;
     }
   });
 
+  // Get Zoho account info (helper endpoint for setup - admin only)
+  app.get("/api/zoho/account-info", requireTwoFactor, async (req, res) => {
+    try {
+      const { zohoMailService } = await import("./zohoMail");
+      const accountInfo = await zohoMailService.getAccountInfo();
+      res.json(accountInfo);
+    } catch (error) {
+      console.error("Error getting account info:", error);
+      res.status(500).json({ 
+        message: "Failed to get account info",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Contact form email endpoint
   app.post("/api/contact", async (req, res) => {
     try {
@@ -1079,6 +1094,14 @@ Sitemap: ${baseUrl}/sitemap.xml`;
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(email)) {
         return res.status(400).json({ message: "Invalid email address" });
+      }
+
+      // Check if Zoho is configured
+      if (!process.env.ZOHO_CLIENT_ID || !process.env.ZOHO_CLIENT_SECRET || !process.env.ZOHO_REFRESH_TOKEN || !process.env.ZOHO_ACCOUNT_ID) {
+        console.error("Zoho Mail not configured - missing environment variables");
+        return res.status(503).json({ 
+          message: "Email service is not configured. Please contact the administrator." 
+        });
       }
 
       const { zohoMailService } = await import("./zohoMail");
@@ -1108,6 +1131,15 @@ Sitemap: ${baseUrl}/sitemap.xml`;
       res.json({ success: true, message: "Message sent successfully" });
     } catch (error) {
       console.error("Error sending contact email:", error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      
+      // Check if it's an account error
+      if (errorMessage.includes('Account not exists') || errorMessage.includes('accountId')) {
+        return res.status(500).json({ 
+          message: "Email configuration error. Please verify Zoho account settings." 
+        });
+      }
+      
       res.status(500).json({ 
         message: "Failed to send message. Please try again later." 
       });

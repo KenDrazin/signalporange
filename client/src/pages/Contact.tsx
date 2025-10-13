@@ -102,7 +102,7 @@ export default function Contact() {
             <CardContent className="space-y-4">
               <div>
                 <h3 className="font-semibold mb-1">Email</h3>
-                <p className="text-muted-foreground">{process.env.ZOHO_FROM_EMAIL || 'contact@signalorange.io'}</p>
+                <p className="text-muted-foreground">contact@signalorange.io</p>
               </div>
               
               <div>
