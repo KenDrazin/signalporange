@@ -83,6 +83,10 @@ export default function AdminDashboard() {
   
   // Training materials state
   const [uploadedFileUrl, setUploadedFileUrl] = useState<string>("");
+  
+  // Blog post image upload state
+  const [uploadedPostImageUrl, setUploadedPostImageUrl] = useState<string>("");
+  const [imageInputMethod, setImageInputMethod] = useState<"url" | "upload">("url");
   const [materialTagsInput, setMaterialTagsInput] = useState("");
   const [deleteMaterialId, setDeleteMaterialId] = useState<string | null>(null);
   const [deleteUserId, setDeleteUserId] = useState<string | null>(null);
@@ -296,6 +300,8 @@ export default function AdminDashboard() {
       queryClient.invalidateQueries({ queryKey: ["/api/posts/featured"] });
       form.reset();
       setTagsInput("");
+      setUploadedPostImageUrl("");
+      setImageInputMethod("url");
     } catch (error) {
       toast({
         title: "Error",
@@ -377,6 +383,37 @@ export default function AdminDashboard() {
         toast({
           title: "Error",
           description: "Failed to process uploaded file",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
+  // Blog post image upload handlers
+  const handlePostImageUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadedUrl = result.successful[0].uploadURL;
+      
+      try {
+        const response = await fetch("/api/blog-images/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fileURL: uploadedUrl }),
+          credentials: "include",
+        });
+        
+        const data = await response.json();
+        setUploadedPostImageUrl(data.objectPath);
+        form.setValue("image", data.objectPath);
+        
+        toast({
+          title: "Success",
+          description: "Image uploaded successfully",
+        });
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to process uploaded image",
           variant: "destructive",
         });
       }
@@ -671,16 +708,39 @@ export default function AdminDashboard() {
                         name="image"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Image URL</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                type="url"
-                                placeholder="https://example.com/image.jpg"
-                                disabled={isLoading}
-                                data-testid="input-image"
-                              />
-                            </FormControl>
+                            <FormLabel>Blog Post Image</FormLabel>
+                            <Tabs value={imageInputMethod} onValueChange={(v) => setImageInputMethod(v as "url" | "upload")} className="w-full">
+                              <TabsList className="grid w-full grid-cols-2">
+                                <TabsTrigger value="url">Image URL</TabsTrigger>
+                                <TabsTrigger value="upload">Upload Image</TabsTrigger>
+                              </TabsList>
+                              <TabsContent value="url" className="mt-4">
+                                <FormControl>
+                                  <Input
+                                    {...field}
+                                    type="url"
+                                    placeholder="https://example.com/image.jpg"
+                                    disabled={isLoading}
+                                    data-testid="input-image-url"
+                                  />
+                                </FormControl>
+                              </TabsContent>
+                              <TabsContent value="upload" className="mt-4">
+                                <ObjectUploader
+                                  maxNumberOfFiles={1}
+                                  maxFileSize={10485760}
+                                  onGetUploadParameters={handleGetUploadParameters}
+                                  onComplete={handlePostImageUploadComplete}
+                                  buttonClassName="w-full"
+                                >
+                                  <div className="flex items-center gap-2">
+                                    <Upload className="h-4 w-4" />
+                                    <span>{uploadedPostImageUrl ? "Image Uploaded ✓" : "Upload Image"}</span>
+                                  </div>
+                                </ObjectUploader>
+                                <p className="text-sm text-muted-foreground mt-2">Max size: 10MB. JPG, PNG, WebP</p>
+                              </TabsContent>
+                            </Tabs>
                             <FormMessage />
                           </FormItem>
                         )}

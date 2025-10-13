@@ -606,6 +606,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/blog-images/upload", requireTwoFactor, async (req, res) => {
+    try {
+      if (!req.body.fileURL) {
+        return res.status(400).json({ error: "fileURL is required" });
+      }
+
+      const objectStorageService = new ObjectStorageService();
+      const objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
+        req.body.fileURL,
+        {
+          owner: req.session.userId!.toString(),
+          visibility: "public",
+        },
+      );
+
+      res.status(200).json({
+        objectPath: objectPath,
+      });
+    } catch (error) {
+      console.error("Error setting image ACL:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // Training materials admin routes
   app.get("/api/admin/training-materials", requireTwoFactor, async (req, res) => {
     try {
