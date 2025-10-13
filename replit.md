@@ -51,8 +51,10 @@ Preferred communication style: Simple, everyday language.
 - Bcrypt password hashing with 10 salt rounds
 - TOTP-based two-factor authentication (2FA) using speakeasy library
 - Protected admin routes with middleware chain (requireAuth → requireTwoFactor)
-- SameSite='strict' cookies for CSRF protection
+- SameSite='lax' cookies for compatibility with production deployments
 - httpOnly and secure cookies in production
+- Trust proxy configuration (`app.set('trust proxy', 1)`) for Replit deployments to properly handle HTTPS and secure cookies
+- All fetch calls include `credentials: "include"` for proper cookie transmission
 - Input validation with Zod schemas on all admin endpoints
 - Date validation to prevent Invalid Date storage
 - SESSION_SECRET requirement enforced in production
