@@ -254,7 +254,7 @@ export default function AdminDashboard() {
               <h1 className="text-3xl font-bold">
                 <span className="text-primary">Signal</span> Orange Admin
               </h1>
-              <p className="text-muted-foreground mt-1">Create and manage blog posts</p>
+              <p className="text-muted-foreground mt-1">Content and user management dashboard</p>
             </div>
             <div className="flex gap-2">
               <Button
@@ -263,15 +263,7 @@ export default function AdminDashboard() {
                 data-testid="button-account-settings"
               >
                 <Settings className="h-4 w-4 mr-2" />
-                Account Settings
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setLocation("/admin/training-users")}
-                data-testid="button-manage-users"
-              >
-                <Users className="h-4 w-4 mr-2" />
-                Manage Training Users
+                Settings
               </Button>
               <Button
                 variant="outline"
@@ -284,17 +276,34 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <Tabs defaultValue="create" className="w-full">
-            <TabsList className="grid w-full max-w-md grid-cols-2">
-              <TabsTrigger value="create" data-testid="tab-create">
+          <Tabs defaultValue="posts" className="w-full">
+            <TabsList className="grid w-full max-w-2xl grid-cols-3">
+              <TabsTrigger value="posts" data-testid="tab-posts">
                 <PenSquare className="h-4 w-4 mr-2" />
-                Create New Post
+                Blog Posts
               </TabsTrigger>
-              <TabsTrigger value="manage" data-testid="tab-manage">
+              <TabsTrigger value="training" data-testid="tab-training">
                 <List className="h-4 w-4 mr-2" />
-                Manage Posts
+                Training Materials
+              </TabsTrigger>
+              <TabsTrigger value="users" data-testid="tab-users">
+                <Users className="h-4 w-4 mr-2" />
+                Paid Users
               </TabsTrigger>
             </TabsList>
+
+            <TabsContent value="posts" className="mt-6">
+              <Tabs defaultValue="create" className="w-full">
+                <TabsList className="grid w-full max-w-md grid-cols-2">
+                  <TabsTrigger value="create" data-testid="tab-create-post">
+                    <PenSquare className="h-4 w-4 mr-2" />
+                    Create New Post
+                  </TabsTrigger>
+                  <TabsTrigger value="manage" data-testid="tab-manage-posts">
+                    <List className="h-4 w-4 mr-2" />
+                    Manage Posts
+                  </TabsTrigger>
+                </TabsList>
 
             <TabsContent value="create" className="mt-6">
               <Card>
@@ -584,6 +593,32 @@ export default function AdminDashboard() {
                       ))}
                     </div>
                   )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+              </Tabs>
+            </TabsContent>
+
+            <TabsContent value="training" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Training Materials Management</CardTitle>
+                  <CardDescription>Upload and manage AI training materials</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground">Training materials management coming soon...</p>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="users" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Paid Users Management</CardTitle>
+                  <CardDescription>Create and manage paid user accounts</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground">Paid users management coming soon...</p>
                 </CardContent>
               </Card>
             </TabsContent>
