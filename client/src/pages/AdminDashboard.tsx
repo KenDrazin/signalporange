@@ -105,6 +105,7 @@ export default function AdminDashboard() {
   const [deleteMaterialId, setDeleteMaterialId] = useState<string | null>(null);
   const [deleteUserId, setDeleteUserId] = useState<string | null>(null);
   const [aboutSkillsInput, setAboutSkillsInput] = useState("");
+  const [uploadedAboutImageUrl, setUploadedAboutImageUrl] = useState<string>("");
 
   const form = useForm<CreatePostFormData>({
     resolver: zodResolver(createPostSchema),
@@ -508,6 +509,36 @@ export default function AdminDashboard() {
         toast({
           title: "Success",
           description: "Image uploaded successfully",
+        });
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to process uploaded image",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
+  const handleAboutImageUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadedUrl = result.successful[0].uploadURL;
+      
+      try {
+        const response = await fetch("/api/blog-images/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fileURL: uploadedUrl }),
+          credentials: "include",
+        });
+        
+        const data = await response.json();
+        setUploadedAboutImageUrl(data.objectPath);
+        aboutForm.setValue("profileImage", data.objectPath);
+        
+        toast({
+          title: "Success",
+          description: "Profile image uploaded successfully",
         });
       } catch (error) {
         toast({
@@ -1254,9 +1285,43 @@ export default function AdminDashboard() {
                         name="profileImage"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Profile Image URL</FormLabel>
+                            <FormLabel>Profile Image</FormLabel>
                             <FormControl>
-                              <Input {...field} type="url" placeholder="https://example.com/image.jpg" data-testid="input-about-image" />
+                              <div className="space-y-3">
+                                <Input 
+                                  {...field} 
+                                  type="url" 
+                                  placeholder="Paste image URL or upload below" 
+                                  data-testid="input-about-image" 
+                                />
+                                <div className="flex items-center gap-2">
+                                  <div className="h-px flex-1 bg-border" />
+                                  <span className="text-xs text-muted-foreground">OR</span>
+                                  <div className="h-px flex-1 bg-border" />
+                                </div>
+                                <ObjectUploader
+                                  maxNumberOfFiles={1}
+                                  maxFileSize={10485760}
+                                  onGetUploadParameters={handleGetUploadParameters}
+                                  onComplete={handleAboutImageUploadComplete}
+                                  buttonClassName="w-full"
+                                >
+                                  <div className="flex items-center gap-2">
+                                    <Upload className="h-4 w-4" />
+                                    <span>{uploadedAboutImageUrl ? "Image Uploaded ✓" : "Upload Profile Image"}</span>
+                                  </div>
+                                </ObjectUploader>
+                                <p className="text-sm text-muted-foreground">Max size: 10MB. JPG, PNG, WebP</p>
+                                {field.value && (
+                                  <div className="mt-2">
+                                    <img 
+                                      src={field.value} 
+                                      alt="Profile preview" 
+                                      className="w-24 h-24 object-cover rounded-full border-2 border-border"
+                                    />
+                                  </div>
+                                )}
+                              </div>
                             </FormControl>
                             <FormMessage />
                           </FormItem>
