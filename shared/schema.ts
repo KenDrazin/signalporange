@@ -84,6 +84,15 @@ export const aboutMe = pgTable("about_me", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const pageSettings = pgTable("page_settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  pageKey: text("page_key").notNull().unique(), // "about", "projects", "contact", "podcast", "tech-blog", "personal-blog"
+  pageName: text("page_name").notNull(), // Display name like "Projects", "About Me"
+  isEnabled: boolean("is_enabled").default(true),
+  comingSoonMessage: text("coming_soon_message"), // Optional custom message
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertPostSchema = createInsertSchema(posts).omit({
   id: true,
   createdAt: true,
@@ -114,6 +123,11 @@ export const insertAboutMeSchema = createInsertSchema(aboutMe).omit({
   updatedAt: true,
 });
 
+export const insertPageSettingSchema = createInsertSchema(pageSettings).omit({
+  id: true,
+  updatedAt: true,
+});
+
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Post = typeof posts.$inferSelect;
 export type InsertProject = z.infer<typeof insertProjectSchema>;
@@ -126,6 +140,8 @@ export type InsertTrainingMaterial = z.infer<typeof insertTrainingMaterialSchema
 export type TrainingMaterial = typeof trainingMaterials.$inferSelect;
 export type InsertAboutMe = z.infer<typeof insertAboutMeSchema>;
 export type AboutMe = typeof aboutMe.$inferSelect;
+export type InsertPageSetting = z.infer<typeof insertPageSettingSchema>;
+export type PageSetting = typeof pageSettings.$inferSelect;
 
 // Schema for admin creating paid users (requires plain password instead of hash)
 export const createPaidUserSchema = z.object({
