@@ -39,21 +39,28 @@ export default function About() {
         <div className="max-w-4xl mx-auto">
           <div className="mb-12">
             <div className="flex flex-col md:flex-row gap-8 items-start mb-8">
-              {about.profileImage && (
+              {about.profileImage ? (
                 <div className="relative w-full md:w-64 h-64 flex-shrink-0">
                   <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-primary/30 via-orange-500/20 to-primary/30 blur-md"></div>
                   <div className="relative rounded-lg overflow-hidden border-2 border-primary/40 backdrop-blur-sm bg-gradient-to-br from-primary/5 to-orange-500/5 p-1 shadow-xl shadow-primary/10">
-                    <div className="rounded-md overflow-hidden">
+                    <div className="rounded-md overflow-hidden h-full">
                       <img
                         src={about.profileImage}
                         alt={about.name}
                         className="w-full h-full object-cover"
                         onError={(e) => {
                           console.error('Failed to load profile image:', about.profileImage);
-                          e.currentTarget.style.display = 'none';
+                          const target = e.currentTarget;
+                          target.parentElement!.innerHTML = `<div class="flex items-center justify-center h-full bg-muted text-muted-foreground text-sm p-4">Image failed to load</div>`;
                         }}
                       />
                     </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="relative w-full md:w-64 h-64 flex-shrink-0">
+                  <div className="rounded-lg border-2 border-dashed border-muted-foreground/20 flex items-center justify-center h-full bg-muted/50">
+                    <p className="text-muted-foreground text-sm">No profile image</p>
                   </div>
                 </div>
               )}
