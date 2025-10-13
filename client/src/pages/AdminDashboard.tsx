@@ -1288,17 +1288,6 @@ export default function AdminDashboard() {
                             <FormLabel>Profile Image</FormLabel>
                             <FormControl>
                               <div className="space-y-3">
-                                <Input 
-                                  {...field} 
-                                  type="url" 
-                                  placeholder="Paste image URL or upload below" 
-                                  data-testid="input-about-image" 
-                                />
-                                <div className="flex items-center gap-2">
-                                  <div className="h-px flex-1 bg-border" />
-                                  <span className="text-xs text-muted-foreground">OR</span>
-                                  <div className="h-px flex-1 bg-border" />
-                                </div>
                                 <ObjectUploader
                                   maxNumberOfFiles={1}
                                   maxFileSize={10485760}
