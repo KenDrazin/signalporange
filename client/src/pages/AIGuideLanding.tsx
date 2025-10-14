@@ -60,7 +60,6 @@ export default function AIGuideLanding() {
       <SEO
         title="Free AI Learning Guide 2025 | Signal Orange"
         description="Download the Signal Orange 2025 AI Learning Guide - a free resource with curated training programs from MIT, Microsoft, Harvard, and Google to help you master AI."
-        canonical="https://signalorange.com/ai-guide"
       />
 
       <div className="min-h-screen bg-gradient-to-b from-background to-accent/5">

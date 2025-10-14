@@ -40,6 +40,7 @@ import Welcome from "@/pages/Welcome";
 import Billing from "@/pages/Billing";
 import Terms from "@/pages/Terms";
 import Privacy from "@/pages/Privacy";
+import AIGuideLanding from "@/pages/AIGuideLanding";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -78,6 +79,7 @@ function Router() {
           <Contact />
         </ProtectedPage>
       </Route>
+      <Route path="/ai-guide" component={AIGuideLanding} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/subscribe" component={Subscribe} />
       <Route path="/welcome" component={Welcome} />

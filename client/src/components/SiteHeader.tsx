@@ -29,6 +29,7 @@ export function SiteHeader() {
   // Base navigation items
   const baseNavItems = [
     { label: "About Me", href: "/about", pageKey: "about" },
+    { label: "Free AI Guide", href: "/ai-guide", pageKey: null, badge: "FREE" as const }, // Highlighted free resource
     { label: "Tech Blog", href: "/blog/tech", pageKey: "tech-blog" },
     { label: "Personal Blog", href: "/blog/personal", pageKey: "personal-blog" },
     { label: "Projects", href: "/projects", pageKey: "projects" },
@@ -39,7 +40,8 @@ export function SiteHeader() {
 
   // Add "Coming Soon" badges to disabled pages
   const navItems = baseNavItems.map(item => {
-    if (!item.pageKey) return { ...item, badge: undefined };
+    // Preserve existing badges for items without pageKey (like AI Guide with "FREE")
+    if (!item.pageKey) return item;
     
     const setting = pageSettings?.find(s => s.pageKey === item.pageKey);
     if (setting && !setting.isEnabled) {
