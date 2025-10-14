@@ -75,7 +75,7 @@ export default function AIGuideLanding() {
               The Signal Orange 2025 AI Learning Guide
             </h1>
 
-            <p className="text-xl md:text-2xl font-semibold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent mb-8 leading-relaxed">
+            <p className="text-xl md:text-2xl font-semibold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent mb-8 leading-relaxed pb-1">
               From zero to AI expert—your complete roadmap to mastering artificial intelligence
             </p>
 
