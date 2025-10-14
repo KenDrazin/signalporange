@@ -30,13 +30,14 @@ export function PostCard({
 
   return (
     <Link href={`${categoryPath}/${slug}`} data-testid={`post-card-${slug}`} className="block group h-full">
-      <div className="h-full flex flex-col rounded-lg overflow-hidden bg-card border hover-elevate active-elevate-2 transition-all duration-300">
+      <div className="h-full flex flex-col rounded-lg overflow-hidden glass-card transition-all duration-300">
         <div className={`relative overflow-hidden ${isLarge ? "aspect-[16/9]" : "aspect-[4/3]"}`}>
           <img
             src={image}
             alt={title}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         </div>
 
         <div className="flex-1 p-5 flex flex-col">
