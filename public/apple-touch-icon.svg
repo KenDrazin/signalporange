@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="appleGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF8A33;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FF6A00;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Rounded square background for iOS -->
+  <rect width="180" height="180" rx="40" fill="url(#appleGradient)"/>
+  
+  <!-- Signal wave pattern - larger and more visible -->
+  <path d="M 90 55 Q 110 65, 120 85 T 135 115" 
+        stroke="white" 
+        stroke-width="8" 
+        fill="none" 
+        stroke-linecap="round"
+        opacity="0.9"/>
+  
+  <path d="M 90 65 Q 105 73, 112 88 T 122 110" 
+        stroke="white" 
+        stroke-width="8" 
+        fill="none" 
+        stroke-linecap="round"
+        opacity="0.7"/>
+  
+  <path d="M 90 75 Q 100 81, 104 91 T 109 105" 
+        stroke="white" 
+        stroke-width="8" 
+        fill="none" 
+        stroke-linecap="round"
+        opacity="0.5"/>
+  
+  <!-- Center dot representing signal source -->
+  <circle cx="90" cy="90" r="12" fill="white"/>
+</svg>
