@@ -27,7 +27,7 @@ export function HeroCard({
 
   return (
     <Link href={`${categoryPath}/${slug}`} data-testid={`hero-card-${slug}`} className="block group">
-      <div className="relative overflow-hidden rounded-lg bg-card border hover-elevate active-elevate-2 transition-all duration-300">
+      <div className="relative overflow-hidden rounded-lg glass-medium liquid-glow transition-all duration-300">
         <div className="aspect-[21/9] relative overflow-hidden">
           <img
             src={image}
@@ -35,6 +35,7 @@ export function HeroCard({
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-r from-primary/20 to-transparent" />
           
           <div className="absolute inset-0 p-6 sm:p-8 md:p-12 flex flex-col justify-end">
             <div className="flex flex-wrap items-center gap-2 mb-4">
