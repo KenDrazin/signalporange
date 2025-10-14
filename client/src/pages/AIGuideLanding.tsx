@@ -75,8 +75,8 @@ export default function AIGuideLanding() {
               The Signal Orange 2025 AI Learning Guide
             </h1>
 
-            <p className="text-xl md:text-2xl text-muted-foreground mb-8 leading-relaxed">
-              Your complete roadmap to understanding and applying artificial intelligence—curated by Ken Drazin
+            <p className="text-xl md:text-2xl font-semibold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent mb-8 leading-relaxed">
+              From zero to AI expert—your complete roadmap to mastering artificial intelligence
             </p>
 
             <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground mb-12">
