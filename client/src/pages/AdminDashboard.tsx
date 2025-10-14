@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { Post, TrainingMaterial, AboutMe, PageSetting } from "@shared/schema";
+import type { Post, TrainingMaterial, AboutMe, PageSetting, Lead } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -190,6 +190,10 @@ export default function AdminDashboard() {
 
   const { data: pageSettingsData, isLoading: pageSettingsLoading } = useQuery<PageSetting[]>({
     queryKey: ["/api/page-settings"],
+  });
+
+  const { data: leadsData, isLoading: leadsLoading } = useQuery<Lead[]>({
+    queryKey: ["/api/admin/leads"],
   });
 
   const updatePageSettingMutation = useMutation({
@@ -813,7 +817,7 @@ export default function AdminDashboard() {
           </div>
 
           <Tabs defaultValue="posts" className="w-full">
-            <TabsList className="grid w-full max-w-5xl grid-cols-5">
+            <TabsList className="grid w-full max-w-6xl grid-cols-6">
               <TabsTrigger value="posts" data-testid="tab-posts">
                 <PenSquare className="h-4 w-4 mr-2" />
                 Blog Posts
@@ -829,6 +833,10 @@ export default function AdminDashboard() {
               <TabsTrigger value="users" data-testid="tab-users">
                 <Users className="h-4 w-4 mr-2" />
                 Paid Users
+              </TabsTrigger>
+              <TabsTrigger value="leads" data-testid="tab-leads">
+                <FileText className="h-4 w-4 mr-2" />
+                Leads
               </TabsTrigger>
               <TabsTrigger value="pages" data-testid="tab-pages">
                 <Settings className="h-4 w-4 mr-2" />
@@ -1645,6 +1653,56 @@ export default function AdminDashboard() {
                   </CardContent>
                 </Card>
               </div>
+            </TabsContent>
+
+            <TabsContent value="leads" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <FileText className="h-5 w-5 text-primary" />
+                    <CardTitle>AI Guide Leads</CardTitle>
+                  </div>
+                  <CardDescription>
+                    View all leads captured from the AI Learning Guide landing page
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {leadsLoading ? (
+                    <div className="text-center py-8 text-muted-foreground">Loading leads...</div>
+                  ) : !leadsData?.length ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <FileText className="h-12 w-12 mx-auto mb-4 opacity-20" />
+                      <p>No leads captured yet</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {leadsData.map((lead) => (
+                        <div
+                          key={lead.id}
+                          className="flex items-center justify-between p-4 border rounded-md hover-elevate"
+                          data-testid={`lead-item-${lead.id}`}
+                        >
+                          <div className="flex-1">
+                            <h3 className="font-semibold">{lead.name}</h3>
+                            <p className="text-sm text-muted-foreground">
+                              {lead.email}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {new Date(lead.createdAt).toLocaleDateString("en-US", { 
+                                month: "short", 
+                                day: "numeric", 
+                                year: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit"
+                              })}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </TabsContent>
 
             <TabsContent value="pages" className="mt-6">
