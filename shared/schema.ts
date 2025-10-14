@@ -93,6 +93,14 @@ export const pageSettings = pgTable("page_settings", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const leads = pgTable("leads", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  source: text("source").default("ai-guide"), // Track which landing page they came from
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertPostSchema = createInsertSchema(posts).omit({
   id: true,
   createdAt: true,
@@ -128,6 +136,11 @@ export const insertPageSettingSchema = createInsertSchema(pageSettings).omit({
   updatedAt: true,
 });
 
+export const insertLeadSchema = createInsertSchema(leads).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Post = typeof posts.$inferSelect;
 export type InsertProject = z.infer<typeof insertProjectSchema>;
@@ -142,6 +155,8 @@ export type InsertAboutMe = z.infer<typeof insertAboutMeSchema>;
 export type AboutMe = typeof aboutMe.$inferSelect;
 export type InsertPageSetting = z.infer<typeof insertPageSettingSchema>;
 export type PageSetting = typeof pageSettings.$inferSelect;
+export type InsertLead = z.infer<typeof insertLeadSchema>;
+export type Lead = typeof leads.$inferSelect;
 
 // Schema for admin creating paid users (requires plain password instead of hash)
 export const createPaidUserSchema = z.object({
