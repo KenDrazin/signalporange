@@ -96,7 +96,7 @@ export default function AIGuideLanding() {
 
             {/* Download Form or Success Message */}
             {!submitted ? (
-              <Card className="max-w-md mx-auto border-2 border-primary/20">
+              <Card className="max-w-md mx-auto glass-medium liquid-glow-primary">
                 <CardContent className="pt-6">
                   <h3 className="text-xl font-semibold mb-4">Get Your Free Guide Now</h3>
                   <Form {...form}>
@@ -148,7 +148,7 @@ export default function AIGuideLanding() {
                 </CardContent>
               </Card>
             ) : (
-              <Card className="max-w-md mx-auto border-2 border-primary">
+              <Card className="max-w-md mx-auto glass-medium liquid-glow-primary">
                 <CardContent className="pt-6 text-center">
                   <CheckCircle2 className="w-16 h-16 text-primary mx-auto mb-4" />
                   <h3 className="text-2xl font-semibold mb-2">Check Your Email!</h3>
@@ -170,7 +170,7 @@ export default function AIGuideLanding() {
             <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">What's Inside the Guide</h2>
 
             <div className="grid md:grid-cols-3 gap-8">
-              <Card className="border-primary/20">
+              <Card className="glass-card">
                 <CardContent className="pt-6">
                   <BookOpen className="w-12 h-12 text-primary mb-4" />
                   <h3 className="text-xl font-semibold mb-3">Start Smart</h3>
@@ -180,7 +180,7 @@ export default function AIGuideLanding() {
                 </CardContent>
               </Card>
 
-              <Card className="border-primary/20">
+              <Card className="glass-card">
                 <CardContent className="pt-6">
                   <Rocket className="w-12 h-12 text-primary mb-4" />
                   <h3 className="text-xl font-semibold mb-3">Build Fast</h3>
@@ -190,7 +190,7 @@ export default function AIGuideLanding() {
                 </CardContent>
               </Card>
 
-              <Card className="border-primary/20">
+              <Card className="glass-card">
                 <CardContent className="pt-6">
                   <Award className="w-12 h-12 text-primary mb-4" />
                   <h3 className="text-xl font-semibold mb-3">Lead Wisely</h3>
