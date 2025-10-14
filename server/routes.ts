@@ -923,6 +923,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Lead capture routes
+  app.post("/api/leads", async (req, res) => {
+    try {
+      const { name, email, source } = req.body;
+      
+      if (!name || !email) {
+        return res.status(400).json({ error: "Name and email are required" });
+      }
+
+      const lead = await storage.createLead({ name, email, source: source || "ai-guide" });
+      res.json(lead);
+    } catch (error) {
+      console.error("Error creating lead:", error);
+      res.status(500).json({ error: "Failed to capture lead" });
+    }
+  });
+
+  app.get("/api/admin/leads", requireAuth, async (req, res) => {
+    try {
+      const { source } = req.query;
+      const leads = source 
+        ? await storage.getLeadsBySource(source as string)
+        : await storage.getAllLeads();
+      res.json(leads);
+    } catch (error) {
+      console.error("Error fetching leads:", error);
+      res.status(500).json({ error: "Failed to fetch leads" });
+    }
+  });
+
   // Paid user authentication routes
   app.post("/api/paid-auth/login", async (req, res) => {
     try {
