@@ -32,17 +32,17 @@ export default function Projects() {
   return (
     <div className="min-h-screen">
       <SEO title="Projects" description="A collection of impactful projects demonstrating innovation in customer experience and technology" />
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-8">
-          <h1 className="font-headline text-4xl sm:text-5xl font-bold tracking-tight mb-4">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <div className="mb-16">
+          <h1 className="font-headline text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight mb-6 leading-[0.95]">
             Projects
           </h1>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-xl md:text-2xl text-foreground leading-tight max-w-3xl">
             A collection of impactful projects demonstrating innovation in customer experience and technology
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {projects?.map((project) => (
             <ProjectCard key={project.id} {...project} />
           ))}

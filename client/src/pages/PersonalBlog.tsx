@@ -86,7 +86,7 @@ export default function PersonalBlog() {
       <div className="sticky top-16 z-40 glass-panel">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center gap-4">
-            <span className="text-sm font-semibold text-primary">Personal Blog</span>
+            <span className="text-base font-semibold text-primary">Personal Blog</span>
             <Link href="/blog/tech">
               <Button variant="ghost" size="sm" data-testid="button-switch-tech">
                 Tech Blog
@@ -96,12 +96,12 @@ export default function PersonalBlog() {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-8">
-          <h1 className="font-headline text-4xl sm:text-5xl font-bold tracking-tight mb-4">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="mb-12">
+          <h1 className="font-headline text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight mb-6 leading-[0.95]">
             Personal Blog
           </h1>
-          <p className="text-lg text-muted-foreground mb-6">
+          <p className="text-xl md:text-2xl text-foreground mb-8 leading-tight max-w-3xl">
             Productivity, travel, gear reviews, and personal insights
           </p>
           <div className="max-w-md">
@@ -116,8 +116,8 @@ export default function PersonalBlog() {
           </div>
           
           {selectedTag && (
-            <div className="mt-4 flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Filtered by:</span>
+            <div className="mt-6 flex items-center gap-2">
+              <span className="text-base text-muted-foreground">Filtered by:</span>
               <Badge variant="secondary" className="gap-2">
                 {selectedTag}
                 <button
@@ -136,12 +136,12 @@ export default function PersonalBlog() {
         </div>
 
         {paginatedPosts.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground">No posts found matching your search.</p>
+          <div className="text-center py-20">
+            <p className="text-lg text-muted-foreground">No posts found matching your search.</p>
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
               {paginatedPosts.map((post) => (
                 <PostCard key={post.id} {...post} />
               ))}

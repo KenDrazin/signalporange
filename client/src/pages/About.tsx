@@ -35,10 +35,10 @@ export default function About() {
   return (
     <div className="min-h-screen">
       <SEO title="About Me" description={about.title} />
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
         <div className="max-w-4xl mx-auto">
-          <div className="mb-12">
-            <div className="flex flex-col md:flex-row gap-8 items-start mb-8">
+          <div className="mb-16">
+            <div className="flex flex-col md:flex-row gap-8 items-start mb-12">
               {about.profileImage ? (
                 <div className="relative w-64 h-64 mx-auto md:mx-0 flex-shrink-0">
                   <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/30 via-orange-500/20 to-primary/30 blur-xl"></div>
@@ -66,7 +66,7 @@ export default function About() {
               )}
 
               <div className="flex-1">
-                <h1 className="font-headline text-4xl sm:text-5xl font-bold tracking-tight mb-6">
+                <h1 className="font-headline text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight mb-8 leading-[0.95]">
                   About Me
                 </h1>
                 <div className="relative group">
@@ -76,7 +76,7 @@ export default function About() {
                     <div className="relative px-8 py-6">
                       <div className="flex items-start gap-3">
                         <div className="w-1 h-12 bg-gradient-to-b from-primary via-orange-500 to-primary rounded-full mt-1 shadow-lg shadow-primary/50"></div>
-                        <p className="text-xl sm:text-2xl font-medium leading-relaxed text-foreground/90">
+                        <p className="text-xl sm:text-2xl font-medium leading-relaxed text-foreground">
                           {about.title}
                         </p>
                       </div>
@@ -93,26 +93,26 @@ export default function About() {
             />
           </div>
 
-          <div className="mb-12">
-            <h2 className="font-headline text-2xl font-bold tracking-tight mb-6">Areas of Expertise</h2>
+          <div className="mb-16">
+            <h2 className="font-headline text-3xl md:text-4xl font-bold tracking-tight mb-8 leading-tight">Areas of Expertise</h2>
             <div className="flex flex-wrap gap-3">
               {about.skills.map((skill) => (
-                <Badge key={skill} variant="secondary" className="text-base px-4 py-2">
+                <Badge key={skill} variant="secondary" className="text-base px-5 py-2">
                   {skill}
                 </Badge>
               ))}
             </div>
           </div>
 
-          <div className="glass-panel rounded-lg p-8">
-            <h2 className="font-headline text-2xl font-bold tracking-tight mb-4">Let's Connect</h2>
-            <p className="text-muted-foreground mb-6">
+          <div className="glass-panel rounded-lg p-10">
+            <h2 className="font-headline text-3xl md:text-4xl font-bold tracking-tight mb-6 leading-tight">Let's Connect</h2>
+            <p className="text-base text-muted-foreground mb-8 leading-relaxed">
               I'm always interested in discussing CX innovation, AI implementation strategies, or potential collaboration opportunities. Feel free to reach out!
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-4">
               <a href={`mailto:${about.email}`} data-testid="button-contact-email">
-                <Button className="gap-2">
-                  <Mail className="h-4 w-4" />
+                <Button className="gap-2" size="lg">
+                  <Mail className="h-5 w-5" />
                   {about.email}
                 </Button>
               </a>
@@ -122,8 +122,8 @@ export default function About() {
                 rel="noopener noreferrer"
                 data-testid="button-contact-linkedin"
               >
-                <Button variant="outline" className="gap-2">
-                  <Linkedin className="h-4 w-4" />
+                <Button variant="outline" className="gap-2" size="lg">
+                  <Linkedin className="h-5 w-5" />
                   Connect on LinkedIn
                 </Button>
               </a>

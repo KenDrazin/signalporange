@@ -90,15 +90,15 @@ export default function Home() {
       <SEO title="Home" description="Transforming customer experience through technology & leadership. Insights on CX AI, contact centers, and innovation." />
       
       {/* Hero Section */}
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-        <div className="mb-8 md:mb-12">
-          <Badge className="mb-4 bg-[var(--crab-500)] text-white border-0" data-testid="badge-featured">
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+        <div className="mb-12">
+          <Badge className="mb-6 bg-[var(--crab-500)] text-white border-0" data-testid="badge-featured">
             Featured Story
           </Badge>
-          <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-4 leading-[0.95]">
+          <h1 className="font-headline text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight mb-6 leading-[0.95]">
             Transforming Customer Experience Through Technology & Leadership
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl">
+          <p className="text-xl md:text-2xl text-foreground max-w-3xl leading-tight">
             Insights on CX AI, contact center innovation, and the intersection of technology and human connection.
           </p>
         </div>
@@ -107,54 +107,54 @@ export default function Home() {
       </section>
 
       {/* Stats Section */}
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="glass-panel rounded-lg p-6 md:p-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="glass-panel rounded-lg p-8 md:p-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="text-center md:text-left">
-              <div className="flex items-center justify-center md:justify-start gap-3 mb-2">
-                <div className="p-2 rounded-lg bg-[var(--crab-500)]/10">
-                  <BookOpen className="h-5 w-5 text-[var(--crab-500)]" />
+              <div className="flex items-center justify-center md:justify-start gap-4 mb-3">
+                <div className="p-3 rounded-lg bg-[var(--crab-500)]/10">
+                  <BookOpen className="h-7 w-7 text-[var(--crab-500)]" />
                 </div>
-                <div className="text-3xl font-bold text-[var(--crab-500)]" data-testid="text-total-posts">
+                <div className="text-4xl font-bold text-[var(--crab-500)]" data-testid="text-total-posts">
                   {allPosts.length}
                 </div>
               </div>
-              <p className="text-sm text-muted-foreground">Total Articles</p>
+              <p className="text-base text-muted-foreground">Total Articles</p>
             </div>
             <div className="text-center md:text-left">
-              <div className="flex items-center justify-center md:justify-start gap-3 mb-2">
-                <div className="p-2 rounded-lg bg-[var(--crab-500)]/10">
-                  <Layers className="h-5 w-5 text-[var(--crab-500)]" />
+              <div className="flex items-center justify-center md:justify-start gap-4 mb-3">
+                <div className="p-3 rounded-lg bg-[var(--crab-500)]/10">
+                  <Layers className="h-7 w-7 text-[var(--crab-500)]" />
                 </div>
-                <div className="text-3xl font-bold text-[var(--crab-500)]" data-testid="text-tech-posts">
+                <div className="text-4xl font-bold text-[var(--crab-500)]" data-testid="text-tech-posts">
                   {techPosts.length}
                 </div>
               </div>
-              <p className="text-sm text-muted-foreground">Tech Insights</p>
+              <p className="text-base text-muted-foreground">Tech Insights</p>
             </div>
             <div className="text-center md:text-left">
-              <div className="flex items-center justify-center md:justify-start gap-3 mb-2">
-                <div className="p-2 rounded-lg bg-[var(--crab-500)]/10">
-                  <TrendingUp className="h-5 w-5 text-[var(--crab-500)]" />
+              <div className="flex items-center justify-center md:justify-start gap-4 mb-3">
+                <div className="p-3 rounded-lg bg-[var(--crab-500)]/10">
+                  <TrendingUp className="h-7 w-7 text-[var(--crab-500)]" />
                 </div>
-                <div className="text-3xl font-bold text-[var(--crab-500)]" data-testid="text-personal-posts">
+                <div className="text-4xl font-bold text-[var(--crab-500)]" data-testid="text-personal-posts">
                   {personalPosts.length}
                 </div>
               </div>
-              <p className="text-sm text-muted-foreground">Personal Stories</p>
+              <p className="text-base text-muted-foreground">Personal Stories</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* Latest Posts - Magazine Grid */}
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex items-center justify-between mb-8">
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="flex items-center justify-between mb-12">
           <div>
-            <h2 className="font-headline text-3xl md:text-4xl font-bold tracking-tight mb-2">
+            <h2 className="font-headline text-4xl md:text-5xl font-bold tracking-tight mb-3 leading-tight">
               Latest Articles
             </h2>
-            <p className="text-muted-foreground">Fresh insights across all topics</p>
+            <p className="text-lg text-muted-foreground">Fresh insights across all topics</p>
           </div>
         </div>
 
@@ -176,9 +176,9 @@ export default function Home() {
       </section>
 
       {/* Popular Tags */}
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="glass-panel rounded-lg p-6 md:p-8">
-          <h3 className="font-headline text-xl font-bold mb-4">Explore by Topic</h3>
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="glass-panel rounded-lg p-8 md:p-10">
+          <h3 className="font-headline text-2xl font-bold mb-6">Explore by Topic</h3>
           <div className="flex flex-wrap gap-2">
             {allTags.map(({ tag, category }) => (
               <div key={tag} data-testid={`badge-tag-${tag.toLowerCase().replace(/\s+/g, '-')}`}>
@@ -190,14 +190,14 @@ export default function Home() {
       </section>
 
       {/* Category Deep Dive Sections */}
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Tech Blog Card */}
-          <div className="glass-panel rounded-lg p-8 hover-elevate">
+          <div className="glass-panel rounded-lg p-8 hover-elevate transition-all duration-300">
             <div className="flex items-start justify-between mb-6">
               <div>
-                <h3 className="font-headline text-2xl font-bold mb-2">Tech Blog</h3>
-                <p className="text-muted-foreground">
+                <h3 className="font-headline text-3xl font-bold mb-3">Tech Blog</h3>
+                <p className="text-base text-muted-foreground">
                   CX AI, contact centers & innovation
                 </p>
               </div>
@@ -215,10 +215,10 @@ export default function Home() {
                   data-testid={`link-tech-post-${post.slug}`}
                 >
                   <div className="group cursor-pointer">
-                    <h4 className="font-semibold mb-1 group-hover:text-[var(--crab-500)] transition-colors">
+                    <h4 className="font-semibold text-base mb-2 group-hover:text-[var(--crab-500)] transition-colors">
                       {post.title}
                     </h4>
-                    <p className="text-sm text-muted-foreground line-clamp-2">
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
                       {post.excerpt}
                     </p>
                     <div className="flex gap-2 mt-2">
@@ -240,11 +240,11 @@ export default function Home() {
           </div>
 
           {/* Personal Blog Card */}
-          <div className="glass-panel rounded-lg p-8 hover-elevate">
+          <div className="glass-panel rounded-lg p-8 hover-elevate transition-all duration-300">
             <div className="flex items-start justify-between mb-6">
               <div>
-                <h3 className="font-headline text-2xl font-bold mb-2">Personal Blog</h3>
-                <p className="text-muted-foreground">
+                <h3 className="font-headline text-3xl font-bold mb-3">Personal Blog</h3>
+                <p className="text-base text-muted-foreground">
                   Productivity, travel & lifestyle
                 </p>
               </div>
@@ -262,10 +262,10 @@ export default function Home() {
                   data-testid={`link-personal-post-${post.slug}`}
                 >
                   <div className="group cursor-pointer">
-                    <h4 className="font-semibold mb-1 group-hover:text-[var(--crab-500)] transition-colors">
+                    <h4 className="font-semibold text-base mb-2 group-hover:text-[var(--crab-500)] transition-colors">
                       {post.title}
                     </h4>
-                    <p className="text-sm text-muted-foreground line-clamp-2">
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
                       {post.excerpt}
                     </p>
                     <div className="flex gap-2 mt-2">
@@ -289,34 +289,34 @@ export default function Home() {
       </section>
 
       {/* Projects CTA */}
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="glass-panel rounded-lg p-8 md:p-12 text-center">
-          <h2 className="font-headline text-3xl md:text-4xl font-bold tracking-tight mb-4">
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="glass-panel rounded-lg p-10 md:p-12 text-center">
+          <h2 className="font-headline text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-tight">
             Explore My Projects
           </h2>
-          <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
             See how I've helped organizations transform their customer experience through innovative technology solutions.
           </p>
           <Link href="/projects">
             <Button size="lg" data-testid="button-view-projects" className="gap-2">
-              View Projects <ArrowRight className="h-4 w-4" />
+              View Projects <ArrowRight className="h-5 w-5" />
             </Button>
           </Link>
         </div>
       </section>
 
       {/* Training Materials CTA */}
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 pb-16">
-        <div className="glass-panel rounded-lg p-8 md:p-12 text-center bg-gradient-to-r from-[var(--crab-500)]/10 to-[var(--crab-600)]/10">
-          <div className="flex justify-center mb-4">
-            <div className="p-3 rounded-full bg-[var(--crab-500)]/20">
-              <GraduationCap className="h-8 w-8 text-[var(--crab-500)]" />
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 pb-20">
+        <div className="glass-panel rounded-lg p-10 md:p-12 text-center bg-gradient-to-r from-[var(--crab-500)]/10 to-[var(--crab-600)]/10">
+          <div className="flex justify-center mb-6">
+            <div className="p-4 rounded-full bg-[var(--crab-500)]/20">
+              <GraduationCap className="h-10 w-10 text-[var(--crab-500)]" />
             </div>
           </div>
-          <h2 className="font-headline text-3xl md:text-4xl font-bold tracking-tight mb-4">
+          <h2 className="font-headline text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-tight">
             AI Training Materials
           </h2>
-          <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
             Access exclusive AI training content, tutorials, and resources. Learn about machine learning, NLP, and AI applications in customer experience.
           </p>
           <Link href="/training/login">
@@ -326,7 +326,7 @@ export default function Home() {
               className="gap-2"
               style={{ backgroundColor: '#FF6A00', color: 'white' }}
             >
-              Access Training Portal <ArrowRight className="h-4 w-4" />
+              Access Training Portal <ArrowRight className="h-5 w-5" />
             </Button>
           </Link>
         </div>

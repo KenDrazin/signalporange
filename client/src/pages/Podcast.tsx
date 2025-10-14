@@ -10,40 +10,40 @@ export default function Podcast() {
         description="Subscribe to get notified when our podcast on CX AI and contact center innovation launches" 
       />
       
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="max-w-3xl mx-auto text-center">
-          <div className="mb-8 inline-flex items-center justify-center w-24 h-24 rounded-full bg-primary/10">
-            <PodcastIcon className="w-12 h-12 text-primary" />
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="mb-10 inline-flex items-center justify-center w-32 h-32 rounded-full bg-primary/10">
+            <PodcastIcon className="w-16 h-16 text-primary" />
           </div>
           
-          <h1 className="font-headline text-5xl font-bold mb-6 tracking-tight">
+          <h1 className="font-headline text-5xl md:text-6xl lg:text-7xl font-bold mb-8 tracking-tight leading-[0.95]">
             Podcast <span className="text-primary">Coming Soon</span>
           </h1>
           
-          <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
+          <p className="text-xl md:text-2xl text-foreground mb-12 leading-tight max-w-3xl mx-auto">
             Join me for deep conversations about CX AI, contact center innovation, 
             and the future of customer experience. Episodes launching soon.
           </p>
           
-          <div className="glass-panel p-8 mb-8">
-            <h2 className="font-headline text-2xl font-bold mb-4">What to Expect</h2>
-            <div className="space-y-4 text-left">
-              <div className="flex gap-3">
+          <div className="glass-panel p-10 md:p-12 mb-12">
+            <h2 className="font-headline text-3xl md:text-4xl font-bold mb-8 leading-tight">What to Expect</h2>
+            <div className="space-y-6 text-left max-w-2xl mx-auto">
+              <div className="flex gap-4">
                 <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
-                <p className="text-muted-foreground">
-                  <strong className="text-foreground">Expert Interviews:</strong> Conversations with industry leaders shaping the future of customer experience
+                <p className="text-base text-muted-foreground leading-relaxed">
+                  <strong className="text-foreground text-lg">Expert Interviews:</strong> Conversations with industry leaders shaping the future of customer experience
                 </p>
               </div>
-              <div className="flex gap-3">
+              <div className="flex gap-4">
                 <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
-                <p className="text-muted-foreground">
-                  <strong className="text-foreground">Tech Deep Dives:</strong> Exploring AI, automation, and emerging technologies in contact centers
+                <p className="text-base text-muted-foreground leading-relaxed">
+                  <strong className="text-foreground text-lg">Tech Deep Dives:</strong> Exploring AI, automation, and emerging technologies in contact centers
                 </p>
               </div>
-              <div className="flex gap-3">
+              <div className="flex gap-4">
                 <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
-                <p className="text-muted-foreground">
-                  <strong className="text-foreground">Strategy Sessions:</strong> Practical insights for CX leaders navigating digital transformation
+                <p className="text-base text-muted-foreground leading-relaxed">
+                  <strong className="text-foreground text-lg">Strategy Sessions:</strong> Practical insights for CX leaders navigating digital transformation
                 </p>
               </div>
             </div>
@@ -58,7 +58,7 @@ export default function Podcast() {
             Notify Me at Launch
           </Button>
           
-          <p className="mt-4 text-sm text-muted-foreground">
+          <p className="mt-6 text-base text-muted-foreground">
             We'll send you an email when the first episode goes live
           </p>
         </div>

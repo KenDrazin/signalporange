@@ -78,41 +78,41 @@ export default function Contact() {
         type="website"
       />
       
-      <div className="container max-w-4xl mx-auto px-4 py-16">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Get in Touch</h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+      <div className="container max-w-6xl mx-auto px-4 py-20">
+        <div className="text-center mb-16">
+          <h1 className="font-headline text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-[0.95] tracking-tight">Get in Touch</h1>
+          <p className="text-xl md:text-2xl text-foreground max-w-2xl mx-auto leading-tight">
             Have a question about CX AI, contact center innovation, or want to discuss a project? 
             I'd love to hear from you.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
           {/* Contact Info */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Mail className="h-5 w-5 text-primary" />
+          <Card className="hover-elevate transition-all duration-300">
+            <CardHeader className="p-8">
+              <CardTitle className="flex items-center gap-3 text-2xl">
+                <Mail className="h-6 w-6 text-primary" />
                 Contact Information
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-base">
                 Ways to connect with me
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6 px-8 pb-8">
               <div>
-                <h3 className="font-semibold mb-1">Email</h3>
-                <p className="text-muted-foreground">contact@signalorange.io</p>
+                <h3 className="text-lg font-semibold mb-2">Email</h3>
+                <p className="text-base text-muted-foreground">contact@signalorange.io</p>
               </div>
               
               <div>
-                <h3 className="font-semibold mb-1">Response Time</h3>
-                <p className="text-muted-foreground">I typically respond within 24-48 hours</p>
+                <h3 className="text-lg font-semibold mb-2">Response Time</h3>
+                <p className="text-base text-muted-foreground">I typically respond within 24-48 hours</p>
               </div>
 
               <div>
-                <h3 className="font-semibold mb-1">Topics I Love to Discuss</h3>
-                <ul className="list-disc list-inside text-muted-foreground space-y-1">
+                <h3 className="text-lg font-semibold mb-2">Topics I Love to Discuss</h3>
+                <ul className="list-disc list-inside text-base text-muted-foreground space-y-2">
                   <li>CX AI & Automation</li>
                   <li>Contact Center Innovation</li>
                   <li>Technology Leadership</li>
@@ -124,24 +124,25 @@ export default function Contact() {
           </Card>
 
           {/* Contact Form */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Send a Message</CardTitle>
-              <CardDescription>
+          <Card className="hover-elevate transition-all duration-300">
+            <CardHeader className="p-8">
+              <CardTitle className="text-2xl">Send a Message</CardTitle>
+              <CardDescription className="text-base">
                 Fill out the form below and I'll get back to you soon
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-8 pb-8">
               {submitted ? (
-                <div className="text-center py-8 space-y-4">
-                  <CheckCircle2 className="h-16 w-16 text-green-500 mx-auto" />
-                  <h3 className="text-xl font-semibold">Message Sent!</h3>
-                  <p className="text-muted-foreground">
+                <div className="text-center py-12 space-y-6">
+                  <CheckCircle2 className="h-20 w-20 text-green-500 mx-auto" />
+                  <h3 className="text-2xl font-semibold">Message Sent!</h3>
+                  <p className="text-base text-muted-foreground">
                     Thanks for reaching out. I'll get back to you soon.
                   </p>
                   <Button 
                     onClick={() => setSubmitted(false)} 
                     variant="outline"
+                    size="lg"
                     data-testid="button-send-another"
                   >
                     Send Another Message
@@ -149,18 +150,19 @@ export default function Contact() {
                 </div>
               ) : (
                 <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                     <FormField
                       control={form.control}
                       name="name"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Name</FormLabel>
+                          <FormLabel className="text-base font-medium">Name</FormLabel>
                           <FormControl>
                             <Input 
                               placeholder="Your name" 
                               {...field} 
                               data-testid="input-name"
+                              className="h-12 text-base"
                             />
                           </FormControl>
                           <FormMessage />
@@ -173,13 +175,14 @@ export default function Contact() {
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Email</FormLabel>
+                          <FormLabel className="text-base font-medium">Email</FormLabel>
                           <FormControl>
                             <Input 
                               type="email" 
                               placeholder="your.email@example.com" 
                               {...field}
-                              data-testid="input-email" 
+                              data-testid="input-email"
+                              className="h-12 text-base" 
                             />
                           </FormControl>
                           <FormMessage />
@@ -192,11 +195,11 @@ export default function Contact() {
                       name="message"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Message</FormLabel>
+                          <FormLabel className="text-base font-medium">Message</FormLabel>
                           <FormControl>
                             <Textarea 
                               placeholder="Tell me about your project, question, or how I can help..."
-                              className="min-h-[150px]"
+                              className="min-h-[180px] text-base"
                               {...field}
                               data-testid="input-message"
                             />
@@ -209,6 +212,7 @@ export default function Contact() {
                     <Button 
                       type="submit" 
                       className="w-full" 
+                      size="lg"
                       disabled={isSubmitting}
                       data-testid="button-submit"
                     >
@@ -216,7 +220,7 @@ export default function Contact() {
                         <>Sending...</>
                       ) : (
                         <>
-                          <Send className="mr-2 h-4 w-4" />
+                          <Send className="mr-2 h-5 w-5" />
                           Send Message
                         </>
                       )}
