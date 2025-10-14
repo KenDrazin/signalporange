@@ -35,7 +35,7 @@ export function SiteHeader() {
     { label: "Projects", href: "/projects", pageKey: "projects" },
     { label: "Pricing", href: "/pricing", pageKey: null }, // No page setting for pricing
     { label: "Contact", href: "/contact", pageKey: "contact" },
-    { label: "Podcast", href: "/podcast", pageKey: "podcast" },
+    { label: "Podcast", href: "/podcast", pageKey: null, badge: "Coming Soon" as const },
   ];
 
   // Add "Coming Soon" badges to disabled pages
