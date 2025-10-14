@@ -1688,7 +1688,7 @@ export default function AdminDashboard() {
                               {lead.email}
                             </p>
                             <p className="text-xs text-muted-foreground mt-1">
-                              {new Date(lead.createdAt).toLocaleDateString("en-US", { 
+                              {lead.createdAt && new Date(lead.createdAt).toLocaleDateString("en-US", { 
                                 month: "short", 
                                 day: "numeric", 
                                 year: "numeric",
