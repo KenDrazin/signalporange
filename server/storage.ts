@@ -1,6 +1,6 @@
-import { type Post, type InsertPost, type Project, type InsertProject, type AdminUser, type InsertAdminUser, type PaidUser, type InsertPaidUser, type TrainingMaterial, type InsertTrainingMaterial, type AboutMe, type InsertAboutMe, type PageSetting, type InsertPageSetting } from "@shared/schema";
+import { type Post, type InsertPost, type Project, type InsertProject, type AdminUser, type InsertAdminUser, type PaidUser, type InsertPaidUser, type TrainingMaterial, type InsertTrainingMaterial, type AboutMe, type InsertAboutMe, type PageSetting, type InsertPageSetting, type Lead, type InsertLead } from "@shared/schema";
 import { db } from "./db";
-import { posts, projects, adminUsers, paidUsers, trainingMaterials, aboutMe, pageSettings } from "@shared/schema";
+import { posts, projects, adminUsers, paidUsers, trainingMaterials, aboutMe, pageSettings, leads } from "@shared/schema";
 import { eq, desc, and, or, like, sql } from "drizzle-orm";
 
 export interface IStorage {
@@ -60,6 +60,11 @@ export interface IStorage {
   getPageSettingByKey(pageKey: string): Promise<PageSetting | undefined>;
   updatePageSetting(id: string, data: Partial<InsertPageSetting>): Promise<PageSetting>;
   seedPageSettings(): Promise<void>;
+
+  // Leads
+  createLead(lead: InsertLead): Promise<Lead>;
+  getAllLeads(): Promise<Lead[]>;
+  getLeadsBySource(source: string): Promise<Lead[]>;
 }
 
 export class DbStorage implements IStorage {
@@ -406,6 +411,20 @@ export class DbStorage implements IStorage {
         }
       }
     }
+  }
+
+  // Leads
+  async createLead(lead: InsertLead): Promise<Lead> {
+    const created = await db.insert(leads).values(lead).returning();
+    return created[0];
+  }
+
+  async getAllLeads(): Promise<Lead[]> {
+    return await db.select().from(leads).orderBy(desc(leads.createdAt));
+  }
+
+  async getLeadsBySource(source: string): Promise<Lead[]> {
+    return await db.select().from(leads).where(eq(leads.source, source)).orderBy(desc(leads.createdAt));
   }
 }
 
