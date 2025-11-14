@@ -20,7 +20,15 @@ Preferred communication style: Simple, everyday language.
 
 **State Management**: TanStack Query (React Query) handles server state management, data fetching, and caching. Query keys follow a RESTful pattern (e.g., `["/api/posts"]`, `["/api/posts/slug", slug]`).
 
-**UI Components**: Comprehensive component library including HeroCard, PostCard, ProjectCard, SearchBar, Pagination, TOC (Table of Contents), ShareBar, and more. All components are designed for accessibility with WCAG AA compliance, proper ARIA labels, and keyboard navigation support.
+**UI Components**: Comprehensive component library including HeroCard, PostCard, ProjectCard, SearchBar, Pagination, TOC (Table of Contents), ShareBar, ImageWithFallback, and more. All components are designed for accessibility with WCAG AA compliance, proper ARIA labels, and keyboard navigation support.
+
+**Image Handling**: Robust image error handling system using the `ImageWithFallback` component to prevent broken images:
+- Automatically detects when images fail to load
+- Displays branded gradient fallback (YETI King Crab Orange) with post/project title
+- Resets error state when image source changes (enables recovery on updates)
+- Supports all standard img attributes via passthrough
+- Used across PostCard, ProjectCard, and BlogPost hero images
+- Ensures visual consistency and professional appearance even with image loading issues
 
 ### Backend Architecture
 
