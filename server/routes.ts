@@ -10,6 +10,7 @@ import { fromZodError } from "zod-validation-error";
 import crypto from "crypto";
 import { sendPasswordResetEmail, sendUsernameRecoveryEmail } from "./email";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { ObjectPermission } from "./objectAcl";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -643,7 +644,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const canAccess = await objectStorageService.canAccessObjectEntity({
         userId: req.session.userId?.toString(),
         objectFile,
-        requestedPermission: "view",
+        requestedPermission: ObjectPermission.READ,
       });
 
       if (!canAccess) {
