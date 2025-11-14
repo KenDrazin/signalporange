@@ -5,6 +5,7 @@ import { TagPill } from "@/components/TagPill";
 import { ShareBar } from "@/components/ShareBar";
 import { TOC } from "@/components/TOC";
 import { PostCard } from "@/components/PostCard";
+import { ImageWithFallback } from "@/components/ImageWithFallback";
 import { useQuery } from "@tanstack/react-query";
 import { SEO } from "@/components/SEO";
 
@@ -132,7 +133,13 @@ export default function BlogPost() {
           </div>
 
           <div className="aspect-[21/9] rounded-lg overflow-hidden mb-12">
-            <img src={post.image} alt={post.title} className="w-full h-full object-cover" />
+            <ImageWithFallback
+              src={post.image}
+              alt={post.title}
+              className="w-full h-full object-cover"
+              fallbackTitle={post.title}
+              fallbackSubtitle={post.category}
+            />
           </div>
 
           <div className="flex gap-12 max-w-6xl mx-auto">

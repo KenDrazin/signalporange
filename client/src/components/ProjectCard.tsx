@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { ArrowUpRight } from "lucide-react";
 import { TagPill } from "./TagPill";
+import { ImageWithFallback } from "./ImageWithFallback";
 
 interface ProjectCardProps {
   title: string;
@@ -24,10 +25,12 @@ export function ProjectCard({
       <div className="h-full flex flex-col rounded-lg overflow-hidden bg-card border hover-elevate active-elevate-2 transition-all duration-300">
         {image && (
           <div className="relative aspect-[16/9] overflow-hidden bg-muted">
-            <img
+            <ImageWithFallback
               src={image}
               alt={title}
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              fallbackTitle={title}
+              fallbackSubtitle="Project"
             />
           </div>
         )}

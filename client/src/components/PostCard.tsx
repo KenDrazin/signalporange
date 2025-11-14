@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { Clock, Calendar } from "lucide-react";
 import { TagPill } from "./TagPill";
+import { ImageWithFallback } from "./ImageWithFallback";
 
 interface PostCardProps {
   title: string;
@@ -32,10 +33,12 @@ export function PostCard({
     <Link href={`${categoryPath}/${slug}`} data-testid={`post-card-${slug}`} className="block group h-full">
       <div className="h-full flex flex-col rounded-lg overflow-hidden glass-card transition-all duration-300">
         <div className={`relative overflow-hidden ${isLarge ? "aspect-[16/9]" : "aspect-[4/3]"}`}>
-          <img
+          <ImageWithFallback
             src={image}
             alt={title}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            fallbackTitle={title}
+            fallbackSubtitle={category}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         </div>
