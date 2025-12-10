@@ -29,6 +29,13 @@ Preferred communication style: Simple, everyday language.
 - Supports all standard img attributes via passthrough
 - Used across PostCard, ProjectCard, and BlogPost hero images
 - Ensures visual consistency and professional appearance even with image loading issues
+- Priority loading option for above-the-fold images (eager loading, sync decoding)
+- Responsive sizes attribute for optimized mobile/desktop image delivery
+
+**Performance Optimizations**:
+- Route Prefetching: RoutePrefetcher component preloads data for likely next pages on hover and during idle time
+- Intelligent link detection filters internal links only (excludes external, query params, hashes)
+- Uses requestIdleCallback for non-blocking prefetch of common routes (home, blog categories, projects)
 
 **Stock Photo Integration**: Built-in Unsplash stock photo search for blog posts:
 - StockPhotoSelector component with search and grid display
@@ -157,6 +164,27 @@ Preferred communication style: Simple, everyday language.
 - image (optional URL)
 - content (full project details)
 - createdAt (timestamp)
+
+**Page Views Table** (Analytics):
+- id (serial, primary key)
+- path (text, indexed) - URL path visited
+- referrer (text, nullable) - HTTP referrer
+- userAgent (text, nullable) - Browser user agent
+- timestamp (timestamp, indexed) - When the view occurred
+
+### Analytics System
+
+**Page View Tracking**: Automatic tracking of all page views with bot filtering:
+- PageViewTracker component logs views on route changes
+- User agent filtering excludes common bots/crawlers
+- Referrer and timestamp captured for analysis
+
+**Analytics Dashboard** (Admin Only):
+- `GET /api/admin/analytics?days=N` - Aggregated analytics data (7, 30, 90 day ranges)
+- Returns total views, views by path, views by blog post with titles, views by day
+- Bar chart visualization of daily views
+- Top pages and top blog posts rankings
+- Protected by admin authentication and 2FA
 
 ### Content Management
 
