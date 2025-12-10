@@ -3,6 +3,9 @@ import compression from "compression";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { sessionMiddleware } from "./auth";
+import { getOGData, injectOGTags } from "./og-injector";
+import fs from "fs";
+import path from "path";
 
 const app = express();
 
@@ -72,7 +75,26 @@ app.use((req, res, next) => {
   if (app.get("env") === "development") {
     await setupVite(app, server);
   } else {
-    serveStatic(app);
+    // Production: Add OG tag injection middleware before serving static files
+    const distPath = path.resolve(import.meta.dirname, "public");
+    const indexPath = path.resolve(distPath, "index.html");
+    
+    // Serve static assets normally
+    app.use(express.static(distPath));
+    
+    // For HTML requests (SPA routes), inject OG tags
+    app.use("*", async (req, res) => {
+      try {
+        const host = req.get("host") || "signalorange.com";
+        const ogData = await getOGData(req.originalUrl, host);
+        let html = await fs.promises.readFile(indexPath, "utf-8");
+        html = injectOGTags(html, ogData);
+        res.status(200).set({ "Content-Type": "text/html" }).send(html);
+      } catch (error) {
+        console.error("Error serving HTML with OG tags:", error);
+        res.sendFile(indexPath);
+      }
+    });
   }
 
   // ALWAYS serve the app on the port specified in the environment variable PORT
