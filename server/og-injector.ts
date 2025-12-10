@@ -8,7 +8,7 @@ interface OGData {
   url: string;
 }
 
-const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&h=630&fit=crop";
+const DEFAULT_IMAGE = "https://signalorange.io/og-image.png";
 const SITE_NAME = "Signal Orange";
 const DEFAULT_DESCRIPTION = "Insights on CX AI, contact centers, leadership, and technology innovation from Ken Drazin";
 
