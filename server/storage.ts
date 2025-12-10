@@ -1,6 +1,6 @@
-import { type Post, type InsertPost, type Project, type InsertProject, type AdminUser, type InsertAdminUser, type PaidUser, type InsertPaidUser, type TrainingMaterial, type InsertTrainingMaterial, type AboutMe, type InsertAboutMe, type PageSetting, type InsertPageSetting, type Lead, type InsertLead, type InsertPageView, type PageView } from "@shared/schema";
+import { type Post, type InsertPost, type Project, type InsertProject, type AdminUser, type InsertAdminUser, type PaidUser, type InsertPaidUser, type TrainingMaterial, type InsertTrainingMaterial, type AboutMe, type InsertAboutMe, type PageSetting, type InsertPageSetting, type Lead, type InsertLead, type InsertPageView, type PageView, type Subscriber, type PostLike } from "@shared/schema";
 import { db } from "./db";
-import { posts, projects, adminUsers, paidUsers, trainingMaterials, aboutMe, pageSettings, leads, pageViews } from "@shared/schema";
+import { posts, projects, adminUsers, paidUsers, trainingMaterials, aboutMe, pageSettings, leads, pageViews, subscribers, postLikes } from "@shared/schema";
 import { eq, desc, and, or, like, sql, gte, count } from "drizzle-orm";
 
 export interface IStorage {
@@ -77,6 +77,18 @@ export interface IStorage {
     viewsByPost: { slug: string; title: string; views: number }[];
     viewsByDay: { date: string; views: number }[];
   }>;
+
+  // Subscribers (newsletter)
+  createSubscriber(email: string, name?: string): Promise<{ id: string; email: string; name: string | null; isActive: boolean | null; createdAt: Date | null }>;
+  getSubscriberByEmail(email: string): Promise<{ id: string; email: string } | undefined>;
+  getAllSubscribers(): Promise<{ id: string; email: string; name: string | null; isActive: boolean | null; createdAt: Date | null }[]>;
+  unsubscribe(email: string): Promise<void>;
+
+  // Post Likes
+  likePost(postId: string, fingerprint: string): Promise<{ liked: boolean; totalLikes: number }>;
+  unlikePost(postId: string, fingerprint: string): Promise<{ totalLikes: number }>;
+  getPostLikes(postId: string): Promise<number>;
+  hasUserLikedPost(postId: string, fingerprint: string): Promise<boolean>;
 }
 
 export class DbStorage implements IStorage {
@@ -545,6 +557,67 @@ export class DbStorage implements IStorage {
       viewsByPost,
       viewsByDay: viewsByDay.map(v => ({ date: v.date, views: Number(v.views) })),
     };
+  }
+
+  // Subscribers (newsletter)
+  async createSubscriber(email: string, name?: string): Promise<Subscriber> {
+    const result = await db.insert(subscribers).values({
+      email,
+      name: name || null,
+    }).returning();
+    return result[0];
+  }
+
+  async getSubscriberByEmail(email: string): Promise<{ id: string; email: string } | undefined> {
+    const result = await db.select({ id: subscribers.id, email: subscribers.email }).from(subscribers).where(eq(subscribers.email, email)).limit(1);
+    return result[0];
+  }
+
+  async getAllSubscribers(): Promise<Subscriber[]> {
+    return await db.select().from(subscribers).where(eq(subscribers.isActive, true)).orderBy(desc(subscribers.createdAt));
+  }
+
+  async unsubscribe(email: string): Promise<void> {
+    await db.update(subscribers).set({ isActive: false }).where(eq(subscribers.email, email));
+  }
+
+  // Post Likes
+  async likePost(postId: string, fingerprint: string): Promise<{ liked: boolean; totalLikes: number }> {
+    // Check if already liked
+    const existing = await db.select().from(postLikes).where(
+      and(eq(postLikes.postId, postId), eq(postLikes.fingerprint, fingerprint))
+    ).limit(1);
+    
+    if (existing.length > 0) {
+      // Already liked, return current count
+      const totalLikes = await this.getPostLikes(postId);
+      return { liked: false, totalLikes };
+    }
+
+    // Add like
+    await db.insert(postLikes).values({ postId, fingerprint });
+    const totalLikes = await this.getPostLikes(postId);
+    return { liked: true, totalLikes };
+  }
+
+  async unlikePost(postId: string, fingerprint: string): Promise<{ totalLikes: number }> {
+    await db.delete(postLikes).where(
+      and(eq(postLikes.postId, postId), eq(postLikes.fingerprint, fingerprint))
+    );
+    const totalLikes = await this.getPostLikes(postId);
+    return { totalLikes };
+  }
+
+  async getPostLikes(postId: string): Promise<number> {
+    const result = await db.select({ count: count() }).from(postLikes).where(eq(postLikes.postId, postId));
+    return Number(result[0]?.count || 0);
+  }
+
+  async hasUserLikedPost(postId: string, fingerprint: string): Promise<boolean> {
+    const result = await db.select().from(postLikes).where(
+      and(eq(postLikes.postId, postId), eq(postLikes.fingerprint, fingerprint))
+    ).limit(1);
+    return result.length > 0;
   }
 }
 

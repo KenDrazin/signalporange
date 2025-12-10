@@ -1489,6 +1489,109 @@ Sitemap: ${baseUrl}/sitemap.xml`;
     }
   });
 
+  // Newsletter subscription routes
+  app.post("/api/subscribe", async (req, res) => {
+    try {
+      const { email, name } = req.body;
+      
+      if (!email || typeof email !== "string") {
+        return res.status(400).json({ message: "Valid email is required" });
+      }
+
+      // Check if already subscribed
+      const existing = await storage.getSubscriberByEmail(email);
+      if (existing) {
+        return res.json({ success: true, message: "You're already subscribed!" });
+      }
+
+      await storage.createSubscriber(email, name);
+      res.json({ success: true, message: "Successfully subscribed to the newsletter!" });
+    } catch (error) {
+      console.error("Subscription error:", error);
+      res.status(500).json({ message: "Failed to subscribe" });
+    }
+  });
+
+  app.post("/api/unsubscribe", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email || typeof email !== "string") {
+        return res.status(400).json({ message: "Valid email is required" });
+      }
+
+      await storage.unsubscribe(email);
+      res.json({ success: true, message: "Successfully unsubscribed" });
+    } catch (error) {
+      console.error("Unsubscribe error:", error);
+      res.status(500).json({ message: "Failed to unsubscribe" });
+    }
+  });
+
+  app.get("/api/admin/subscribers", requireTwoFactor, async (req, res) => {
+    try {
+      const subscribers = await storage.getAllSubscribers();
+      res.json({ subscribers });
+    } catch (error) {
+      console.error("Get subscribers error:", error);
+      res.status(500).json({ message: "Failed to get subscribers" });
+    }
+  });
+
+  // Post like routes
+  app.post("/api/posts/:postId/like", async (req, res) => {
+    try {
+      const { postId } = req.params;
+      const { fingerprint } = req.body;
+      
+      if (!fingerprint || typeof fingerprint !== "string") {
+        return res.status(400).json({ message: "Fingerprint is required" });
+      }
+
+      const result = await storage.likePost(postId, fingerprint);
+      res.json(result);
+    } catch (error) {
+      console.error("Like error:", error);
+      res.status(500).json({ message: "Failed to like post" });
+    }
+  });
+
+  app.delete("/api/posts/:postId/like", async (req, res) => {
+    try {
+      const { postId } = req.params;
+      const { fingerprint } = req.body;
+      
+      if (!fingerprint || typeof fingerprint !== "string") {
+        return res.status(400).json({ message: "Fingerprint is required" });
+      }
+
+      const result = await storage.unlikePost(postId, fingerprint);
+      res.json(result);
+    } catch (error) {
+      console.error("Unlike error:", error);
+      res.status(500).json({ message: "Failed to unlike post" });
+    }
+  });
+
+  app.get("/api/posts/:postId/likes", async (req, res) => {
+    try {
+      const { postId } = req.params;
+      const fingerprint = req.query.fingerprint as string;
+      
+      const totalLikes = await storage.getPostLikes(postId);
+      let hasLiked = false;
+      
+      if (fingerprint) {
+        hasLiked = await storage.hasUserLikedPost(postId, fingerprint);
+      }
+      
+      res.json({ totalLikes, hasLiked });
+    } catch (error) {
+      console.error("Get likes error:", error);
+      res.status(500).json({ message: "Failed to get likes" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
