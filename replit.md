@@ -30,6 +30,13 @@ Preferred communication style: Simple, everyday language.
 - Used across PostCard, ProjectCard, and BlogPost hero images
 - Ensures visual consistency and professional appearance even with image loading issues
 
+**Stock Photo Integration**: Built-in Unsplash stock photo search for blog posts:
+- StockPhotoSelector component with search and grid display
+- Server-side proxy at `/api/stock-photos/search` keeps API key secure
+- Available as third tab option when creating/editing blog posts (URL, Upload, Stock Photos)
+- Landscape orientation photos for consistent blog imagery
+- Attribution to Unsplash photographers included
+
 ### Backend Architecture
 
 **Server Framework**: Express.js running on Node.js with ESM module support. The server handles API routes, serves the Vite-built frontend in production, and provides development middleware.
