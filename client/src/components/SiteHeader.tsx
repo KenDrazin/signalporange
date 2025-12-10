@@ -25,7 +25,11 @@ export function SiteHeader() {
     "contact": "/contact",
     "podcast": "/podcast",
     "ai-guide": "/ai-guide",
+    "pricing": "/pricing",
   };
+
+  // Pages that should be completely hidden when disabled (not show "Coming Soon")
+  const hideWhenDisabled = ["pricing"];
 
   // Base navigation items
   const baseNavItems = [
@@ -34,22 +38,32 @@ export function SiteHeader() {
     { label: "Tech Blog", href: "/blog/tech", pageKey: "tech-blog" },
     { label: "Personal Blog", href: "/blog/personal", pageKey: "personal-blog" },
     { label: "Projects", href: "/projects", pageKey: "projects" },
-    { label: "Pricing", href: "/pricing", pageKey: null },
+    { label: "Pricing", href: "/pricing", pageKey: "pricing" },
     { label: "Contact", href: "/contact", pageKey: "contact" },
     { label: "Podcast", href: "/podcast", pageKey: "podcast" },
   ];
 
-  // Add "Coming Soon" badges to disabled pages, preserve special badges for enabled pages
-  const navItems = baseNavItems.map(item => {
-    if (!item.pageKey) return { ...item, badge: undefined };
-    
-    const setting = pageSettings?.find(s => s.pageKey === item.pageKey);
-    if (setting && !setting.isEnabled) {
-      return { ...item, badge: "Coming Soon" as const };
-    }
-    // Show the default badge (like "FREE") if page is enabled and has one
-    return { ...item, badge: (item as any).defaultBadge };
-  });
+  // Filter out hidden pages and add badges to disabled pages
+  const navItems = baseNavItems
+    .filter(item => {
+      if (!item.pageKey) return true;
+      // Hide pages that should be invisible when disabled
+      if (hideWhenDisabled.includes(item.pageKey)) {
+        const setting = pageSettings?.find(s => s.pageKey === item.pageKey);
+        return setting?.isEnabled !== false;
+      }
+      return true;
+    })
+    .map(item => {
+      if (!item.pageKey) return { ...item, badge: undefined };
+      
+      const setting = pageSettings?.find(s => s.pageKey === item.pageKey);
+      if (setting && !setting.isEnabled) {
+        return { ...item, badge: "Coming Soon" as const };
+      }
+      // Show the default badge (like "FREE") if page is enabled and has one
+      return { ...item, badge: (item as any).defaultBadge };
+    });
 
   const isActive = (href: string) => location === href;
 

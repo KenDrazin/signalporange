@@ -397,6 +397,11 @@ export class DbStorage implements IStorage {
         isEnabled: true,
         comingSoonMessage: "The AI Learning Guide is coming soon! Enter your email to be notified when it launches.",
       },
+      {
+        pageKey: "pricing",
+        pageName: "Pricing",
+        isEnabled: true,
+      },
     ];
 
     // Check if any settings exist

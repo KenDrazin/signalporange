@@ -103,7 +103,11 @@ function Router() {
             <AIGuideLanding />
           </ProtectedPage>
         </Route>
-        <Route path="/pricing" component={Pricing} />
+        <Route path="/pricing">
+          <ProtectedPage pageKey="pricing" pageName="Pricing">
+            <Pricing />
+          </ProtectedPage>
+        </Route>
         <Route path="/subscribe" component={Subscribe} />
         <Route path="/welcome" component={Welcome} />
         <Route path="/billing" component={Billing} />
