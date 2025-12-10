@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { Post, TrainingMaterial, AboutMe, PageSetting, Lead } from "@shared/schema";
+import type { Post, Project, TrainingMaterial, AboutMe, PageSetting, Lead } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { PenSquare, LogOut, Users, UserPlus, Settings, Edit, Trash2, List, Upload, FileText, BarChart3, TrendingUp, Eye } from "lucide-react";
+import { PenSquare, LogOut, Users, UserPlus, Settings, Edit, Trash2, List, Upload, FileText, BarChart3, TrendingUp, Eye, Briefcase } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -244,6 +244,20 @@ function AnalyticsDashboard() {
   );
 }
 
+// Project form schema
+const createProjectSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  description: z.string().min(1, "Description is required"),
+  outcome: z.string().min(1, "Outcome is required"),
+  metric: z.string().optional(),
+  tags: z.array(z.string()).default([]),
+  slug: z.string().min(1, "Slug is required"),
+  image: z.string().optional(),
+  content: z.string().min(1, "Content is required"),
+});
+
+type CreateProjectFormData = z.infer<typeof createProjectSchema>;
+
 const aboutMeSchema = z.object({
   name: z.string().min(1, "Name is required"),
   title: z.string().min(1, "Title is required"),
@@ -280,6 +294,16 @@ export default function AdminDashboard() {
   const [uploadedAboutImageUrl, setUploadedAboutImageUrl] = useState<string>("");
   const [cropperImage, setCropperImage] = useState<string | null>(null);
   const [cropperOpen, setCropperOpen] = useState(false);
+
+  // Project management state
+  const [projectTagsInput, setProjectTagsInput] = useState("");
+  const [deleteProjectId, setDeleteProjectId] = useState<string | null>(null);
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [editProjectTagsInput, setEditProjectTagsInput] = useState("");
+  const [projectImageInputMethod, setProjectImageInputMethod] = useState<"url" | "upload">("url");
+  const [uploadedProjectImageUrl, setUploadedProjectImageUrl] = useState<string>("");
+  const [editProjectImageInputMethod, setEditProjectImageInputMethod] = useState<"url" | "upload">("url");
+  const [editUploadedProjectImageUrl, setEditUploadedProjectImageUrl] = useState<string>("");
 
   const form = useForm<CreatePostFormData>({
     resolver: zodResolver(createPostSchema),
@@ -347,8 +371,40 @@ export default function AdminDashboard() {
     },
   });
 
+  const projectForm = useForm<CreateProjectFormData>({
+    resolver: zodResolver(createProjectSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      outcome: "",
+      metric: "",
+      tags: [],
+      slug: "",
+      image: "",
+      content: "",
+    },
+  });
+
+  const editProjectForm = useForm<CreateProjectFormData>({
+    resolver: zodResolver(createProjectSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      outcome: "",
+      metric: "",
+      tags: [],
+      slug: "",
+      image: "",
+      content: "",
+    },
+  });
+
   const { data: postsData, isLoading: postsLoading } = useQuery<{ posts: Post[]; total: number }>({
     queryKey: ["/api/posts"],
+  });
+
+  const { data: projectsData, isLoading: projectsLoading } = useQuery<{ projects: Project[]; total: number }>({
+    queryKey: ["/api/projects"],
   });
 
   const { data: materialsData, isLoading: materialsLoading } = useQuery<TrainingMaterial[]>({
@@ -443,6 +499,75 @@ export default function AdminDashboard() {
       toast({
         title: "Error",
         description: error.message || "Failed to update post",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Project mutations
+  const createProjectMutation = useMutation({
+    mutationFn: async (data: CreateProjectFormData) => {
+      return await apiRequest("POST", "/api/admin/projects", data);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      toast({
+        title: "Success",
+        description: "Project created successfully",
+      });
+      projectForm.reset();
+      setProjectTagsInput("");
+      setUploadedProjectImageUrl("");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create project",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateProjectMutation = useMutation({
+    mutationFn: async ({ projectId, data }: { projectId: string; data: Partial<CreateProjectFormData> }) => {
+      return await apiRequest("PUT", `/api/admin/projects/${projectId}`, data);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/projects"] });
+      toast({
+        title: "Success",
+        description: "Project updated successfully",
+      });
+      setEditingProject(null);
+      setEditProjectTagsInput("");
+      setEditUploadedProjectImageUrl("");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update project",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteProjectMutation = useMutation({
+    mutationFn: async (projectId: string) => {
+      return await apiRequest("DELETE", `/api/admin/projects/${projectId}`);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      toast({
+        title: "Success",
+        description: "Project deleted successfully",
+      });
+      setDeleteProjectId(null);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete project",
         variant: "destructive",
       });
     },
@@ -614,6 +739,41 @@ export default function AdminDashboard() {
       readTime: post.readTime,
       tags: post.tags,
       featured: post.featured || false,
+    });
+  }
+
+  // Project handlers
+  async function onProjectSubmit(data: CreateProjectFormData) {
+    const tags = projectTagsInput.split(',').map(t => t.trim()).filter(Boolean);
+    const projectData = {
+      ...data,
+      tags,
+    };
+    createProjectMutation.mutate(projectData);
+  }
+
+  async function onEditProjectSubmit(data: CreateProjectFormData) {
+    if (!editingProject) return;
+    const tags = editProjectTagsInput.split(',').map(t => t.trim()).filter(Boolean);
+    const projectData = {
+      ...data,
+      tags,
+    };
+    updateProjectMutation.mutate({ projectId: editingProject.id, data: projectData });
+  }
+
+  function handleEditProject(project: Project) {
+    setEditingProject(project);
+    setEditProjectTagsInput(project.tags.join(', '));
+    editProjectForm.reset({
+      title: project.title,
+      description: project.description,
+      outcome: project.outcome,
+      metric: project.metric || "",
+      tags: project.tags,
+      slug: project.slug,
+      image: project.image || "",
+      content: project.content,
     });
   }
 
@@ -988,10 +1148,14 @@ export default function AdminDashboard() {
           </div>
 
           <Tabs defaultValue="posts" className="w-full">
-            <TabsList className="grid w-full max-w-6xl grid-cols-7">
+            <TabsList className="grid w-full max-w-6xl grid-cols-8">
               <TabsTrigger value="posts" data-testid="tab-posts">
                 <PenSquare className="h-4 w-4 mr-2" />
                 Blog Posts
+              </TabsTrigger>
+              <TabsTrigger value="projects" data-testid="tab-projects">
+                <Briefcase className="h-4 w-4 mr-2" />
+                Projects
               </TabsTrigger>
               <TabsTrigger value="about" data-testid="tab-about">
                 <Users className="h-4 w-4 mr-2" />
@@ -1535,6 +1699,269 @@ export default function AdminDashboard() {
                   </CardContent>
                 </Card>
               </div>
+            </TabsContent>
+
+            <TabsContent value="projects" className="mt-6">
+              <Tabs defaultValue="create-project" className="w-full">
+                <TabsList className="grid w-full max-w-md grid-cols-2">
+                  <TabsTrigger value="create-project" data-testid="tab-create-project">
+                    <Briefcase className="h-4 w-4 mr-2" />
+                    Create Project
+                  </TabsTrigger>
+                  <TabsTrigger value="manage-projects" data-testid="tab-manage-projects">
+                    <List className="h-4 w-4 mr-2" />
+                    Manage Projects
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="create-project" className="mt-6">
+                  <Card>
+                    <CardHeader>
+                      <div className="flex items-center gap-2">
+                        <Briefcase className="h-5 w-5 text-primary" />
+                        <CardTitle>Create New Project</CardTitle>
+                      </div>
+                      <CardDescription>
+                        Add a new project to your portfolio
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Form {...projectForm}>
+                        <form onSubmit={projectForm.handleSubmit(onProjectSubmit)} className="space-y-6">
+                          <FormField
+                            control={projectForm.control}
+                            name="title"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Title</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    {...field}
+                                    placeholder="Enter project title"
+                                    disabled={createProjectMutation.isPending}
+                                    data-testid="input-project-title"
+                                    onChange={(e) => {
+                                      field.onChange(e);
+                                      const slug = e.target.value
+                                        .toLowerCase()
+                                        .replace(/[^a-z0-9\s-]/g, '')
+                                        .replace(/\s+/g, '-');
+                                      projectForm.setValue('slug', slug);
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={projectForm.control}
+                            name="slug"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>URL Slug</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    {...field}
+                                    placeholder="project-url-slug"
+                                    disabled={createProjectMutation.isPending}
+                                    data-testid="input-project-slug"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={projectForm.control}
+                            name="description"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Description</FormLabel>
+                                <FormControl>
+                                  <Textarea
+                                    {...field}
+                                    placeholder="Brief description of the project"
+                                    disabled={createProjectMutation.isPending}
+                                    data-testid="input-project-description"
+                                    rows={3}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={projectForm.control}
+                            name="outcome"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Outcome</FormLabel>
+                                <FormControl>
+                                  <Textarea
+                                    {...field}
+                                    placeholder="What was the outcome or result?"
+                                    disabled={createProjectMutation.isPending}
+                                    data-testid="input-project-outcome"
+                                    rows={2}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={projectForm.control}
+                            name="metric"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Key Metric (optional)</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    {...field}
+                                    placeholder="e.g., 50% increase in efficiency"
+                                    disabled={createProjectMutation.isPending}
+                                    data-testid="input-project-metric"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={projectForm.control}
+                            name="image"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Image URL (optional)</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    {...field}
+                                    placeholder="https://example.com/image.jpg"
+                                    disabled={createProjectMutation.isPending}
+                                    data-testid="input-project-image"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <div className="space-y-2">
+                            <FormLabel>Tags</FormLabel>
+                            <Input
+                              placeholder="Enter tags separated by commas"
+                              value={projectTagsInput}
+                              onChange={(e) => setProjectTagsInput(e.target.value)}
+                              disabled={createProjectMutation.isPending}
+                              data-testid="input-project-tags"
+                            />
+                            <FormDescription>
+                              Separate tags with commas (e.g., AI, CX, Contact Center)
+                            </FormDescription>
+                          </div>
+                          <FormField
+                            control={projectForm.control}
+                            name="content"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Full Content</FormLabel>
+                                <FormControl>
+                                  <Textarea
+                                    {...field}
+                                    placeholder="Detailed project description..."
+                                    disabled={createProjectMutation.isPending}
+                                    data-testid="input-project-content"
+                                    rows={8}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <Button
+                            type="submit"
+                            className="w-full"
+                            disabled={createProjectMutation.isPending}
+                            data-testid="button-create-project"
+                          >
+                            {createProjectMutation.isPending ? "Creating..." : "Create Project"}
+                          </Button>
+                        </form>
+                      </Form>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="manage-projects" className="mt-6">
+                  <Card>
+                    <CardHeader>
+                      <div className="flex items-center gap-2">
+                        <List className="h-5 w-5 text-primary" />
+                        <CardTitle>Manage Projects</CardTitle>
+                      </div>
+                      <CardDescription>
+                        Edit or delete existing projects
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      {projectsLoading ? (
+                        <div className="text-center py-8 text-muted-foreground">
+                          Loading projects...
+                        </div>
+                      ) : projectsData?.projects && projectsData.projects.length > 0 ? (
+                        <div className="space-y-4">
+                          {projectsData.projects.map((project) => (
+                            <div
+                              key={project.id}
+                              className="flex items-center justify-between p-4 border rounded-lg"
+                              data-testid={`project-item-${project.id}`}
+                            >
+                              <div className="flex-1">
+                                <h4 className="font-semibold">{project.title}</h4>
+                                <p className="text-sm text-muted-foreground line-clamp-1">
+                                  {project.description}
+                                </p>
+                                <div className="flex gap-1 mt-1 flex-wrap">
+                                  {project.tags.slice(0, 3).map((tag, i) => (
+                                    <span
+                                      key={i}
+                                      className="text-xs bg-muted px-2 py-0.5 rounded"
+                                    >
+                                      {tag}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                              <div className="flex gap-2 ml-4">
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  onClick={() => handleEditProject(project)}
+                                  data-testid={`button-edit-project-${project.id}`}
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  onClick={() => setDeleteProjectId(project.id)}
+                                  data-testid={`button-delete-project-${project.id}`}
+                                >
+                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-center py-8 text-muted-foreground">
+                          No projects yet. Create your first project!
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              </Tabs>
             </TabsContent>
 
             <TabsContent value="about" className="mt-6">
@@ -2273,6 +2700,198 @@ export default function AdminDashboard() {
                   data-testid="button-save-edit"
                 >
                   {updatePostMutation.isPending ? "Saving..." : "Save Changes"}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Project Confirmation Dialog */}
+      <AlertDialog open={!!deleteProjectId} onOpenChange={() => setDeleteProjectId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the project.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete-project">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteProjectId && deleteProjectMutation.mutate(deleteProjectId)}
+              data-testid="button-confirm-delete-project"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Edit Project Dialog */}
+      <Dialog open={!!editingProject} onOpenChange={() => {
+        setEditingProject(null);
+        setEditUploadedProjectImageUrl("");
+        setEditProjectImageInputMethod("url");
+      }}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Project</DialogTitle>
+            <DialogDescription>
+              Update the details of your project
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...editProjectForm}>
+            <form onSubmit={editProjectForm.handleSubmit(onEditProjectSubmit)} className="space-y-6">
+              <FormField
+                control={editProjectForm.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Title</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder="Enter project title"
+                        data-testid="input-edit-project-title"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editProjectForm.control}
+                name="slug"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>URL Slug</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder="project-url-slug"
+                        data-testid="input-edit-project-slug"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editProjectForm.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        {...field}
+                        placeholder="Brief description of the project"
+                        data-testid="input-edit-project-description"
+                        rows={3}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editProjectForm.control}
+                name="outcome"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Outcome</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        {...field}
+                        placeholder="What was the outcome or result?"
+                        data-testid="input-edit-project-outcome"
+                        rows={2}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editProjectForm.control}
+                name="metric"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Key Metric (optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder="e.g., 50% increase in efficiency"
+                        data-testid="input-edit-project-metric"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editProjectForm.control}
+                name="image"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Image URL (optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder="https://example.com/image.jpg"
+                        data-testid="input-edit-project-image"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="space-y-2">
+                <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                  Tags
+                </label>
+                <Input
+                  value={editProjectTagsInput}
+                  onChange={(e) => setEditProjectTagsInput(e.target.value)}
+                  placeholder="AI, CX, Contact Centers (comma-separated)"
+                  data-testid="input-edit-project-tags"
+                />
+                <p className="text-sm text-muted-foreground">Separate tags with commas</p>
+              </div>
+              <FormField
+                control={editProjectForm.control}
+                name="content"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Full Content</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        {...field}
+                        placeholder="Detailed project description..."
+                        data-testid="input-edit-project-content"
+                        rows={8}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="flex gap-2 justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setEditingProject(null)}
+                  data-testid="button-cancel-edit-project"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={updateProjectMutation.isPending}
+                  data-testid="button-save-edit-project"
+                >
+                  {updateProjectMutation.isPending ? "Saving..." : "Save Changes"}
                 </Button>
               </div>
             </form>

@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { requireAuth, requireTwoFactor, requirePaidUser } from "./auth";
-import { insertPostSchema, createPaidUserSchema } from "@shared/schema";
+import { insertPostSchema, insertProjectSchema, createPaidUserSchema } from "@shared/schema";
 import bcrypt from "bcryptjs";
 import speakeasy from "speakeasy";
 import QRCode from "qrcode";
@@ -861,6 +861,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching project:", error);
       res.status(500).json({ error: "Failed to fetch project" });
+    }
+  });
+
+  // Admin Project routes (protected)
+  app.post("/api/admin/projects", requireTwoFactor, async (req, res) => {
+    try {
+      const validationResult = insertProjectSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        const validationError = fromZodError(validationResult.error);
+        return res.status(400).json({ message: validationError.message });
+      }
+      const project = await storage.createProject(validationResult.data);
+      res.json(project);
+    } catch (error) {
+      console.error("Create project error:", error);
+      res.status(500).json({ message: "Failed to create project" });
+    }
+  });
+
+  app.put("/api/admin/projects/:id", requireTwoFactor, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validationResult = insertProjectSchema.partial().safeParse(req.body);
+      if (!validationResult.success) {
+        const validationError = fromZodError(validationResult.error);
+        return res.status(400).json({ message: validationError.message });
+      }
+      const project = await storage.updateProject(id, validationResult.data);
+      res.json(project);
+    } catch (error) {
+      console.error("Update project error:", error);
+      res.status(500).json({ message: "Failed to update project" });
+    }
+  });
+
+  app.delete("/api/admin/projects/:id", requireTwoFactor, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteProject(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Delete project error:", error);
+      res.status(500).json({ message: "Failed to delete project" });
     }
   });
 

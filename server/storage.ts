@@ -17,6 +17,9 @@ export interface IStorage {
   // Projects
   getAllProjects(page?: number, pageSize?: number): Promise<{ projects: Project[]; total: number }>;
   getProjectBySlug(slug: string): Promise<Project | undefined>;
+  createProject(project: InsertProject): Promise<Project>;
+  updateProject(id: string, project: Partial<InsertProject>): Promise<Project>;
+  deleteProject(id: string): Promise<void>;
   
   // Admin Users
   getAdminUserByUsername(username: string): Promise<AdminUser | undefined>;
@@ -146,6 +149,23 @@ export class DbStorage implements IStorage {
   async getProjectBySlug(slug: string): Promise<Project | undefined> {
     const result = await db.select().from(projects).where(eq(projects.slug, slug)).limit(1);
     return result[0];
+  }
+
+  async createProject(project: InsertProject): Promise<Project> {
+    const result = await db.insert(projects).values(project).returning();
+    return result[0];
+  }
+
+  async updateProject(id: string, project: Partial<InsertProject>): Promise<Project> {
+    const result = await db.update(projects).set(project).where(eq(projects.id, id)).returning();
+    if (!result[0]) {
+      throw new Error("Project not found");
+    }
+    return result[0];
+  }
+
+  async deleteProject(id: string): Promise<void> {
+    await db.delete(projects).where(eq(projects.id, id));
   }
 
   async createPost(post: InsertPost): Promise<Post> {
