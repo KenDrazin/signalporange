@@ -38,6 +38,7 @@ import { ObjectUploader } from "@/components/ObjectUploader";
 import type { UploadResult } from "@uppy/core";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { ImageCropper } from "@/components/ImageCropper";
+import { StockPhotoSelector } from "@/components/StockPhotoSelector";
 
 const createPostSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -99,9 +100,9 @@ export default function AdminDashboard() {
   
   // Blog post image upload state
   const [uploadedPostImageUrl, setUploadedPostImageUrl] = useState<string>("");
-  const [imageInputMethod, setImageInputMethod] = useState<"url" | "upload">("url");
+  const [imageInputMethod, setImageInputMethod] = useState<"url" | "upload" | "stock">("url");
   const [editUploadedPostImageUrl, setEditUploadedPostImageUrl] = useState<string>("");
-  const [editImageInputMethod, setEditImageInputMethod] = useState<"url" | "upload">("url");
+  const [editImageInputMethod, setEditImageInputMethod] = useState<"url" | "upload" | "stock">("url");
   const [materialTagsInput, setMaterialTagsInput] = useState("");
   const [deleteMaterialId, setDeleteMaterialId] = useState<string | null>(null);
   const [deleteUserId, setDeleteUserId] = useState<string | null>(null);
@@ -985,10 +986,11 @@ export default function AdminDashboard() {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>Blog Post Image</FormLabel>
-                            <Tabs value={imageInputMethod} onValueChange={(v) => setImageInputMethod(v as "url" | "upload")} className="w-full">
-                              <TabsList className="grid w-full grid-cols-2">
+                            <Tabs value={imageInputMethod} onValueChange={(v) => setImageInputMethod(v as "url" | "upload" | "stock")} className="w-full">
+                              <TabsList className="grid w-full grid-cols-3">
                                 <TabsTrigger value="url">Image URL</TabsTrigger>
-                                <TabsTrigger value="upload">Upload Image</TabsTrigger>
+                                <TabsTrigger value="upload">Upload</TabsTrigger>
+                                <TabsTrigger value="stock">Stock Photos</TabsTrigger>
                               </TabsList>
                               <TabsContent value="url" className="mt-4">
                                 <FormControl>
@@ -1015,6 +1017,15 @@ export default function AdminDashboard() {
                                   </div>
                                 </ObjectUploader>
                                 <p className="text-sm text-muted-foreground mt-2">Max size: 10MB. JPG, PNG, WebP</p>
+                              </TabsContent>
+                              <TabsContent value="stock" className="mt-4">
+                                <StockPhotoSelector
+                                  selectedUrl={field.value}
+                                  onSelect={(url) => {
+                                    field.onChange(url);
+                                    setUploadedPostImageUrl(url);
+                                  }}
+                                />
                               </TabsContent>
                             </Tabs>
                             <FormMessage />
@@ -1950,10 +1961,11 @@ export default function AdminDashboard() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Blog Post Image</FormLabel>
-                    <Tabs value={editImageInputMethod} onValueChange={(v) => setEditImageInputMethod(v as "url" | "upload")} className="w-full">
-                      <TabsList className="grid w-full grid-cols-2">
+                    <Tabs value={editImageInputMethod} onValueChange={(v) => setEditImageInputMethod(v as "url" | "upload" | "stock")} className="w-full">
+                      <TabsList className="grid w-full grid-cols-3">
                         <TabsTrigger value="url">Image URL</TabsTrigger>
-                        <TabsTrigger value="upload">Upload Image</TabsTrigger>
+                        <TabsTrigger value="upload">Upload</TabsTrigger>
+                        <TabsTrigger value="stock">Stock Photos</TabsTrigger>
                       </TabsList>
                       <TabsContent value="url" className="mt-4">
                         <FormControl>
@@ -1979,6 +1991,15 @@ export default function AdminDashboard() {
                           </div>
                         </ObjectUploader>
                         <p className="text-sm text-muted-foreground mt-2">Max size: 10MB. JPG, PNG, WebP</p>
+                      </TabsContent>
+                      <TabsContent value="stock" className="mt-4">
+                        <StockPhotoSelector
+                          selectedUrl={field.value}
+                          onSelect={(url) => {
+                            field.onChange(url);
+                            setEditUploadedPostImageUrl(url);
+                          }}
+                        />
                       </TabsContent>
                     </Tabs>
                     <FormMessage />

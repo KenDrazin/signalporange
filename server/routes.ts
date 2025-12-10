@@ -1362,6 +1362,51 @@ Sitemap: ${baseUrl}/sitemap.xml`;
     }
   });
 
+  // Stock photo search route (Unsplash API proxy)
+  app.get("/api/stock-photos/search", requireTwoFactor, async (req, res) => {
+    try {
+      const { query, page = "1", per_page = "12" } = req.query;
+      
+      if (!query || typeof query !== "string") {
+        return res.status(400).json({ error: "Search query is required" });
+      }
+
+      const unsplashAccessKey = process.env.UNSPLASH_ACCESS_KEY;
+      if (!unsplashAccessKey) {
+        return res.status(503).json({ 
+          error: "Stock photo service is not configured. Please add UNSPLASH_ACCESS_KEY to your environment." 
+        });
+      }
+
+      const searchUrl = new URL("https://api.unsplash.com/search/photos");
+      searchUrl.searchParams.set("query", query);
+      searchUrl.searchParams.set("page", String(page));
+      searchUrl.searchParams.set("per_page", String(per_page));
+      searchUrl.searchParams.set("orientation", "landscape");
+
+      const response = await fetch(searchUrl.toString(), {
+        headers: {
+          "Authorization": `Client-ID ${unsplashAccessKey}`,
+          "Accept-Version": "v1",
+        },
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Unsplash API error:", response.status, errorText);
+        return res.status(response.status).json({ 
+          error: "Failed to search photos" 
+        });
+      }
+
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      console.error("Stock photo search error:", error);
+      res.status(500).json({ error: "Failed to search stock photos" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
