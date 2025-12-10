@@ -85,7 +85,7 @@ app.use((req, res, next) => {
     // For HTML requests (SPA routes), inject OG tags
     app.use("*", async (req, res) => {
       try {
-        const host = req.get("host") || "signalorange.com";
+        const host = req.get("host") || "signalorange.io";
         const ogData = await getOGData(req.originalUrl, host);
         let html = await fs.promises.readFile(indexPath, "utf-8");
         html = injectOGTags(html, ogData);

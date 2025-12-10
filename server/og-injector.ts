@@ -10,10 +10,10 @@ interface OGData {
 
 const DEFAULT_IMAGE = "https://signalorange.io/og-image.png";
 const SITE_NAME = "Signal Orange";
-const DEFAULT_DESCRIPTION = "Insights on CX AI, contact centers, leadership, and technology innovation from Ken Drazin";
+const DEFAULT_DESCRIPTION = "Insights on CX AI, contact center innovation, and the intersection of technology and human connection.";
 
 export async function getOGData(url: string, host: string): Promise<OGData> {
-  const baseUrl = `https://${host}`;
+  const baseUrl = `https://signalorange.io`;
   const fullUrl = `${baseUrl}${url}`;
   
   const defaultData: OGData = {
