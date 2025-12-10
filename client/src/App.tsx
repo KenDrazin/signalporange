@@ -7,109 +7,129 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Footer } from "@/components/Footer";
 import { ProtectedPage } from "@/components/ProtectedPage";
+import { lazy, Suspense } from "react";
+
+// Core pages - loaded immediately
 import Home from "@/pages/Home";
 import About from "@/pages/About";
 import TechBlog from "@/pages/TechBlog";
 import PersonalBlog from "@/pages/PersonalBlog";
 import Projects from "@/pages/Projects";
-import Podcast from "@/pages/Podcast";
 import BlogPost from "@/pages/BlogPost";
 import ProjectDetail from "@/pages/ProjectDetail";
-import Login from "@/pages/Login";
-import Verify2FA from "@/pages/Verify2FA";
-import Setup2FA from "@/pages/Setup2FA";
-import AdminDashboard from "@/pages/AdminDashboard";
-import AdminAccountSettings from "@/pages/AdminAccountSettings";
-import AdminForcePasswordChange from "@/pages/AdminForcePasswordChange";
-import AdminForgotPassword from "@/pages/AdminForgotPassword";
-import AdminResetPassword from "@/pages/AdminResetPassword";
-import AdminRecoverUsername from "@/pages/AdminRecoverUsername";
-import ManageTrainingUsers from "@/pages/ManageTrainingUsers";
-import PaidLogin from "@/pages/PaidLogin";
-import PaidForcePasswordChange from "@/pages/PaidForcePasswordChange";
-import PaidForgotPassword from "@/pages/PaidForgotPassword";
-import PaidResetPassword from "@/pages/PaidResetPassword";
-import PaidAccountSettings from "@/pages/PaidAccountSettings";
-import TrainingMaterials from "@/pages/TrainingMaterials";
-import ZohoOAuthSetup from "@/pages/ZohoOAuthSetup";
-import ZohoOAuthCallback from "@/pages/ZohoOAuthCallback";
 import Contact from "@/pages/Contact";
 import Pricing from "@/pages/Pricing";
-import Subscribe from "@/pages/Subscribe";
-import Welcome from "@/pages/Welcome";
-import Billing from "@/pages/Billing";
-import Terms from "@/pages/Terms";
-import Privacy from "@/pages/Privacy";
 import AIGuideLanding from "@/pages/AIGuideLanding";
 import NotFound from "@/pages/not-found";
 
+// Lazy-loaded pages - loaded on demand
+const Podcast = lazy(() => import("@/pages/Podcast"));
+const Subscribe = lazy(() => import("@/pages/Subscribe"));
+const Welcome = lazy(() => import("@/pages/Welcome"));
+const Billing = lazy(() => import("@/pages/Billing"));
+const Terms = lazy(() => import("@/pages/Terms"));
+const Privacy = lazy(() => import("@/pages/Privacy"));
+
+// Admin pages - lazy loaded
+const Login = lazy(() => import("@/pages/Login"));
+const Verify2FA = lazy(() => import("@/pages/Verify2FA"));
+const Setup2FA = lazy(() => import("@/pages/Setup2FA"));
+const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
+const AdminAccountSettings = lazy(() => import("@/pages/AdminAccountSettings"));
+const AdminForcePasswordChange = lazy(() => import("@/pages/AdminForcePasswordChange"));
+const AdminForgotPassword = lazy(() => import("@/pages/AdminForgotPassword"));
+const AdminResetPassword = lazy(() => import("@/pages/AdminResetPassword"));
+const AdminRecoverUsername = lazy(() => import("@/pages/AdminRecoverUsername"));
+const ManageTrainingUsers = lazy(() => import("@/pages/ManageTrainingUsers"));
+const ZohoOAuthSetup = lazy(() => import("@/pages/ZohoOAuthSetup"));
+const ZohoOAuthCallback = lazy(() => import("@/pages/ZohoOAuthCallback"));
+
+// Training pages - lazy loaded
+const PaidLogin = lazy(() => import("@/pages/PaidLogin"));
+const PaidForcePasswordChange = lazy(() => import("@/pages/PaidForcePasswordChange"));
+const PaidForgotPassword = lazy(() => import("@/pages/PaidForgotPassword"));
+const PaidResetPassword = lazy(() => import("@/pages/PaidResetPassword"));
+const PaidAccountSettings = lazy(() => import("@/pages/PaidAccountSettings"));
+const TrainingMaterials = lazy(() => import("@/pages/TrainingMaterials"));
+
+// Loading fallback component
+function PageLoader() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="animate-pulse text-muted-foreground">Loading...</div>
+    </div>
+  );
+}
+
 function Router() {
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/about">
-        <ProtectedPage pageKey="about" pageName="About Me">
-          <About />
-        </ProtectedPage>
-      </Route>
-      <Route path="/blog/tech">
-        <ProtectedPage pageKey="tech-blog" pageName="Tech Blog">
-          <TechBlog />
-        </ProtectedPage>
-      </Route>
-      <Route path="/blog/personal">
-        <ProtectedPage pageKey="personal-blog" pageName="Personal Blog">
-          <PersonalBlog />
-        </ProtectedPage>
-      </Route>
-      <Route path="/blog/:category/:slug" component={BlogPost} />
-      <Route path="/projects">
-        <ProtectedPage pageKey="projects" pageName="Projects">
-          <Projects />
-        </ProtectedPage>
-      </Route>
-      <Route path="/projects/:slug" component={ProjectDetail} />
-      <Route path="/podcast">
-        <ProtectedPage pageKey="podcast" pageName="Podcast">
-          <Podcast />
-        </ProtectedPage>
-      </Route>
-      <Route path="/contact">
-        <ProtectedPage pageKey="contact" pageName="Contact">
-          <Contact />
-        </ProtectedPage>
-      </Route>
-      <Route path="/ai-guide">
-        <ProtectedPage pageKey="ai-guide" pageName="AI Learning Guide">
-          <AIGuideLanding />
-        </ProtectedPage>
-      </Route>
-      <Route path="/pricing" component={Pricing} />
-      <Route path="/subscribe" component={Subscribe} />
-      <Route path="/welcome" component={Welcome} />
-      <Route path="/billing" component={Billing} />
-      <Route path="/terms" component={Terms} />
-      <Route path="/privacy" component={Privacy} />
-      <Route path="/admin/login" component={Login} />
-      <Route path="/admin/force-password-change" component={AdminForcePasswordChange} />
-      <Route path="/admin/forgot-password" component={AdminForgotPassword} />
-      <Route path="/admin/reset-password/:token" component={AdminResetPassword} />
-      <Route path="/admin/recover-username" component={AdminRecoverUsername} />
-      <Route path="/admin/verify-2fa" component={Verify2FA} />
-      <Route path="/admin/setup-2fa" component={Setup2FA} />
-      <Route path="/admin/dashboard" component={AdminDashboard} />
-      <Route path="/admin/account-settings" component={AdminAccountSettings} />
-      <Route path="/admin/training-users" component={ManageTrainingUsers} />
-      <Route path="/training/login" component={PaidLogin} />
-      <Route path="/training/force-password-change" component={PaidForcePasswordChange} />
-      <Route path="/training/forgot-password" component={PaidForgotPassword} />
-      <Route path="/training/reset-password/:token" component={PaidResetPassword} />
-      <Route path="/training/account-settings" component={PaidAccountSettings} />
-      <Route path="/training" component={TrainingMaterials} />
-      <Route path="/admin/zoho-setup" component={ZohoOAuthSetup} />
-      <Route path="/admin/zoho-callback" component={ZohoOAuthCallback} />
-      <Route component={NotFound} />
-    </Switch>
+    <Suspense fallback={<PageLoader />}>
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/about">
+          <ProtectedPage pageKey="about" pageName="About Me">
+            <About />
+          </ProtectedPage>
+        </Route>
+        <Route path="/blog/tech">
+          <ProtectedPage pageKey="tech-blog" pageName="Tech Blog">
+            <TechBlog />
+          </ProtectedPage>
+        </Route>
+        <Route path="/blog/personal">
+          <ProtectedPage pageKey="personal-blog" pageName="Personal Blog">
+            <PersonalBlog />
+          </ProtectedPage>
+        </Route>
+        <Route path="/blog/:category/:slug" component={BlogPost} />
+        <Route path="/projects">
+          <ProtectedPage pageKey="projects" pageName="Projects">
+            <Projects />
+          </ProtectedPage>
+        </Route>
+        <Route path="/projects/:slug" component={ProjectDetail} />
+        <Route path="/podcast">
+          <ProtectedPage pageKey="podcast" pageName="Podcast">
+            <Podcast />
+          </ProtectedPage>
+        </Route>
+        <Route path="/contact">
+          <ProtectedPage pageKey="contact" pageName="Contact">
+            <Contact />
+          </ProtectedPage>
+        </Route>
+        <Route path="/ai-guide">
+          <ProtectedPage pageKey="ai-guide" pageName="AI Learning Guide">
+            <AIGuideLanding />
+          </ProtectedPage>
+        </Route>
+        <Route path="/pricing" component={Pricing} />
+        <Route path="/subscribe" component={Subscribe} />
+        <Route path="/welcome" component={Welcome} />
+        <Route path="/billing" component={Billing} />
+        <Route path="/terms" component={Terms} />
+        <Route path="/privacy" component={Privacy} />
+        <Route path="/admin/login" component={Login} />
+        <Route path="/admin/force-password-change" component={AdminForcePasswordChange} />
+        <Route path="/admin/forgot-password" component={AdminForgotPassword} />
+        <Route path="/admin/reset-password/:token" component={AdminResetPassword} />
+        <Route path="/admin/recover-username" component={AdminRecoverUsername} />
+        <Route path="/admin/verify-2fa" component={Verify2FA} />
+        <Route path="/admin/setup-2fa" component={Setup2FA} />
+        <Route path="/admin/dashboard" component={AdminDashboard} />
+        <Route path="/admin/account-settings" component={AdminAccountSettings} />
+        <Route path="/admin/training-users" component={ManageTrainingUsers} />
+        <Route path="/training/login" component={PaidLogin} />
+        <Route path="/training/force-password-change" component={PaidForcePasswordChange} />
+        <Route path="/training/forgot-password" component={PaidForgotPassword} />
+        <Route path="/training/reset-password/:token" component={PaidResetPassword} />
+        <Route path="/training/account-settings" component={PaidAccountSettings} />
+        <Route path="/training" component={TrainingMaterials} />
+        <Route path="/admin/zoho-setup" component={ZohoOAuthSetup} />
+        <Route path="/admin/zoho-callback" component={ZohoOAuthCallback} />
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
   );
 }
 
@@ -136,12 +156,12 @@ function Layout() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <TooltipProvider>
+      <TooltipProvider>
+        <ThemeProvider>
           <Layout />
           <Toaster />
-        </TooltipProvider>
-      </ThemeProvider>
+        </ThemeProvider>
+      </TooltipProvider>
     </QueryClientProvider>
   );
 }

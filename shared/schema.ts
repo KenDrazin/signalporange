@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, timestamp, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -16,7 +16,11 @@ export const posts = pgTable("posts", {
   tags: text("tags").array().notNull().default(sql`ARRAY[]::text[]`),
   featured: boolean("featured").default(false),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  index("idx_posts_category").on(table.category),
+  index("idx_posts_featured").on(table.featured),
+  index("idx_posts_date").on(table.date),
+]);
 
 export const projects = pgTable("projects", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -70,7 +74,9 @@ export const trainingMaterials = pgTable("training_materials", {
   category: text("category").notNull(), // "Fundamentals", "Advanced", "Use Cases", etc.
   tags: text("tags").array().notNull().default(sql`ARRAY[]::text[]`),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  index("idx_training_materials_category").on(table.category),
+]);
 
 export const aboutMe = pgTable("about_me", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -99,7 +105,9 @@ export const leads = pgTable("leads", {
   email: text("email").notNull(),
   source: text("source").default("ai-guide"), // Track which landing page they came from
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  index("idx_leads_source").on(table.source),
+]);
 
 export const insertPostSchema = createInsertSchema(posts).omit({
   id: true,

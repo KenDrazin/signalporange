@@ -45,6 +45,8 @@ export function ImageWithFallback({
       alt={alt}
       className={className}
       onError={handleError}
+      loading="lazy"
+      decoding="async"
       {...imgProps}
     />
   );
