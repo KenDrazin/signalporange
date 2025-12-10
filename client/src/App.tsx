@@ -79,7 +79,11 @@ function Router() {
           <Contact />
         </ProtectedPage>
       </Route>
-      <Route path="/ai-guide" component={AIGuideLanding} />
+      <Route path="/ai-guide">
+        <ProtectedPage pageKey="ai-guide" pageName="AI Learning Guide">
+          <AIGuideLanding />
+        </ProtectedPage>
+      </Route>
       <Route path="/pricing" component={Pricing} />
       <Route path="/subscribe" component={Subscribe} />
       <Route path="/welcome" component={Welcome} />

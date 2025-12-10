@@ -24,30 +24,31 @@ export function SiteHeader() {
     "projects": "/projects",
     "contact": "/contact",
     "podcast": "/podcast",
+    "ai-guide": "/ai-guide",
   };
 
   // Base navigation items
   const baseNavItems = [
     { label: "About Me", href: "/about", pageKey: "about" },
-    { label: "AI Guide", href: "/ai-guide", pageKey: null, badge: "FREE" as const }, // Highlighted free resource
+    { label: "AI Guide", href: "/ai-guide", pageKey: "ai-guide", defaultBadge: "FREE" as const },
     { label: "Tech Blog", href: "/blog/tech", pageKey: "tech-blog" },
     { label: "Personal Blog", href: "/blog/personal", pageKey: "personal-blog" },
     { label: "Projects", href: "/projects", pageKey: "projects" },
-    { label: "Pricing", href: "/pricing", pageKey: null }, // No page setting for pricing
+    { label: "Pricing", href: "/pricing", pageKey: null },
     { label: "Contact", href: "/contact", pageKey: "contact" },
-    { label: "Podcast", href: "/podcast", pageKey: null, badge: "Coming Soon" as const },
+    { label: "Podcast", href: "/podcast", pageKey: "podcast" },
   ];
 
-  // Add "Coming Soon" badges to disabled pages
+  // Add "Coming Soon" badges to disabled pages, preserve special badges for enabled pages
   const navItems = baseNavItems.map(item => {
-    // Preserve existing badges for items without pageKey (like AI Guide with "FREE")
-    if (!item.pageKey) return item;
+    if (!item.pageKey) return { ...item, badge: undefined };
     
     const setting = pageSettings?.find(s => s.pageKey === item.pageKey);
     if (setting && !setting.isEnabled) {
       return { ...item, badge: "Coming Soon" as const };
     }
-    return { ...item, badge: undefined };
+    // Show the default badge (like "FREE") if page is enabled and has one
+    return { ...item, badge: (item as any).defaultBadge };
   });
 
   const isActive = (href: string) => location === href;
