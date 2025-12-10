@@ -123,6 +123,29 @@ export const pageViews = pgTable("page_views", {
   index("idx_page_views_created_at").on(table.createdAt),
 ]);
 
+// Newsletter subscribers
+export const subscribers = pgTable("subscribers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull().unique(),
+  name: text("name"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_subscribers_email").on(table.email),
+  index("idx_subscribers_is_active").on(table.isActive),
+]);
+
+// Post likes (anonymous, tracked by fingerprint to prevent spam)
+export const postLikes = pgTable("post_likes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  postId: varchar("post_id").notNull(),
+  fingerprint: text("fingerprint").notNull(), // Browser fingerprint or hashed IP
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_post_likes_post_id").on(table.postId),
+  index("idx_post_likes_fingerprint").on(table.fingerprint),
+]);
+
 export const insertPostSchema = createInsertSchema(posts).omit({
   id: true,
   createdAt: true,
@@ -168,6 +191,16 @@ export const insertPageViewSchema = createInsertSchema(pageViews).omit({
   createdAt: true,
 });
 
+export const insertSubscriberSchema = createInsertSchema(subscribers).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertPostLikeSchema = createInsertSchema(postLikes).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Post = typeof posts.$inferSelect;
 export type InsertProject = z.infer<typeof insertProjectSchema>;
@@ -186,6 +219,10 @@ export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type Lead = typeof leads.$inferSelect;
 export type InsertPageView = z.infer<typeof insertPageViewSchema>;
 export type PageView = typeof pageViews.$inferSelect;
+export type InsertSubscriber = z.infer<typeof insertSubscriberSchema>;
+export type Subscriber = typeof subscribers.$inferSelect;
+export type InsertPostLike = z.infer<typeof insertPostLikeSchema>;
+export type PostLike = typeof postLikes.$inferSelect;
 
 // Schema for admin creating paid users (requires plain password instead of hash)
 export const createPaidUserSchema = z.object({
