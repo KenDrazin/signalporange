@@ -27,13 +27,15 @@ export function LikeButton({ postId, className = "", showCount = true }: LikeBut
     setFingerprint(getFingerprint());
   }, []);
 
+  const queryKey = ["/api/posts", postId, "likes", fingerprint];
+
   const { data: likesData, isLoading } = useQuery<{ totalLikes: number; hasLiked: boolean }>({
-    queryKey: ["/api/posts", postId, "likes", fingerprint],
+    queryKey,
     queryFn: async () => {
       const res = await fetch(`/api/posts/${postId}/likes?fingerprint=${fingerprint || ""}`);
       return res.json();
     },
-    enabled: !!postId,
+    enabled: !!postId && !!fingerprint,
   });
 
   const likeMutation = useMutation({
@@ -41,8 +43,8 @@ export function LikeButton({ postId, className = "", showCount = true }: LikeBut
       const response = await apiRequest("POST", `/api/posts/${postId}/like`, { fingerprint });
       return response.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/posts", postId, "likes"] });
+    onSuccess: (data) => {
+      queryClient.setQueryData(queryKey, { totalLikes: data.totalLikes, hasLiked: true });
     },
   });
 
@@ -56,8 +58,8 @@ export function LikeButton({ postId, className = "", showCount = true }: LikeBut
       });
       return response.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/posts", postId, "likes"] });
+    onSuccess: (data) => {
+      queryClient.setQueryData(queryKey, { totalLikes: data.totalLikes, hasLiked: false });
     },
   });
 

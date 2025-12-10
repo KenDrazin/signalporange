@@ -6,6 +6,8 @@ import { ShareBar } from "@/components/ShareBar";
 import { TOC } from "@/components/TOC";
 import { PostCard } from "@/components/PostCard";
 import { ImageWithFallback } from "@/components/ImageWithFallback";
+import { LikeButton } from "@/components/LikeButton";
+import { NewsletterSubscribe } from "@/components/NewsletterSubscribe";
 import { useQuery } from "@tanstack/react-query";
 import { SEO } from "@/components/SEO";
 
@@ -158,8 +160,12 @@ export default function BlogPost() {
                 <div dangerouslySetInnerHTML={{ __html: post.content }} />
               </div>
 
-              <div className="border-t pt-8 mb-12">
-                <ShareBar title={post.title} url={window.location.href} />
+              <div className="border-t pt-8 mb-12 space-y-6">
+                <div className="flex items-center justify-between flex-wrap gap-4">
+                  <LikeButton postId={post.id} />
+                  <ShareBar title={post.title} url={window.location.href} />
+                </div>
+                <NewsletterSubscribe variant="card" />
               </div>
             </div>
           </div>
