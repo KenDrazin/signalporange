@@ -1,7 +1,7 @@
-import { type Post, type InsertPost, type Project, type InsertProject, type AdminUser, type InsertAdminUser, type PaidUser, type InsertPaidUser, type TrainingMaterial, type InsertTrainingMaterial, type AboutMe, type InsertAboutMe, type PageSetting, type InsertPageSetting, type Lead, type InsertLead } from "@shared/schema";
+import { type Post, type InsertPost, type Project, type InsertProject, type AdminUser, type InsertAdminUser, type PaidUser, type InsertPaidUser, type TrainingMaterial, type InsertTrainingMaterial, type AboutMe, type InsertAboutMe, type PageSetting, type InsertPageSetting, type Lead, type InsertLead, type InsertPageView, type PageView } from "@shared/schema";
 import { db } from "./db";
-import { posts, projects, adminUsers, paidUsers, trainingMaterials, aboutMe, pageSettings, leads } from "@shared/schema";
-import { eq, desc, and, or, like, sql } from "drizzle-orm";
+import { posts, projects, adminUsers, paidUsers, trainingMaterials, aboutMe, pageSettings, leads, pageViews } from "@shared/schema";
+import { eq, desc, and, or, like, sql, gte, count } from "drizzle-orm";
 
 export interface IStorage {
   // Posts
@@ -65,6 +65,15 @@ export interface IStorage {
   createLead(lead: InsertLead): Promise<Lead>;
   getAllLeads(): Promise<Lead[]>;
   getLeadsBySource(source: string): Promise<Lead[]>;
+
+  // Analytics
+  trackPageView(view: InsertPageView): Promise<PageView>;
+  getAnalytics(days?: number): Promise<{
+    totalViews: number;
+    viewsByPath: { path: string; views: number }[];
+    viewsByPost: { slug: string; title: string; views: number }[];
+    viewsByDay: { date: string; views: number }[];
+  }>;
 }
 
 export class DbStorage implements IStorage {
@@ -436,6 +445,86 @@ export class DbStorage implements IStorage {
 
   async getLeadsBySource(source: string): Promise<Lead[]> {
     return await db.select().from(leads).where(eq(leads.source, source)).orderBy(desc(leads.createdAt));
+  }
+
+  // Analytics
+  async trackPageView(view: InsertPageView): Promise<PageView> {
+    const created = await db.insert(pageViews).values(view).returning();
+    return created[0];
+  }
+
+  async getAnalytics(days = 30): Promise<{
+    totalViews: number;
+    viewsByPath: { path: string; views: number }[];
+    viewsByPost: { slug: string; title: string; views: number }[];
+    viewsByDay: { date: string; views: number }[];
+  }> {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    // Total views
+    const totalResult = await db
+      .select({ count: count() })
+      .from(pageViews)
+      .where(gte(pageViews.createdAt, startDate));
+    const totalViews = Number(totalResult[0].count);
+
+    // Views by path (top 20)
+    const viewsByPath = await db
+      .select({
+        path: pageViews.path,
+        views: count(),
+      })
+      .from(pageViews)
+      .where(gte(pageViews.createdAt, startDate))
+      .groupBy(pageViews.path)
+      .orderBy(desc(count()))
+      .limit(20);
+
+    // Views by post (join with posts table to get titles)
+    const postViewsRaw = await db
+      .select({
+        slug: pageViews.postSlug,
+        views: count(),
+      })
+      .from(pageViews)
+      .where(and(
+        gte(pageViews.createdAt, startDate),
+        sql`${pageViews.postSlug} IS NOT NULL`
+      ))
+      .groupBy(pageViews.postSlug)
+      .orderBy(desc(count()))
+      .limit(20);
+
+    // Get post titles for the slugs
+    const viewsByPost = await Promise.all(
+      postViewsRaw.map(async (pv) => {
+        const post = pv.slug ? await this.getPostBySlug(pv.slug) : null;
+        return {
+          slug: pv.slug || '',
+          title: post?.title || pv.slug || 'Unknown',
+          views: Number(pv.views),
+        };
+      })
+    );
+
+    // Views by day
+    const viewsByDay = await db
+      .select({
+        date: sql<string>`DATE(${pageViews.createdAt})`.as('date'),
+        views: count(),
+      })
+      .from(pageViews)
+      .where(gte(pageViews.createdAt, startDate))
+      .groupBy(sql`DATE(${pageViews.createdAt})`)
+      .orderBy(sql`DATE(${pageViews.createdAt})`);
+
+    return {
+      totalViews,
+      viewsByPath: viewsByPath.map(v => ({ path: v.path, views: Number(v.views) })),
+      viewsByPost,
+      viewsByDay: viewsByDay.map(v => ({ date: v.date, views: Number(v.views) })),
+    };
   }
 }
 

@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { PenSquare, LogOut, Users, UserPlus, Settings, Edit, Trash2, List, Upload, FileText } from "lucide-react";
+import { PenSquare, LogOut, Users, UserPlus, Settings, Edit, Trash2, List, Upload, FileText, BarChart3, TrendingUp, Eye } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -73,6 +73,176 @@ const createPaidUserSchema = z.object({
 });
 
 type CreatePaidUserFormData = z.infer<typeof createPaidUserSchema>;
+
+// Analytics Dashboard Component
+function AnalyticsDashboard() {
+  const [days, setDays] = useState(30);
+  
+  const { data: analytics, isLoading: analyticsLoading } = useQuery<{
+    totalViews: number;
+    viewsByPath: { path: string; views: number }[];
+    viewsByPost: { slug: string; title: string; views: number }[];
+    viewsByDay: { date: string; views: number }[];
+  }>({
+    queryKey: [`/api/admin/analytics?days=${days}`],
+  });
+
+  if (analyticsLoading) {
+    return (
+      <div className="text-center py-8 text-muted-foreground">Loading analytics...</div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold flex items-center gap-2">
+          <BarChart3 className="h-6 w-6 text-primary" />
+          Site Analytics
+        </h2>
+        <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
+          <SelectTrigger className="w-40" data-testid="select-analytics-days">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="7">Last 7 days</SelectItem>
+            <SelectItem value="30">Last 30 days</SelectItem>
+            <SelectItem value="90">Last 90 days</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Page Views</CardTitle>
+            <Eye className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-primary" data-testid="text-total-views">
+              {analytics?.totalViews?.toLocaleString() || 0}
+            </div>
+            <p className="text-xs text-muted-foreground">Last {days} days</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Top Pages</CardTitle>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold" data-testid="text-unique-pages">
+              {analytics?.viewsByPath?.length || 0}
+            </div>
+            <p className="text-xs text-muted-foreground">Unique pages visited</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Blog Posts Read</CardTitle>
+            <FileText className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold" data-testid="text-posts-read">
+              {analytics?.viewsByPost?.reduce((acc, p) => acc + p.views, 0)?.toLocaleString() || 0}
+            </div>
+            <p className="text-xs text-muted-foreground">Total blog post views</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Views by Day Chart */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Views Over Time</CardTitle>
+          <CardDescription>Daily page views for the selected period</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {analytics?.viewsByDay && analytics.viewsByDay.length > 0 ? (
+            <div className="space-y-2">
+              {analytics.viewsByDay.slice(-14).map((day) => (
+                <div key={day.date} className="flex items-center gap-3">
+                  <span className="text-sm text-muted-foreground w-24">
+                    {new Date(day.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  </span>
+                  <div className="flex-1 bg-muted rounded-full h-4 overflow-hidden">
+                    <div 
+                      className="bg-primary h-full rounded-full transition-all"
+                      style={{ 
+                        width: `${Math.max(2, (day.views / Math.max(...analytics.viewsByDay.map(d => d.views))) * 100)}%` 
+                      }}
+                    />
+                  </div>
+                  <span className="text-sm font-medium w-12 text-right">{day.views}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-muted-foreground text-center py-8">No data available yet. Start browsing your site to see analytics!</p>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Top Pages and Posts */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Top Pages</CardTitle>
+            <CardDescription>Most visited pages on your site</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {analytics?.viewsByPath && analytics.viewsByPath.length > 0 ? (
+              <div className="space-y-3">
+                {analytics.viewsByPath.slice(0, 10).map((page, i) => (
+                  <div key={page.path} className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-muted-foreground w-5">{i + 1}.</span>
+                      <span className="text-sm truncate max-w-[200px]" title={page.path}>
+                        {page.path === '/' ? 'Home' : page.path}
+                      </span>
+                    </div>
+                    <span className="text-sm font-medium">{page.views.toLocaleString()}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-center py-4">No page views yet</p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Top Blog Posts</CardTitle>
+            <CardDescription>Most read blog posts</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {analytics?.viewsByPost && analytics.viewsByPost.length > 0 ? (
+              <div className="space-y-3">
+                {analytics.viewsByPost.slice(0, 10).map((post, i) => (
+                  <div key={post.slug} className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-muted-foreground w-5">{i + 1}.</span>
+                      <span className="text-sm truncate max-w-[200px]" title={post.title}>
+                        {post.title}
+                      </span>
+                    </div>
+                    <span className="text-sm font-medium">{post.views.toLocaleString()}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-center py-4">No blog post views yet</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
 
 const aboutMeSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -818,7 +988,7 @@ export default function AdminDashboard() {
           </div>
 
           <Tabs defaultValue="posts" className="w-full">
-            <TabsList className="grid w-full max-w-6xl grid-cols-6">
+            <TabsList className="grid w-full max-w-6xl grid-cols-7">
               <TabsTrigger value="posts" data-testid="tab-posts">
                 <PenSquare className="h-4 w-4 mr-2" />
                 Blog Posts
@@ -842,6 +1012,10 @@ export default function AdminDashboard() {
               <TabsTrigger value="pages" data-testid="tab-pages">
                 <Settings className="h-4 w-4 mr-2" />
                 Page Settings
+              </TabsTrigger>
+              <TabsTrigger value="analytics" data-testid="tab-analytics">
+                <BarChart3 className="h-4 w-4 mr-2" />
+                Analytics
               </TabsTrigger>
             </TabsList>
 
@@ -1774,6 +1948,10 @@ export default function AdminDashboard() {
                   )}
                 </CardContent>
               </Card>
+            </TabsContent>
+
+            <TabsContent value="analytics" className="mt-6">
+              <AnalyticsDashboard />
             </TabsContent>
           </Tabs>
         </div>

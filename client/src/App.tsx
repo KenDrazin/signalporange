@@ -7,6 +7,8 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Footer } from "@/components/Footer";
 import { ProtectedPage } from "@/components/ProtectedPage";
+import { PageViewTracker } from "@/components/PageViewTracker";
+import { RoutePrefetcher } from "@/components/RoutePrefetcher";
 import { lazy, Suspense } from "react";
 
 // Core pages - loaded immediately
@@ -162,6 +164,8 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <ThemeProvider>
+          <PageViewTracker />
+          <RoutePrefetcher />
           <Layout />
           <Toaster />
         </ThemeProvider>

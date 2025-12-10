@@ -6,6 +6,8 @@ interface ImageWithFallbackProps extends Omit<React.ImgHTMLAttributes<HTMLImageE
   fallbackTitle?: string;
   fallbackSubtitle?: string;
   onError?: () => void;
+  priority?: boolean;
+  sizes?: string;
 }
 
 export function ImageWithFallback({
@@ -15,6 +17,8 @@ export function ImageWithFallback({
   fallbackTitle,
   fallbackSubtitle,
   onError,
+  priority = false,
+  sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
   ...imgProps
 }: ImageWithFallbackProps) {
   const [imageError, setImageError] = useState(false);
@@ -39,14 +43,23 @@ export function ImageWithFallback({
     );
   }
 
+  // Build additional props for priority images
+  const priorityProps = priority ? { 
+    loading: "eager" as const, 
+    decoding: "sync" as const 
+  } : { 
+    loading: "lazy" as const, 
+    decoding: "async" as const 
+  };
+
   return (
     <img
       src={src}
       alt={alt}
       className={className}
       onError={handleError}
-      loading="lazy"
-      decoding="async"
+      sizes={sizes}
+      {...priorityProps}
       {...imgProps}
     />
   );

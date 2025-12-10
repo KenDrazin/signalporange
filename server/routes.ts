@@ -1407,6 +1407,45 @@ Sitemap: ${baseUrl}/sitemap.xml`;
     }
   });
 
+  // Analytics routes
+  app.post("/api/track-view", async (req, res) => {
+    try {
+      const { path, postSlug } = req.body;
+      const userAgent = req.headers["user-agent"] || "";
+      const referrer = req.headers["referer"] || "";
+
+      // Skip tracking for bots
+      const botPatterns = /bot|crawler|spider|googlebot|bingbot|slurp|duckduckbot|facebookexternalhit|twitterbot/i;
+      if (botPatterns.test(userAgent)) {
+        return res.json({ success: true, tracked: false });
+      }
+
+      await storage.trackPageView({
+        path,
+        postSlug: postSlug || null,
+        userAgent,
+        referrer,
+      });
+
+      res.json({ success: true, tracked: true });
+    } catch (error) {
+      // Silently fail - don't break page loads for analytics
+      console.error("Page view tracking error:", error);
+      res.json({ success: false });
+    }
+  });
+
+  app.get("/api/admin/analytics", requireTwoFactor, async (req, res) => {
+    try {
+      const days = parseInt(req.query.days as string) || 30;
+      const analytics = await storage.getAnalytics(days);
+      res.json(analytics);
+    } catch (error) {
+      console.error("Analytics fetch error:", error);
+      res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

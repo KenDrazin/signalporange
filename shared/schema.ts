@@ -109,6 +109,20 @@ export const leads = pgTable("leads", {
   index("idx_leads_source").on(table.source),
 ]);
 
+// Page views tracking for analytics
+export const pageViews = pgTable("page_views", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  path: text("path").notNull(),
+  postSlug: text("post_slug"), // Optional: for blog post views
+  userAgent: text("user_agent"),
+  referrer: text("referrer"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_page_views_path").on(table.path),
+  index("idx_page_views_post_slug").on(table.postSlug),
+  index("idx_page_views_created_at").on(table.createdAt),
+]);
+
 export const insertPostSchema = createInsertSchema(posts).omit({
   id: true,
   createdAt: true,
@@ -149,6 +163,11 @@ export const insertLeadSchema = createInsertSchema(leads).omit({
   createdAt: true,
 });
 
+export const insertPageViewSchema = createInsertSchema(pageViews).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Post = typeof posts.$inferSelect;
 export type InsertProject = z.infer<typeof insertProjectSchema>;
@@ -165,6 +184,8 @@ export type InsertPageSetting = z.infer<typeof insertPageSettingSchema>;
 export type PageSetting = typeof pageSettings.$inferSelect;
 export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type Lead = typeof leads.$inferSelect;
+export type InsertPageView = z.infer<typeof insertPageViewSchema>;
+export type PageView = typeof pageViews.$inferSelect;
 
 // Schema for admin creating paid users (requires plain password instead of hash)
 export const createPaidUserSchema = z.object({
