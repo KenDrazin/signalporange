@@ -45,7 +45,7 @@ const createPostSchema = z.object({
   title: z.string().min(1, "Title is required"),
   excerpt: z.string().min(1, "Excerpt is required"),
   content: z.string().min(1, "Content is required"),
-  image: z.string().url("Must be a valid URL"),
+  image: z.string().min(1, "Image is required"),
   category: z.string().min(1, "Category is required"),
   slug: z.string().min(1, "Slug is required"),
   date: z.string().min(1, "Date is required"),
