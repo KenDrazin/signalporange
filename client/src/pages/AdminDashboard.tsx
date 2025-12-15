@@ -39,6 +39,7 @@ import type { UploadResult } from "@uppy/core";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { ImageCropper } from "@/components/ImageCropper";
 import { StockPhotoSelector } from "@/components/StockPhotoSelector";
+import { ImageUploader } from "@/components/ImageUploader";
 
 const createPostSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -1342,19 +1343,13 @@ export default function AdminDashboard() {
                                 </FormControl>
                               </TabsContent>
                               <TabsContent value="upload" className="mt-4">
-                                <ObjectUploader
-                                  maxNumberOfFiles={1}
-                                  maxFileSize={10485760}
-                                  onGetUploadParameters={handleGetUploadParameters}
-                                  onComplete={handlePostImageUploadComplete}
-                                  buttonClassName="w-full"
-                                >
-                                  <div className="flex items-center gap-2">
-                                    <Upload className="h-4 w-4" />
-                                    <span>{uploadedPostImageUrl ? "Image Uploaded ✓" : "Upload Image"}</span>
-                                  </div>
-                                </ObjectUploader>
-                                <p className="text-sm text-muted-foreground mt-2">Max size: 10MB. JPG, PNG, WebP</p>
+                                <ImageUploader
+                                  currentImageUrl={uploadedPostImageUrl || field.value}
+                                  onUploadComplete={(url) => {
+                                    setUploadedPostImageUrl(url);
+                                    field.onChange(url);
+                                  }}
+                                />
                               </TabsContent>
                               <TabsContent value="stock" className="mt-4">
                                 <StockPhotoSelector
@@ -1833,15 +1828,32 @@ export default function AdminDashboard() {
                             name="image"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Image URL (optional)</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    {...field}
-                                    placeholder="https://example.com/image.jpg"
-                                    disabled={createProjectMutation.isPending}
-                                    data-testid="input-project-image"
-                                  />
-                                </FormControl>
+                                <FormLabel>Project Image (optional)</FormLabel>
+                                <Tabs value={projectImageInputMethod} onValueChange={(v) => setProjectImageInputMethod(v as "url" | "upload")} className="w-full">
+                                  <TabsList className="grid w-full grid-cols-2">
+                                    <TabsTrigger value="url">Image URL</TabsTrigger>
+                                    <TabsTrigger value="upload">Upload</TabsTrigger>
+                                  </TabsList>
+                                  <TabsContent value="url" className="mt-4">
+                                    <FormControl>
+                                      <Input
+                                        {...field}
+                                        placeholder="https://example.com/image.jpg"
+                                        disabled={createProjectMutation.isPending}
+                                        data-testid="input-project-image"
+                                      />
+                                    </FormControl>
+                                  </TabsContent>
+                                  <TabsContent value="upload" className="mt-4">
+                                    <ImageUploader
+                                      currentImageUrl={uploadedProjectImageUrl || field.value}
+                                      onUploadComplete={(url) => {
+                                        setUploadedProjectImageUrl(url);
+                                        field.onChange(url);
+                                      }}
+                                    />
+                                  </TabsContent>
+                                </Tabs>
                                 <FormMessage />
                               </FormItem>
                             )}
@@ -2583,19 +2595,13 @@ export default function AdminDashboard() {
                         </FormControl>
                       </TabsContent>
                       <TabsContent value="upload" className="mt-4">
-                        <ObjectUploader
-                          maxNumberOfFiles={1}
-                          maxFileSize={10485760}
-                          onGetUploadParameters={handleGetUploadParameters}
-                          onComplete={handleEditPostImageUploadComplete}
-                          buttonClassName="w-full"
-                        >
-                          <div className="flex items-center gap-2">
-                            <Upload className="h-4 w-4" />
-                            <span>{editUploadedPostImageUrl ? "Image Uploaded ✓" : "Upload Image"}</span>
-                          </div>
-                        </ObjectUploader>
-                        <p className="text-sm text-muted-foreground mt-2">Max size: 10MB. JPG, PNG, WebP</p>
+                        <ImageUploader
+                          currentImageUrl={editUploadedPostImageUrl || field.value}
+                          onUploadComplete={(url) => {
+                            setEditUploadedPostImageUrl(url);
+                            field.onChange(url);
+                          }}
+                        />
                       </TabsContent>
                       <TabsContent value="stock" className="mt-4">
                         <StockPhotoSelector
@@ -2835,14 +2841,31 @@ export default function AdminDashboard() {
                 name="image"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Image URL (optional)</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="https://example.com/image.jpg"
-                        data-testid="input-edit-project-image"
-                      />
-                    </FormControl>
+                    <FormLabel>Project Image (optional)</FormLabel>
+                    <Tabs value={editProjectImageInputMethod} onValueChange={(v) => setEditProjectImageInputMethod(v as "url" | "upload")} className="w-full">
+                      <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="url">Image URL</TabsTrigger>
+                        <TabsTrigger value="upload">Upload</TabsTrigger>
+                      </TabsList>
+                      <TabsContent value="url" className="mt-4">
+                        <FormControl>
+                          <Input
+                            {...field}
+                            placeholder="https://example.com/image.jpg"
+                            data-testid="input-edit-project-image"
+                          />
+                        </FormControl>
+                      </TabsContent>
+                      <TabsContent value="upload" className="mt-4">
+                        <ImageUploader
+                          currentImageUrl={editUploadedProjectImageUrl || field.value}
+                          onUploadComplete={(url) => {
+                            setEditUploadedProjectImageUrl(url);
+                            field.onChange(url);
+                          }}
+                        />
+                      </TabsContent>
+                    </Tabs>
                     <FormMessage />
                   </FormItem>
                 )}
