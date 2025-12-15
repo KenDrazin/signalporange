@@ -73,7 +73,10 @@ app.use((req, res, next) => {
   // setting up all the other routes so the catch-all route
   // doesn't interfere with the other routes
   if (app.get("env") === "development") {
-    await setupVite(app, server);
+    // In development, we need a custom middleware to inject OG tags
+    // This runs before Vite's middleware
+    const { setupViteWithOG } = await import("./vite-og");
+    await setupViteWithOG(app, server);
   } else {
     // Production: Add OG tag injection middleware before serving static files
     const distPath = path.resolve(import.meta.dirname, "public");
