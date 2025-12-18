@@ -38,7 +38,9 @@ export function StockPhotoSelector({ onSelect, selectedUrl }: StockPhotoSelector
     setHasSearched(true);
     
     try {
-      const response = await fetch(`/api/stock-photos/search?query=${encodeURIComponent(query)}`);
+      const response = await fetch(`/api/stock-photos/search?query=${encodeURIComponent(query)}`, {
+        credentials: "include",
+      });
       
       if (!response.ok) {
         const errorData = await response.json();
