@@ -1,0 +1,120 @@
+You are a senior full-stack engineer. I have an existing website for Signal Orange hosted at the domain signalorange.io. Add a new section called “AI Literacy for CX Leaders” accessible at /ai-literacy, implemented inside the same site so it feels native and shares the same header/footer styling.
+
+REQUIREMENTS
+- New routes:
+  - /ai-literacy (program overview)
+  - /ai-literacy/module/1
+  - /ai-literacy/module/2
+  - /ai-literacy/module/3
+  - /ai-literacy/module/4
+  - /ai-literacy/complete
+- Add a nav link “AI Literacy” that points to /ai-literacy
+- Executive-safe minimal UI, responsive, accessible
+
+CONTENT MODEL
+Create a single modules config file (e.g. /data/aiLiteracyModules.ts or .js):
+Each module includes:
+- id (1–4)
+- title
+- outcome (1 sentence)
+- estimatedMinutes
+- sections: [{ heading, bullets[] }]
+- keyTakeaways: string[]
+
+MODULE CONTENT (v1)
+Module 1: AI in CX: What’s Real vs What’s Noise
+Outcome: Leaders can separate hype from value and ask better questions.
+Sections:
+- What AI means in CX today (automation vs augmentation)
+- Predictive vs generative vs agentic (plain English)
+- Where AI reliably works now (routing, summarization, agent assist, knowledge retrieval)
+- Where it fails (poor data, unclear intent, edge cases, compliance gaps)
+Key takeaways:
+- Start with use cases tied to measurable outcomes
+- Avoid “AI everywhere” programs
+- Require vendor proof in your environment
+
+Module 2: Human + AI: The CX Operating Model
+Outcome: Leaders know where humans must stay in the loop.
+Sections:
+- Why full automation breaks CX
+- Human-in-the-loop patterns (assist, review, approve)
+- Agent + supervisor workflow changes
+- QA and coaching impact
+Key takeaways:
+- Design for trust and escalation paths
+- Protect the agent experience
+- Pilot before scaling
+
+Module 3: Data, Trust, and Governance (No Tech Jargon)
+Outcome: Leaders understand risk without becoming technical.
+Sections:
+- Data quality and knowledge sources
+- Hallucinations and bias (simple definitions)
+- Guardrails to demand (policies, redaction, citations, logging)
+- Governance roles (what leaders own vs IT)
+Key takeaways:
+- Governance is a business responsibility
+- Start with safe domains and narrow scope
+- Log everything from day one
+
+Module 4: Metrics That Matter in an AI-Enabled CX
+Outcome: Leaders measure impact correctly and avoid vanity metrics.
+Sections:
+- Productivity + Experience metrics
+- Deflection vs containment vs resolution
+- Quality and compliance measurements
+- Early indicators of success/failure
+Key takeaways:
+- Track both efficiency and CX
+- Use a baseline and control groups when possible
+- Measure adoption, not just capability
+
+PROGRESS TRACKING
+- Use browser localStorage only for v1
+- Key: aiLiteracy.progress
+- Shape:
+  {
+    startedAt,
+    completedAt,
+    modules: { "1": { completed, completedAt }, ... },
+    sections: { "1:0": true/false, ... }
+  }
+- Include “Reset progress” button
+
+UI BEHAVIOR
+- /ai-literacy overview:
+  - 4 module cards with title, outcome, estimated time
+  - progress bar showing % complete
+  - CTA button per module: Start / Continue / Review
+- Module page:
+  - stepper 1–4 across top
+  - sections displayed as collapsible panels
+  - checkbox “Mark section complete”
+  - “Mark module complete” enabled only when all sections completed
+  - Next/Previous navigation
+- Completion page:
+  - show startedAt / completedAt
+  - show module completion statuses
+  - “Restart” resets progress
+
+PDF EXPORT (MVP)
+- Generate PDFs client-side (no backend dependency) using a reliable library (e.g. jspdf).
+- Provide:
+  - “Download Executive Summary PDF” per module
+  - “Download Completion Summary PDF” on completion page
+- PDF must include:
+  - Signal Orange header
+  - module title + outcome
+  - key takeaways
+  - date generated
+  - for completion summary: all modules + timestamps
+
+ENGINEERING
+- Keep code changes minimal and organized
+- Add a small utility for progress read/write
+- Add basic tests (if project already has tests). If not, skip tests and keep stable.
+
+DELIVERABLE
+Implement /ai-literacy end-to-end in the existing site and ensure the new routes work and styling matches the current site.
+At the end, list files added/modified.
