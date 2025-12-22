@@ -66,6 +66,9 @@ Preferred communication style: Simple, everyday language.
 - `/projects/:slug` - Individual project detail
 - `/podcast` - Podcast coming soon page (shows in nav with "Coming Soon" badge)
 - `/ai-guide` - Free AI Learning Guide landing page with lead capture (toggleable via admin)
+- `/ai-literacy` - AI Literacy for CX Leaders educational program overview
+- `/ai-literacy/module/:id` - Individual AI Literacy modules (1-4)
+- `/ai-literacy/complete` - Program completion page with certificate
 
 **Data Layer**: Storage abstraction layer (`IStorage` interface) with `DbStorage` implementation using Drizzle ORM. This enables easy swapping of data sources while maintaining consistent API contracts.
 
