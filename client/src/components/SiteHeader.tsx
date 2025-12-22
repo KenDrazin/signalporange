@@ -35,6 +35,7 @@ export function SiteHeader() {
   const baseNavItems = [
     { label: "About Me", href: "/about", pageKey: "about" },
     { label: "AI Guide", href: "/ai-guide", pageKey: "ai-guide", defaultBadge: "FREE" as const },
+    { label: "AI Literacy", href: "/ai-literacy" },
     { label: "Tech Blog", href: "/blog/tech", pageKey: "tech-blog" },
     { label: "Personal Blog", href: "/blog/personal", pageKey: "personal-blog" },
     { label: "Projects", href: "/projects", pageKey: "projects" },

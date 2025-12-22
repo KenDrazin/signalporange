@@ -48,6 +48,11 @@ const ZohoOAuthCallback = lazy(() => import("@/pages/ZohoOAuthCallback"));
 
 // Training pages - lazy loaded
 const PaidLogin = lazy(() => import("@/pages/PaidLogin"));
+
+// AI Literacy pages - lazy loaded
+const AILiteracy = lazy(() => import("@/pages/AILiteracy"));
+const AILiteracyModule = lazy(() => import("@/pages/AILiteracyModule"));
+const AILiteracyComplete = lazy(() => import("@/pages/AILiteracyComplete"));
 const PaidForcePasswordChange = lazy(() => import("@/pages/PaidForcePasswordChange"));
 const PaidForgotPassword = lazy(() => import("@/pages/PaidForgotPassword"));
 const PaidResetPassword = lazy(() => import("@/pages/PaidResetPassword"));
@@ -110,6 +115,9 @@ function Router() {
             <Pricing />
           </ProtectedPage>
         </Route>
+        <Route path="/ai-literacy" component={AILiteracy} />
+        <Route path="/ai-literacy/module/:id" component={AILiteracyModule} />
+        <Route path="/ai-literacy/complete" component={AILiteracyComplete} />
         <Route path="/subscribe" component={Subscribe} />
         <Route path="/welcome" component={Welcome} />
         <Route path="/billing" component={Billing} />
