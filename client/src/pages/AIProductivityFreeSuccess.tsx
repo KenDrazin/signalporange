@@ -36,16 +36,16 @@ export default function AIProductivityFreeSuccess() {
     }
   };
   const prompts = [
-    { title: "Summarize This", prompt: "Summarize this article in 3 bullet points that capture the main ideas." },
-    { title: "Professional Email", prompt: "Rewrite this email to sound more professional while keeping it friendly." },
-    { title: "Meal Planning", prompt: "Create a weekly meal plan for a family of four. Keep it simple and budget-friendly." },
-    { title: "Explain Simply", prompt: "Explain [topic] like I'm completely new to it. Use simple analogies." },
-    { title: "Polite Decline", prompt: "Draft a polite way to decline this meeting request while maintaining the relationship." },
-    { title: "Morning Routine", prompt: "Help me design a morning routine that takes 30 minutes and boosts productivity." },
-    { title: "Improve Writing", prompt: "Suggest 5 ways to make this paragraph clearer and more engaging." },
-    { title: "Budget Breakdown", prompt: "Create a simple monthly budget breakdown for someone earning [amount]." },
-    { title: "Interview Prep", prompt: "Generate 10 thoughtful questions I should ask in my next job interview for a [role] position." },
-    { title: "Organize Notes", prompt: "Organize these scattered notes into a clear, logical outline with headers." }
+    { title: "Clarity Prompt", prompt: "I have a messy set of thoughts about [topic]. Help me organize them into a clear structure. Ask me clarifying questions first, then suggest how to arrange these ideas logically." },
+    { title: "Email & Message Rewrite", prompt: "Rewrite this message to sound [more confident / warmer / more direct]. Keep my meaning but adjust the tone. Show me two versions so I can pick the right one." },
+    { title: "Planning Prompt", prompt: "I need to [goal] within [timeframe]. Break this into a simple step-by-step plan with realistic phases. Flag anything I might be underestimating." },
+    { title: "Decision Support", prompt: "I'm deciding between [Option A] and [Option B]. Give me three arguments for each. Then tell me what questions I should be asking myself to make this decision." },
+    { title: "Learning Prompt", prompt: "Explain [topic] as if I'm smart but completely new to this field. Use one clear analogy. Then give me three follow-up questions I should ask to go deeper." },
+    { title: "Time-Saving Work", prompt: "I need to [task] for [number] items. Here's an example of what the input looks like and what the output should be. Create a template or approach I can reuse." },
+    { title: "Personal Life Organization", prompt: "Help me create a simple system for [task]. I want something I'll actually stick to, not an elaborate system. What's the minimum viable approach?" },
+    { title: "Reflection & Thinking", prompt: "I'm trying to figure out [situation]. I think [your current thinking]. Play devil's advocate—challenge my assumptions and help me see what I might be missing." },
+    { title: "Prompt Repair", prompt: "That response wasn't quite right. The problem is [what was wrong]. Keep [what was good] but change [what needs fixing]. Try again with those adjustments." },
+    { title: "Daily Second Brain", prompt: "I'm doing a brain dump. Here's everything on my mind right now. Help me sort this into: things I can act on tomorrow, things that can wait, and things I should let go of." }
   ];
 
   return (

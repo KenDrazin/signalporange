@@ -12,81 +12,211 @@ export async function generateFreePromptsPDF(): Promise<void> {
   const textColor = "#1a1a1a";
   const mutedColor = "#666666";
 
+  const checkPageBreak = (needed: number) => {
+    if (y + needed > pageHeight - 25) {
+      doc.addPage();
+      y = margin;
+    }
+  };
+
+  const addFooter = () => {
+    doc.setFontSize(8);
+    doc.setTextColor(mutedColor);
+    doc.text("Signal Orange", margin, pageHeight - 10);
+    doc.text("signalorange.io", pageWidth - margin, pageHeight - 10, { align: "right" });
+  };
+
+  // Cover
   doc.setFillColor(255, 106, 0);
-  doc.rect(0, 0, pageWidth, 50, "F");
+  doc.rect(0, 0, pageWidth, 55, "F");
   
   doc.setFontSize(28);
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
-  doc.text("10 AI Prompts", pageWidth / 2, 30, { align: "center" });
+  doc.text("10 AI Prompts", pageWidth / 2, 32, { align: "center" });
   doc.setFontSize(14);
-  doc.text("to Save You an Hour a Day", pageWidth / 2, 42, { align: "center" });
+  doc.text("to Save You an Hour a Day", pageWidth / 2, 46, { align: "center" });
 
-  y = 70;
+  y = 75;
   doc.setFontSize(11);
-  doc.setTextColor(mutedColor);
+  doc.setTextColor(textColor);
   doc.setFont("helvetica", "normal");
-  doc.text("Copy these prompts into ChatGPT, Claude, or your favorite AI assistant.", pageWidth / 2, y, { align: "center" });
+  
+  const introText = "These prompts aren't magic tricks. They work because they reduce friction, cut down on mental load, and help you avoid rework. The real power comes from how you use them—not from copying them perfectly. Adapt them. Talk back to AI. Make them yours.";
+  const introLines = doc.splitTextToSize(introText, contentWidth);
+  doc.text(introLines, margin, y);
+  y += introLines.length * 5.5 + 12;
 
-  y = 90;
-
+  // Prompts data with full structure
   const prompts = [
-    { title: "1. Summarize This", prompt: "Summarize this article in 3 bullet points that capture the main ideas." },
-    { title: "2. Professional Email", prompt: "Rewrite this email to sound more professional while keeping it friendly." },
-    { title: "3. Meal Planning", prompt: "Create a weekly meal plan for a family of four. Keep it simple and budget-friendly." },
-    { title: "4. Explain Simply", prompt: "Explain [topic] like I'm completely new to it. Use simple analogies." },
-    { title: "5. Polite Decline", prompt: "Draft a polite way to decline this meeting request while maintaining the relationship." },
-    { title: "6. Morning Routine", prompt: "Help me design a morning routine that takes 30 minutes and boosts productivity." },
-    { title: "7. Improve Writing", prompt: "Suggest 5 ways to make this paragraph clearer and more engaging." },
-    { title: "8. Budget Breakdown", prompt: "Create a simple monthly budget breakdown for someone earning [amount]." },
-    { title: "9. Interview Prep", prompt: "Generate 10 thoughtful questions I should ask in my next job interview for a [role] position." },
-    { title: "10. Organize Notes", prompt: "Organize these scattered notes into a clear, logical outline with headers." }
+    {
+      num: 1,
+      title: "Clarity Prompt",
+      scenario: "When your thoughts are scattered and you can't figure out where to start.",
+      prompt: "I have a messy set of thoughts about [topic]. Help me organize them into a clear structure. Ask me clarifying questions first, then suggest how to arrange these ideas logically.",
+      why: "Instead of expecting AI to read your mind, this prompt invites a conversation. The clarifying questions surface what you actually mean.",
+      tip: "Don't paste everything at once. Start with the messiest part and let the back-and-forth refine it."
+    },
+    {
+      num: 2,
+      title: "Email & Message Rewrite",
+      scenario: "When you've written something but it sounds wrong, too harsh, or too weak.",
+      prompt: "Rewrite this message to sound [more confident / warmer / more direct]. Keep my meaning but adjust the tone. Show me two versions so I can pick the right one: [paste your draft]",
+      why: "Seeing two options helps you identify what feels right faster than endlessly tweaking one version.",
+      tip: "Replace the bracketed tone with what you actually need. 'More diplomatic' and 'less passive' work well too."
+    },
+    {
+      num: 3,
+      title: "Planning Prompt",
+      scenario: "When you're overwhelmed by a project or goal and don't know where to begin.",
+      prompt: "I need to [goal] within [timeframe]. Break this into a simple step-by-step plan with realistic phases. Flag anything I might be underestimating.",
+      why: "The 'flag anything I might be underestimating' part is crucial. It catches blind spots before they become problems.",
+      tip: "After you get the plan, ask 'What's the smallest first step I can take today?' to build momentum."
+    },
+    {
+      num: 4,
+      title: "Decision Support",
+      scenario: "When you're stuck between options and can't see clearly.",
+      prompt: "I'm deciding between [Option A] and [Option B]. Give me three arguments for each. Then tell me what questions I should be asking myself to make this decision.",
+      why: "This doesn't outsource your judgment—it sharpens it. The questions at the end force you to think about what actually matters to you.",
+      tip: "Add context about your priorities: 'I value stability over growth' or 'Time is more important than cost right now.'"
+    },
+    {
+      num: 5,
+      title: "Learning Prompt",
+      scenario: "When you need to understand something new quickly without getting lost in jargon.",
+      prompt: "Explain [topic] as if I'm smart but completely new to this field. Use one clear analogy. Then give me three follow-up questions I should ask to go deeper.",
+      why: "The 'smart but new' framing gets you explanations that respect your intelligence without assuming prior knowledge.",
+      tip: "Actually ask those follow-up questions. The learning happens in the back-and-forth, not the first answer."
+    },
+    {
+      num: 6,
+      title: "Time-Saving Work Prompt",
+      scenario: "When you're doing repetitive work that feels like it should be faster.",
+      prompt: "I need to [task] for [number] items. Here's an example of what the input looks like and what the output should be. Create a template or approach I can reuse: [paste example]",
+      why: "Showing AI an input/output pair teaches it your pattern. It can then apply that pattern at scale.",
+      tip: "Start with 2-3 items to verify the pattern works before processing everything."
+    },
+    {
+      num: 7,
+      title: "Personal Life Organization",
+      scenario: "When home, family, or personal admin is piling up and you need to get organized.",
+      prompt: "Help me create a simple system for [managing groceries / coordinating family schedules / tracking household tasks]. I want something I'll actually stick to, not an elaborate system. What's the minimum viable approach?",
+      why: "The 'minimum viable' framing prevents AI from suggesting overcomplicated systems you'll abandon in a week.",
+      tip: "Be honest about your constraints: 'I have 10 minutes a day max for this' gets better suggestions."
+    },
+    {
+      num: 8,
+      title: "Reflection & Thinking Prompt",
+      scenario: "When you need to think something through but don't have a good sounding board.",
+      prompt: "I'm trying to figure out [situation]. I think [your current thinking]. Play devil's advocate—challenge my assumptions and help me see what I might be missing.",
+      why: "This uses AI as a thinking partner, not an answer machine. The pushback helps you pressure-test your own reasoning.",
+      tip: "Follow up with 'What's the strongest argument against what you just said?' to go even deeper."
+    },
+    {
+      num: 9,
+      title: "Prompt Repair",
+      scenario: "When AI gave you a bad response and you don't want to start over.",
+      prompt: "That response wasn't quite right. The problem is [what was wrong]. Keep [what was good] but change [what needs fixing]. Try again with those adjustments.",
+      why: "Most people start over when they get a bad response. Repairing is faster and teaches you what makes prompts work.",
+      tip: "Be specific about what was wrong. 'Too formal' or 'missed my main point' gives AI something to fix."
+    },
+    {
+      num: 10,
+      title: "Daily Second Brain",
+      scenario: "At the end of a busy day when your head is full and you need to clear it.",
+      prompt: "I'm doing a brain dump. Here's everything on my mind right now. Help me sort this into: things I can act on tomorrow, things that can wait, and things I should let go of: [paste your thoughts]",
+      why: "This reduces mental clutter so you can actually rest. The 'let go of' category is often the most valuable.",
+      tip: "Do this at the same time each day. It works better as a habit than a one-off."
+    }
   ];
 
-  prompts.forEach(({ title, prompt }) => {
-    if (y > pageHeight - 40) {
-      doc.addPage();
-      y = margin;
-    }
+  // Render each prompt
+  prompts.forEach((p) => {
+    checkPageBreak(75);
     
-    doc.setFontSize(12);
+    // Title
+    doc.setFontSize(13);
     doc.setTextColor(primaryColor);
     doc.setFont("helvetica", "bold");
-    doc.text(title, margin, y);
-    y += 7;
+    doc.text(`${p.num}. ${p.title}`, margin, y);
+    y += 8;
+    
+    // Scenario
+    doc.setFontSize(9);
+    doc.setTextColor(mutedColor);
+    doc.setFont("helvetica", "italic");
+    const scenarioLines = doc.splitTextToSize(`When to use: ${p.scenario}`, contentWidth);
+    doc.text(scenarioLines, margin, y);
+    y += scenarioLines.length * 4 + 5;
+    
+    // The Prompt (in a box)
+    doc.setFillColor(255, 245, 235);
+    const promptLines = doc.splitTextToSize(p.prompt, contentWidth - 16);
+    const boxHeight = promptLines.length * 4.5 + 12;
+    doc.roundedRect(margin, y - 3, contentWidth, boxHeight, 2, 2, "F");
     
     doc.setFontSize(10);
     doc.setTextColor(textColor);
-    doc.setFont("helvetica", "italic");
-    const lines = doc.splitTextToSize(`"${prompt}"`, contentWidth);
-    doc.text(lines, margin, y);
-    y += lines.length * 5 + 10;
+    doc.setFont("helvetica", "normal");
+    doc.text(promptLines, margin + 8, y + 5);
+    y += boxHeight + 5;
+    
+    // Why This Works
+    doc.setFontSize(9);
+    doc.setTextColor(textColor);
+    doc.setFont("helvetica", "bold");
+    doc.text("Why this works:", margin, y);
+    doc.setFont("helvetica", "normal");
+    const whyLines = doc.splitTextToSize(p.why, contentWidth - 25);
+    doc.text(whyLines, margin + 28, y);
+    y += Math.max(whyLines.length * 4, 4) + 4;
+    
+    // Pro Tip
+    doc.setTextColor(primaryColor);
+    doc.setFont("helvetica", "bold");
+    doc.text("Pro tip:", margin, y);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(textColor);
+    const tipLines = doc.splitTextToSize(p.tip, contentWidth - 20);
+    doc.text(tipLines, margin + 18, y);
+    y += Math.max(tipLines.length * 4, 4) + 12;
   });
 
-  y += 10;
-  if (y > pageHeight - 50) {
-    doc.addPage();
-    y = margin;
-  }
+  // Closing section
+  checkPageBreak(60);
+  y += 5;
   
-  doc.setFillColor(255, 245, 235);
-  doc.roundedRect(margin, y, contentWidth, 40, 3, 3, "F");
-  
-  doc.setFontSize(11);
+  doc.setFontSize(14);
   doc.setTextColor(primaryColor);
   doc.setFont("helvetica", "bold");
-  doc.text("Want the Complete Guide?", margin + 10, y + 12);
+  doc.text("What Now?", margin, y);
+  y += 10;
   
   doc.setFontSize(10);
   doc.setTextColor(textColor);
   doc.setFont("helvetica", "normal");
-  doc.text("Get AI for Everyday Productivity — 30+ pages of practical techniques,", margin + 10, y + 22);
-  doc.text("real-world examples, and a 14-day habit builder. signalorange.io/ai-productivity", margin + 10, y + 30);
-
-  doc.setFontSize(8);
+  
+  const closingText = "Prompts are a skill, not a hack. The more you use them, the more natural they become. Start with one or two that fit your day. Experiment. Pay attention to what works.";
+  const closingLines = doc.splitTextToSize(closingText, contentWidth);
+  doc.text(closingLines, margin, y);
+  y += closingLines.length * 5 + 8;
+  
+  const closing2 = "If these helped, the full Signal Orange guide goes much deeper into how and why this works—with real examples, a 14-day habit builder, and techniques that stick.";
+  const closing2Lines = doc.splitTextToSize(closing2, contentWidth);
+  doc.text(closing2Lines, margin, y);
+  y += closing2Lines.length * 5 + 8;
+  
   doc.setTextColor(mutedColor);
-  doc.text("Signal Orange", margin, pageHeight - 10);
-  doc.text("signalorange.io", pageWidth - margin, pageHeight - 10, { align: "right" });
+  doc.setFontSize(9);
+  doc.text("signalorange.io/ai-productivity", margin, y);
+
+  // Add footers to all pages
+  const totalPages = doc.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    addFooter();
+  }
 
   doc.save("Signal_Orange_10_AI_Prompts.pdf");
 }

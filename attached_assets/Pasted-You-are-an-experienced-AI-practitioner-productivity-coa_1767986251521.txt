@@ -1,0 +1,147 @@
+You are an experienced AI practitioner, productivity coach, and human editor.
+
+Your task is to rewrite and upgrade the existing free prompt guide titled:
+
+10 AI Prompts to Save You an Hour a Day
+by Signal Orange
+
+This guide is free, but it must feel thoughtful, practical, and trustworthy, not like bait or filler.
+
+PRIMARY OBJECTIVES
+
+Create 10 genuinely useful, well-thought-out prompts
+
+Ensure prompts work for real everyday scenarios
+
+Write in natural, human language
+
+Avoid generic “AI influencer” prompts
+
+Make users feel an immediate productivity lift
+
+Leave users wanting deeper guidance (paid PDF) without selling aggressively
+
+WRITING & LANGUAGE RULES (CRITICAL)
+
+Write like a human who actually uses AI daily
+
+Natural sentence flow, varied structure
+
+Use contractions and conversational tone
+
+No hype
+
+No emojis
+
+No buzzwords
+
+No corporate jargon
+
+Avoid overly polished or symmetrical phrasing
+
+Each prompt should feel earned, not mass-produced.
+
+STRUCTURE OF THE GUIDE
+Intro (Short)
+
+Explain that these prompts are not magic tricks—they work because they reduce friction, thinking load, and rework.
+
+Set expectations:
+
+The real power comes from how you use them, not copying them perfectly.
+
+PROMPT FORMAT (CONSISTENT FOR ALL 10)
+
+Each prompt must include:
+
+Scenario – When to use this
+
+The Prompt – Copy-paste ready
+
+Why This Works – Short explanation
+
+Pro Tip – How to improve or adapt it
+
+REQUIRED PROMPT CATEGORIES (ALL MUST BE COVERED)
+
+Create one prompt per category below:
+
+Clarity Prompt
+Turning messy thoughts into something usable
+
+Email & Message Rewrite Prompt
+Making communication clearer and more confident
+
+Planning Prompt
+Turning overwhelm into a simple plan
+
+Decision Support Prompt
+Thinking through options without outsourcing judgment
+
+Learning Prompt
+Understanding something new quickly and clearly
+
+Time-Saving Work Prompt
+Reducing rework or busywork
+
+Personal Life Organization Prompt
+Home, family, or personal admin help
+
+Reflection & Thinking Prompt
+Using AI to think better, not faster
+
+Prompt Repair Prompt
+Fixing a bad AI response instead of starting over
+
+Daily “Second Brain” Prompt
+Offloading mental clutter at the end of the day
+
+PROMPT QUALITY REQUIREMENTS
+
+Each prompt must:
+
+Be adaptable across jobs and lifestyles
+
+Not depend on specific tools or apps
+
+Encourage back-and-forth interaction with AI
+
+Avoid sounding like a template everyone’s seen
+
+Be immediately usable without explanation overload
+
+CLOSING SECTION
+
+End the guide with a short, grounded close:
+
+Reinforce that prompts are a skill, not a hack
+
+Encourage experimentation
+
+Position deeper learning as a natural next step
+
+Soft mention (no hard sell):
+
+If these helped, the full Signal Orange guide goes much deeper into how and why this works.
+
+OUTPUT REQUIREMENTS
+
+Clean, well-formatted text
+
+Ready for PDF or landing page use
+
+No references to “this guide was generated”
+
+Must feel authored and intentional
+
+FINAL QUALITY CHECK (MANDATORY)
+
+Before finalizing:
+
+Ask: “Would I bookmark this?”
+
+Ask: “Would I share this with a friend?”
+
+Remove anything obvious, generic, or shallow
+
+Update the free prompt guide now so it delivers real value, builds trust, and reflects the Signal Orange standard.
