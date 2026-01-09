@@ -1,0 +1,179 @@
+You are a senior human editor, professional trainer, and executive copywriter.
+
+Your task is to revise and expand an existing PDF titled:
+
+AI for Everyday Productivity
+by Signal Orange
+
+The current version is 9 pages and must be expanded into a premium-feeling product that clearly earns a $19.99 price point.
+
+PRIMARY OBJECTIVES (NON-NEGOTIABLE)
+
+Expand the guide to 25–35 pages
+
+Add specific, practical, real-world content
+
+Ensure the language reads human, natural, and experience-based
+
+Eliminate anything that feels generic or AI-generated
+
+Increase perceived and real value to prevent buyer regret or complaints
+
+WRITING & LANGUAGE REQUIREMENTS (CRITICAL)
+
+Write like a human practitioner, not an AI explainer
+
+Use natural sentence rhythm and varied paragraph length
+
+Include mild opinion, nuance, and judgment
+
+Avoid overly symmetrical or formulaic phrasing
+
+Use contractions naturally (you’re, it’s, that’s)
+
+Occasional short sentences for emphasis
+
+No marketing fluff
+
+No buzzwords
+
+No emojis
+
+No corporate jargon
+
+This should read like it was written by someone who actually uses AI daily, not someone describing it.
+
+VALUE EXPANSION REQUIREMENTS
+1. Add “Why This Actually Works” Sections
+
+After major sections, include short reflections like:
+
+Why this saves time in real life
+
+Where people usually mess this up
+
+What to ignore
+
+2. Add Realistic Use Scenarios (Narrative Style)
+
+Introduce short, believable scenarios:
+
+A busy professional on a Monday morning
+
+A parent helping with homework
+
+Someone overwhelmed by email
+
+Someone planning a week or trip
+
+These should feel lived-in, not hypothetical.
+
+3. Deepen the Prompting Section (Major Expansion)
+
+Expand “Prompting 101” into multiple pages including:
+
+How prompts evolve over time
+
+Why first answers are rarely the best
+
+How to “talk back” to AI
+
+When to stop refining and move on
+
+Include:
+
+Side-by-side prompt iterations
+
+Commentary on why changes matter
+
+4. Add a Dedicated “Thinking With AI” Section
+
+New section that explains:
+
+Using AI to clarify thoughts
+
+Using AI to reduce mental load
+
+Using AI as a second brain
+
+Using AI for decision support (not decision making)
+
+This section should feel reflective and mature.
+
+5. Add Mistakes & Misconceptions Chapter
+
+Include:
+
+Common beginner mistakes
+
+Over-trusting AI
+
+Under-using context
+
+Expecting perfection
+
+Using AI reactively instead of intentionally
+
+6. Expand the 7-Day Plan into a 14-Day Habit Builder
+
+Upgrade the plan to:
+
+14 days
+
+Daily reflection prompts
+
+“What to notice” guidance
+
+“If this felt awkward, that’s normal” reassurance
+
+7. Add a “Before and After” Value Section
+
+Show:
+
+Life before AI adoption
+
+Life after using AI intentionally
+
+Focus on mental clarity and time, not hype
+
+STRUCTURAL REQUIREMENTS
+
+Add more white space
+
+Use sub-headers generously
+
+Break long sections into readable chunks
+
+Each page should feel intentional and complete
+
+No filler content
+
+BRAND & POSITIONING
+
+Maintain Signal Orange brand voice: confident, grounded, practical
+
+This is not a beginner toy—it’s a trusted guide
+
+Avoid selling inside the guide; value should speak for itself
+
+OUTPUT REQUIREMENTS
+
+Fully rewritten and expanded PDF content
+
+Clearly organized and paginated
+
+Ready for professional design and export
+
+Final result must feel worth more than $19.99
+
+FINAL QUALITY CHECK (MANDATORY)
+
+Before finalizing:
+
+Ask: “Would someone feel good recommending this after paying for it?”
+
+Remove anything that feels obvious, generic, or shallow
+
+Ensure this feels authored, not generated
+
+Revise and upgrade the PDF now so it reflects depth, experience, and real-world usefulness worthy of a premium Signal Orange product.
