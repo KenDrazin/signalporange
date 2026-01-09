@@ -1950,9 +1950,10 @@ Sitemap: ${baseUrl}/sitemap.xml`;
         .returning();
 
       res.json({ success: true, promoCode });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating promo code:", error);
-      res.status(500).json({ success: false, message: "Failed to create promo code" });
+      console.error("Error details:", error?.message, error?.code, error?.detail);
+      res.status(500).json({ success: false, message: error?.message || "Failed to create promo code" });
     }
   });
 
