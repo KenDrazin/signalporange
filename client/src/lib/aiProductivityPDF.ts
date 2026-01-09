@@ -1,5 +1,96 @@
 import jsPDF from "jspdf";
 
+export async function generateFreePromptsPDF(): Promise<void> {
+  const doc = new jsPDF();
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 20;
+  const contentWidth = pageWidth - margin * 2;
+  let y = margin;
+
+  const primaryColor = "#FF6A00";
+  const textColor = "#1a1a1a";
+  const mutedColor = "#666666";
+
+  doc.setFillColor(255, 106, 0);
+  doc.rect(0, 0, pageWidth, 50, "F");
+  
+  doc.setFontSize(28);
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.text("10 AI Prompts", pageWidth / 2, 30, { align: "center" });
+  doc.setFontSize(14);
+  doc.text("to Save You an Hour a Day", pageWidth / 2, 42, { align: "center" });
+
+  y = 70;
+  doc.setFontSize(11);
+  doc.setTextColor(mutedColor);
+  doc.setFont("helvetica", "normal");
+  doc.text("Copy these prompts into ChatGPT, Claude, or your favorite AI assistant.", pageWidth / 2, y, { align: "center" });
+
+  y = 90;
+
+  const prompts = [
+    { title: "1. Summarize This", prompt: "Summarize this article in 3 bullet points that capture the main ideas." },
+    { title: "2. Professional Email", prompt: "Rewrite this email to sound more professional while keeping it friendly." },
+    { title: "3. Meal Planning", prompt: "Create a weekly meal plan for a family of four. Keep it simple and budget-friendly." },
+    { title: "4. Explain Simply", prompt: "Explain [topic] like I'm completely new to it. Use simple analogies." },
+    { title: "5. Polite Decline", prompt: "Draft a polite way to decline this meeting request while maintaining the relationship." },
+    { title: "6. Morning Routine", prompt: "Help me design a morning routine that takes 30 minutes and boosts productivity." },
+    { title: "7. Improve Writing", prompt: "Suggest 5 ways to make this paragraph clearer and more engaging." },
+    { title: "8. Budget Breakdown", prompt: "Create a simple monthly budget breakdown for someone earning [amount]." },
+    { title: "9. Interview Prep", prompt: "Generate 10 thoughtful questions I should ask in my next job interview for a [role] position." },
+    { title: "10. Organize Notes", prompt: "Organize these scattered notes into a clear, logical outline with headers." }
+  ];
+
+  prompts.forEach(({ title, prompt }) => {
+    if (y > pageHeight - 40) {
+      doc.addPage();
+      y = margin;
+    }
+    
+    doc.setFontSize(12);
+    doc.setTextColor(primaryColor);
+    doc.setFont("helvetica", "bold");
+    doc.text(title, margin, y);
+    y += 7;
+    
+    doc.setFontSize(10);
+    doc.setTextColor(textColor);
+    doc.setFont("helvetica", "italic");
+    const lines = doc.splitTextToSize(`"${prompt}"`, contentWidth);
+    doc.text(lines, margin, y);
+    y += lines.length * 5 + 10;
+  });
+
+  y += 10;
+  if (y > pageHeight - 50) {
+    doc.addPage();
+    y = margin;
+  }
+  
+  doc.setFillColor(255, 245, 235);
+  doc.roundedRect(margin, y, contentWidth, 40, 3, 3, "F");
+  
+  doc.setFontSize(11);
+  doc.setTextColor(primaryColor);
+  doc.setFont("helvetica", "bold");
+  doc.text("Want the Complete Guide?", margin + 10, y + 12);
+  
+  doc.setFontSize(10);
+  doc.setTextColor(textColor);
+  doc.setFont("helvetica", "normal");
+  doc.text("Get AI for Everyday Productivity — 30+ pages of practical techniques,", margin + 10, y + 22);
+  doc.text("real-world examples, and a 14-day habit builder. signalorange.io/ai-productivity", margin + 10, y + 30);
+
+  doc.setFontSize(8);
+  doc.setTextColor(mutedColor);
+  doc.text("Signal Orange", margin, pageHeight - 10);
+  doc.text("signalorange.io", pageWidth - margin, pageHeight - 10, { align: "right" });
+
+  doc.save("Signal_Orange_10_AI_Prompts.pdf");
+}
+
 export async function generateAIProductivityPDF(): Promise<void> {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();

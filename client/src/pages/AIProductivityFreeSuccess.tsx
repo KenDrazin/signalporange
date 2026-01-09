@@ -8,8 +8,33 @@ import {
   Mail
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
+import { generateFreePromptsPDF } from "@/lib/aiProductivityPDF";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AIProductivityFreeSuccess() {
+  const [isDownloading, setIsDownloading] = useState(false);
+  const { toast } = useToast();
+
+  const handleDownload = async () => {
+    setIsDownloading(true);
+    try {
+      await generateFreePromptsPDF();
+      toast({
+        title: "Download started",
+        description: "Your PDF is downloading now.",
+      });
+    } catch (error) {
+      console.error("PDF generation error:", error);
+      toast({
+        title: "Download failed",
+        description: "There was an error generating the PDF. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDownloading(false);
+    }
+  };
   const prompts = [
     { title: "Summarize This", prompt: "Summarize this article in 3 bullet points that capture the main ideas." },
     { title: "Professional Email", prompt: "Rewrite this email to sound more professional while keeping it friendly." },
@@ -48,6 +73,16 @@ export default function AIProductivityFreeSuccess() {
                 <Mail className="h-4 w-4" />
                 Didn't get it? Check your spam folder.
               </p>
+              <Button
+                onClick={handleDownload}
+                disabled={isDownloading}
+                className="mt-6"
+                size="lg"
+                data-testid="button-download-free-pdf"
+              >
+                <Download className="mr-2 h-5 w-5" />
+                {isDownloading ? "Generating PDF..." : "Download PDF"}
+              </Button>
             </div>
 
             {/* Prompts List */}
