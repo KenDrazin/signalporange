@@ -11,6 +11,9 @@ import crypto from "crypto";
 import { sendPasswordResetEmail, sendUsernameRecoveryEmail } from "./email";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { ObjectPermission } from "./objectAcl";
+import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
+import { db } from "./db";
+import { sql } from "drizzle-orm";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -1589,6 +1592,115 @@ Sitemap: ${baseUrl}/sitemap.xml`;
     } catch (error) {
       console.error("Get likes error:", error);
       res.status(500).json({ message: "Failed to get likes" });
+    }
+  });
+
+  // Stripe routes for AI Productivity product
+  // stripe-replit-sync integration
+  app.get("/api/stripe/publishable-key", async (req, res) => {
+    try {
+      const publishableKey = await getStripePublishableKey();
+      res.json({ publishableKey });
+    } catch (error) {
+      console.error("Error getting publishable key:", error);
+      res.status(500).json({ message: "Failed to get Stripe configuration" });
+    }
+  });
+
+  app.get("/api/stripe/ai-productivity-price", async (req, res) => {
+    try {
+      // Query the AI Productivity product from the synced stripe schema
+      const result = await db.execute(sql`
+        SELECT p.id as product_id, p.name, pr.id as price_id, pr.unit_amount, pr.currency
+        FROM stripe.products p
+        JOIN stripe.prices pr ON pr.product = p.id
+        WHERE p.name = 'AI for Everyday Productivity' AND p.active = true AND pr.active = true
+        LIMIT 1
+      `);
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+
+      res.json(result.rows[0]);
+    } catch (error) {
+      console.error("Error getting AI Productivity price:", error);
+      res.status(500).json({ message: "Failed to get product price" });
+    }
+  });
+
+  app.post("/api/stripe/create-checkout-session", async (req, res) => {
+    try {
+      const { email, name } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      const stripe = await getUncachableStripeClient();
+
+      // Get the AI Productivity price from the database
+      const priceResult = await db.execute(sql`
+        SELECT pr.id as price_id
+        FROM stripe.products p
+        JOIN stripe.prices pr ON pr.product = p.id
+        WHERE p.name = 'AI for Everyday Productivity' AND p.active = true AND pr.active = true
+        LIMIT 1
+      `);
+
+      if (priceResult.rows.length === 0) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+
+      const priceId = priceResult.rows[0].price_id as string;
+      const host = req.get('host') || 'localhost:5000';
+      const protocol = req.protocol;
+
+      // Create a checkout session
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        line_items: [
+          {
+            price: priceId,
+            quantity: 1,
+          },
+        ],
+        mode: 'payment',
+        customer_email: email,
+        success_url: `${protocol}://${host}/ai-productivity/confirmation?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${protocol}://${host}/ai-productivity/checkout`,
+        metadata: {
+          customer_name: name || '',
+          product_type: 'ai_productivity_guide',
+        },
+      });
+
+      res.json({ url: session.url, sessionId: session.id });
+    } catch (error) {
+      console.error("Error creating checkout session:", error);
+      res.status(500).json({ message: "Failed to create checkout session" });
+    }
+  });
+
+  app.get("/api/stripe/verify-purchase/:sessionId", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const stripe = await getUncachableStripeClient();
+
+      const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+      if (session.payment_status === 'paid') {
+        res.json({ 
+          verified: true, 
+          email: session.customer_email,
+          customerName: session.metadata?.customer_name || '',
+        });
+      } else {
+        res.json({ verified: false });
+      }
+    } catch (error) {
+      console.error("Error verifying purchase:", error);
+      res.status(500).json({ message: "Failed to verify purchase" });
     }
   });
 

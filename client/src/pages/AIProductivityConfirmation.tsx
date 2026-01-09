@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
@@ -9,7 +9,8 @@ import {
   ArrowRight,
   FileText,
   BookOpen,
-  Sparkles
+  Sparkles,
+  Loader2
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -20,14 +21,44 @@ import { useToast } from "@/hooks/use-toast";
 export default function AIProductivityConfirmation() {
   const [email, setEmail] = useState("");
   const [isDownloading, setIsDownloading] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(true);
+  const [verified, setVerified] = useState(false);
   const { toast } = useToast();
+  const searchString = useSearch();
 
   useEffect(() => {
-    const purchaseEmail = localStorage.getItem("aiProductivity.purchaseEmail");
-    if (purchaseEmail) {
-      setEmail(purchaseEmail);
-    }
-  }, []);
+    const verifyPurchase = async () => {
+      const params = new URLSearchParams(searchString);
+      const sessionId = params.get("session_id");
+
+      if (sessionId) {
+        try {
+          const response = await fetch(`/api/stripe/verify-purchase/${sessionId}`);
+          const data = await response.json();
+
+          if (data.verified) {
+            setVerified(true);
+            setEmail(data.email || "");
+            localStorage.setItem("aiProductivity.purchased", "true");
+            localStorage.setItem("aiProductivity.purchaseEmail", data.email || "");
+            localStorage.setItem("aiProductivity.purchaseDate", new Date().toISOString());
+          }
+        } catch (error) {
+          console.error("Error verifying purchase:", error);
+        }
+      } else {
+        const purchased = localStorage.getItem("aiProductivity.purchased");
+        const purchaseEmail = localStorage.getItem("aiProductivity.purchaseEmail");
+        if (purchased === "true") {
+          setVerified(true);
+          setEmail(purchaseEmail || "");
+        }
+      }
+      setIsVerifying(false);
+    };
+
+    verifyPurchase();
+  }, [searchString]);
 
   const handleDownload = async () => {
     setIsDownloading(true);
@@ -66,6 +97,47 @@ export default function AIProductivityConfirmation() {
     }
   ];
 
+  if (isVerifying) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <SiteHeader />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
+            <p className="text-muted-foreground">Verifying your purchase...</p>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!verified) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <SEO 
+          title="Purchase Not Found | AI for Everyday Productivity"
+          description="We couldn't verify your purchase."
+        />
+        <SiteHeader />
+        <main className="flex-1 py-12">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-md mx-auto text-center">
+              <h1 className="font-headline text-2xl font-bold mb-4">Purchase Not Found</h1>
+              <p className="text-muted-foreground mb-6">
+                We couldn't verify your purchase. If you completed a payment, please check your email or contact support.
+              </p>
+              <Link href="/ai-productivity">
+                <Button>Return to Product Page</Button>
+              </Link>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEO 
@@ -91,7 +163,7 @@ export default function AIProductivityConfirmation() {
               {email && (
                 <p className="text-sm text-muted-foreground mt-2 flex items-center justify-center gap-2">
                   <Mail className="h-4 w-4" />
-                  A copy has also been sent to {email}
+                  A confirmation has been sent to {email}
                 </p>
               )}
             </div>

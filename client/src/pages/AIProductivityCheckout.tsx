@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -18,47 +18,29 @@ import { SEO } from "@/components/SEO";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Footer } from "@/components/Footer";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function AIProductivityCheckout() {
-  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
   
   const [formData, setFormData] = useState({
     email: "",
-    name: "",
-    cardNumber: "",
-    expiry: "",
-    cvc: ""
+    name: ""
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    
-    if (name === "cardNumber") {
-      const formatted = value.replace(/\s/g, "").replace(/(\d{4})/g, "$1 ").trim();
-      setFormData({ ...formData, [name]: formatted.slice(0, 19) });
-    } else if (name === "expiry") {
-      const cleaned = value.replace(/\D/g, "");
-      if (cleaned.length >= 2) {
-        setFormData({ ...formData, [name]: cleaned.slice(0, 2) + "/" + cleaned.slice(2, 4) });
-      } else {
-        setFormData({ ...formData, [name]: cleaned });
-      }
-    } else if (name === "cvc") {
-      setFormData({ ...formData, [name]: value.slice(0, 4) });
-    } else {
-      setFormData({ ...formData, [name]: value });
-    }
+    setFormData({ ...formData, [name]: value });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.email || !formData.name || !formData.cardNumber || !formData.expiry || !formData.cvc) {
+    if (!formData.email || !formData.name) {
       toast({
         title: "Please fill all fields",
-        description: "All payment information is required.",
+        description: "Email and name are required.",
         variant: "destructive",
       });
       return;
@@ -66,13 +48,28 @@ export default function AIProductivityCheckout() {
 
     setIsProcessing(true);
     
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    localStorage.setItem("aiProductivity.purchased", "true");
-    localStorage.setItem("aiProductivity.purchaseEmail", formData.email);
-    localStorage.setItem("aiProductivity.purchaseDate", new Date().toISOString());
-    
-    setLocation("/ai-productivity/confirmation");
+    try {
+      const response = await apiRequest("POST", "/api/stripe/create-checkout-session", {
+        email: formData.email,
+        name: formData.name,
+      });
+      
+      const data = await response.json();
+      
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        throw new Error("No checkout URL returned");
+      }
+    } catch (error) {
+      console.error("Checkout error:", error);
+      toast({
+        title: "Checkout failed",
+        description: "There was a problem processing your request. Please try again.",
+        variant: "destructive",
+      });
+      setIsProcessing(false);
+    }
   };
 
   const includedItems = [
@@ -142,7 +139,7 @@ export default function AIProductivityCheckout() {
 
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <Lock className="h-3 w-3" />
-                      <span>Secure checkout • Instant delivery</span>
+                      <span>Secure checkout powered by Stripe</span>
                     </div>
                   </CardContent>
                 </Card>
@@ -154,7 +151,7 @@ export default function AIProductivityCheckout() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <CreditCard className="h-5 w-5" />
-                      Payment Details
+                      Your Information
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -190,51 +187,6 @@ export default function AIProductivityCheckout() {
                         />
                       </div>
 
-                      <Separator />
-
-                      <div className="space-y-2">
-                        <Label htmlFor="cardNumber">Card Number</Label>
-                        <Input
-                          id="cardNumber"
-                          name="cardNumber"
-                          type="text"
-                          placeholder="1234 5678 9012 3456"
-                          value={formData.cardNumber}
-                          onChange={handleInputChange}
-                          required
-                          data-testid="input-card"
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="expiry">Expiry Date</Label>
-                          <Input
-                            id="expiry"
-                            name="expiry"
-                            type="text"
-                            placeholder="MM/YY"
-                            value={formData.expiry}
-                            onChange={handleInputChange}
-                            required
-                            data-testid="input-expiry"
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="cvc">CVC</Label>
-                          <Input
-                            id="cvc"
-                            name="cvc"
-                            type="text"
-                            placeholder="123"
-                            value={formData.cvc}
-                            onChange={handleInputChange}
-                            required
-                            data-testid="input-cvc"
-                          />
-                        </div>
-                      </div>
-
                       <Button 
                         type="submit" 
                         size="lg" 
@@ -243,14 +195,18 @@ export default function AIProductivityCheckout() {
                         data-testid="button-pay"
                       >
                         {isProcessing ? (
-                          "Processing..."
+                          "Redirecting to checkout..."
                         ) : (
                           <>
                             <Lock className="mr-2 h-4 w-4" />
-                            Pay $19.99
+                            Continue to Payment
                           </>
                         )}
                       </Button>
+
+                      <p className="text-xs text-center text-muted-foreground">
+                        You'll be redirected to Stripe's secure checkout to complete payment
+                      </p>
 
                       <div className="flex items-center justify-center gap-4 pt-2">
                         <div className="flex items-center gap-1 text-xs text-muted-foreground">
