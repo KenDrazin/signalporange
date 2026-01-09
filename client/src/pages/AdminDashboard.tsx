@@ -279,6 +279,39 @@ export default function AdminDashboard() {
   const [deletePostId, setDeletePostId] = useState<string | null>(null);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
   const [editTagsInput, setEditTagsInput] = useState("");
+
+  // Check authentication status on mount
+  const { data: authStatus, isLoading: authLoading } = useQuery<{
+    authenticated: boolean;
+    requiresTwoFactor: boolean;
+    username?: string;
+  }>({
+    queryKey: ["/api/auth/status"],
+    retry: false,
+  });
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!authLoading && authStatus) {
+      if (!authStatus.authenticated) {
+        setLocation("/admin/login");
+      } else if (authStatus.requiresTwoFactor) {
+        setLocation("/admin/verify-2fa");
+      }
+    }
+  }, [authStatus, authLoading, setLocation]);
+
+  // Show loading while checking auth
+  if (authLoading || !authStatus?.authenticated || authStatus?.requiresTwoFactor) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Verifying authentication...</p>
+        </div>
+      </div>
+    );
+  }
   
   // Training materials state
   const [uploadedFileUrl, setUploadedFileUrl] = useState<string>("");

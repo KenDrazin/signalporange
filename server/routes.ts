@@ -13,7 +13,7 @@ import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { ObjectPermission } from "./objectAcl";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { db } from "./db";
-import { sql, eq, desc } from "drizzle-orm";
+import { sql, eq, desc, and } from "drizzle-orm";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -85,6 +85,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ message: "Logout failed" });
       }
       res.json({ success: true });
+    });
+  });
+
+  // Check admin authentication status
+  app.get("/api/auth/status", (req, res) => {
+    if (!req.session.userId) {
+      return res.json({ authenticated: false, requiresTwoFactor: false });
+    }
+    if (req.session.requiresTwoFactor === true) {
+      return res.json({ authenticated: true, requiresTwoFactor: true });
+    }
+    res.json({ 
+      authenticated: true, 
+      requiresTwoFactor: false,
+      username: req.session.username 
     });
   });
 
