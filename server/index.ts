@@ -16,10 +16,16 @@ const app = express();
 // This allows Express to read X-Forwarded-* headers and correctly identify HTTPS connections
 app.set('trust proxy', 1);
 
+// Health check endpoint - must respond quickly for deployment health checks
+// This is placed before all other middleware to ensure fast response
+app.get('/api/health', (_req, res) => {
+  res.status(200).json({ status: 'ok', timestamp: Date.now() });
+});
+
 // Enable gzip compression for all responses
 app.use(compression());
 
-// Initialize Stripe schema and sync data
+// Initialize Stripe schema and sync data (runs in background, doesn't block server startup)
 async function initStripe() {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
@@ -54,8 +60,8 @@ async function initStripe() {
   }
 }
 
-// Initialize Stripe
-await initStripe();
+// Initialize Stripe in background (don't await - let server start immediately)
+initStripe().catch(err => console.error('Stripe init error:', err));
 
 // Register Stripe webhook route BEFORE express.json()
 // stripe-replit-sync integration
@@ -151,20 +157,40 @@ app.use((req, res, next) => {
     const distPath = path.resolve(import.meta.dirname, "public");
     const indexPath = path.resolve(distPath, "index.html");
     
+    // Pre-read the index.html file at startup for faster responses
+    let cachedIndexHtml: string | null = null;
+    try {
+      cachedIndexHtml = fs.readFileSync(indexPath, "utf-8");
+    } catch (e) {
+      console.error("Could not pre-cache index.html:", e);
+    }
+    
     // Serve static assets normally
     app.use(express.static(distPath));
     
     // For HTML requests (SPA routes), inject OG tags
     app.use("*", async (req, res) => {
       try {
+        // Fast path for root - just serve cached HTML if available
+        if (req.originalUrl === "/" && cachedIndexHtml) {
+          const host = req.get("host") || "signalorange.io";
+          const ogData = await getOGData("/", host);
+          const html = injectOGTags(cachedIndexHtml, ogData);
+          return res.status(200).set({ "Content-Type": "text/html" }).send(html);
+        }
+        
         const host = req.get("host") || "signalorange.io";
         const ogData = await getOGData(req.originalUrl, host);
-        let html = await fs.promises.readFile(indexPath, "utf-8");
+        let html = cachedIndexHtml || await fs.promises.readFile(indexPath, "utf-8");
         html = injectOGTags(html, ogData);
         res.status(200).set({ "Content-Type": "text/html" }).send(html);
       } catch (error) {
         console.error("Error serving HTML with OG tags:", error);
-        res.sendFile(indexPath);
+        if (cachedIndexHtml) {
+          res.status(200).set({ "Content-Type": "text/html" }).send(cachedIndexHtml);
+        } else {
+          res.sendFile(indexPath);
+        }
       }
     });
   }
