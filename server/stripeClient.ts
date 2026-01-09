@@ -78,6 +78,9 @@ export async function getStripeSync() {
   if (!stripeSync) {
     const { StripeSync } = await import('stripe-replit-sync');
     const secretKey = await getStripeSecretKey();
+    
+    // Debug: show key prefix to verify correct key is used
+    console.log(`StripeSync using key starting with: ${secretKey.substring(0, 7)}...`);
 
     stripeSync = new StripeSync({
       poolConfig: {
