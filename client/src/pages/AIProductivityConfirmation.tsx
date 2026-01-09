@@ -13,8 +13,6 @@ import {
   Loader2
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
-import { SiteHeader } from "@/components/SiteHeader";
-import { Footer } from "@/components/Footer";
 import { generateAIProductivityPDF } from "@/lib/aiProductivityPDF";
 import { useToast } from "@/hooks/use-toast";
 
@@ -99,28 +97,23 @@ export default function AIProductivityConfirmation() {
 
   if (isVerifying) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <SiteHeader />
-        <main className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
-            <p className="text-muted-foreground">Verifying your purchase...</p>
-          </div>
-        </main>
-        <Footer />
+      <div className="flex-1 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
+          <p className="text-muted-foreground">Verifying your purchase...</p>
+        </div>
       </div>
     );
   }
 
   if (!verified) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
+      <>
         <SEO 
           title="Purchase Not Found | AI for Everyday Productivity"
           description="We couldn't verify your purchase."
         />
-        <SiteHeader />
-        <main className="flex-1 py-12">
+        <div className="py-12">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-md mx-auto text-center">
               <h1 className="font-headline text-2xl font-bold mb-4">Purchase Not Found</h1>
@@ -132,21 +125,19 @@ export default function AIProductivityConfirmation() {
               </Link>
             </div>
           </div>
-        </main>
-        <Footer />
-      </div>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <>
       <SEO 
         title="Purchase Complete | AI for Everyday Productivity"
         description="Thank you for your purchase. Download your AI guide now."
       />
-      <SiteHeader />
       
-      <main className="flex-1 py-12">
+      <div className="py-12">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mx-auto">
             {/* Success Message */}
@@ -249,9 +240,7 @@ export default function AIProductivityConfirmation() {
             </Card>
           </div>
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </>
   );
 }

@@ -13,8 +13,6 @@ import {
   ArrowLeft
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
-import { SiteHeader } from "@/components/SiteHeader";
-import { Footer } from "@/components/Footer";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -72,14 +70,13 @@ export default function AIProductivityFree() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <>
       <SEO 
         title="10 AI Prompts to Save You an Hour a Day | Signal Orange"
         description="Get 10 ready-to-use AI prompts for common everyday tasks. Free download — no strings attached."
       />
-      <SiteHeader />
       
-      <main className="flex-1 py-12">
+      <div className="py-12">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <Link href="/ai-productivity" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-8">
             <ArrowLeft className="h-4 w-4 mr-2" />
@@ -187,9 +184,7 @@ export default function AIProductivityFree() {
             </div>
           </div>
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </>
   );
 }

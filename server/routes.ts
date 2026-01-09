@@ -1610,11 +1610,12 @@ Sitemap: ${baseUrl}/sitemap.xml`;
   app.get("/api/stripe/ai-productivity-price", async (req, res) => {
     try {
       // Query the AI Productivity product from the synced stripe schema
+      // Use the live product ID to avoid test/live conflicts
       const result = await db.execute(sql`
         SELECT p.id as product_id, p.name, pr.id as price_id, pr.unit_amount, pr.currency
         FROM stripe.products p
         JOIN stripe.prices pr ON pr.product = p.id
-        WHERE p.name = 'AI for Everyday Productivity' AND p.active = true AND pr.active = true
+        WHERE p.id = 'prod_TlFHXS0eLFDBCb' AND p.active = true AND pr.active = true
         LIMIT 1
       `);
 
@@ -1640,11 +1641,12 @@ Sitemap: ${baseUrl}/sitemap.xml`;
       const stripe = await getUncachableStripeClient();
 
       // Get the AI Productivity price from the database
+      // Use the live product ID to avoid test/live conflicts
       const priceResult = await db.execute(sql`
         SELECT pr.id as price_id
         FROM stripe.products p
         JOIN stripe.prices pr ON pr.product = p.id
-        WHERE p.name = 'AI for Everyday Productivity' AND p.active = true AND pr.active = true
+        WHERE p.id = 'prod_TlFHXS0eLFDBCb' AND p.active = true AND pr.active = true
         LIMIT 1
       `);
 

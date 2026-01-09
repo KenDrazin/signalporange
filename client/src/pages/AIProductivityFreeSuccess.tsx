@@ -8,8 +8,6 @@ import {
   Mail
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
-import { SiteHeader } from "@/components/SiteHeader";
-import { Footer } from "@/components/Footer";
 
 export default function AIProductivityFreeSuccess() {
   const prompts = [
@@ -26,14 +24,13 @@ export default function AIProductivityFreeSuccess() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <>
       <SEO 
         title="Your Free AI Prompts | Signal Orange"
         description="Download your free AI prompt cheat sheet."
       />
-      <SiteHeader />
       
-      <main className="flex-1 py-12">
+      <div className="py-12">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto">
             {/* Success Message */}
@@ -104,9 +101,7 @@ export default function AIProductivityFreeSuccess() {
             </Card>
           </div>
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </>
   );
 }
