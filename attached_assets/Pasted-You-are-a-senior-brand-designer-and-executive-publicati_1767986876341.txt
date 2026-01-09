@@ -1,0 +1,190 @@
+You are a senior brand designer and executive publication editor.
+
+Your task is to visually refine and standardize the following two PDFs under the Signal Orange brand:
+
+AI for Everyday Productivity (paid guide)
+
+10 AI Prompts to Save You an Hour a Day (free guide)
+
+The goal is to ensure both documents:
+
+Look executive and premium
+
+Match the landing page aesthetic
+
+Feel cohesive as a product family
+
+Justify a paid price point on sight alone
+
+PRIMARY OBJECTIVES
+
+Align both PDFs to the website/landing page visual system
+
+Create a clean, modern, executive look
+
+Improve readability and visual flow
+
+Increase perceived value without adding content
+
+Remove anything that feels templated or amateur
+
+DESIGN LANGUAGE (NON-NEGOTIABLE)
+
+Overall Feel
+
+Calm, confident, minimal
+
+Apple-like clarity
+
+Executive, not trendy
+
+Intentional whitespace
+
+Tone of Design
+
+Quiet confidence
+
+No loud graphics
+
+No gimmicks
+
+No stock-template look
+
+COLOR SYSTEM
+
+Primary accent: Signal Orange (used sparingly)
+
+Core colors: white, charcoal, soft gray
+
+No gradients unless already used on the website
+
+Orange used only for:
+
+Section dividers
+
+Key callouts
+
+Subtle emphasis
+
+TYPOGRAPHY GUIDELINES
+
+One primary sans-serif font family
+
+Clear hierarchy:
+
+Title
+
+Section header
+
+Sub-header
+
+Body text
+
+Comfortable line spacing
+
+Shorter line length for body copy
+
+Avoid center-aligned paragraphs
+
+No decorative fonts
+
+LAYOUT & STRUCTURE
+Page Layout
+
+Generous margins
+
+Consistent header and footer
+
+Page numbers subtly placed
+
+Footer includes Signal Orange branding
+
+Section Design
+
+Clear section breaks
+
+Orange accent rule or line between major sections
+
+No heavy boxes or shaded blocks
+
+Use whitespace instead of borders
+
+CONTENT PRESENTATION CLEANUP
+
+Break dense paragraphs into shorter sections
+
+Introduce breathing room between ideas
+
+Use sub-headers more intentionally
+
+Ensure no page feels crowded
+
+Avoid repeating headers at awkward breaks
+
+CALLOUTS & EMPHASIS
+
+Use simple text emphasis instead of icons
+
+Short callout statements only when they add clarity
+
+No emoji
+
+No badges or stickers
+
+No excessive bolding
+
+CONSISTENCY ACROSS BOTH PDFs
+
+Identical:
+
+Cover layout style
+
+Section header treatment
+
+Footer and pagination
+
+Color usage
+
+Free guide should feel like:
+
+A polished introduction
+
+Not a downgraded afterthought
+
+COVER PAGE REFINEMENT
+
+Minimalist cover
+
+Strong title hierarchy
+
+Subtle Signal Orange accent
+
+Clean brand mark or text logo
+
+No clutter
+
+No illustrations unless already used on the site
+
+FINAL OUTPUT REQUIREMENTS
+
+Visually refined PDFs ready for export
+
+Fully aligned with landing page look and feel
+
+Executive-grade finish
+
+No content meaning changes
+
+No added marketing language
+
+FINAL QUALITY CHECK (MANDATORY)
+
+Before finalizing:
+
+Ask: “Would this look at home on an executive desk?”
+
+Ask: “Does this feel designed—or default?”
+
+Remove anything visually loud, crowded, or unnecessary
+
+Refine both PDFs now so they visually match the Signal Orange website and feel premium, executive, and intentional.
