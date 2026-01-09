@@ -53,6 +53,13 @@ const PaidLogin = lazy(() => import("@/pages/PaidLogin"));
 const AILiteracy = lazy(() => import("@/pages/AILiteracy"));
 const AILiteracyModule = lazy(() => import("@/pages/AILiteracyModule"));
 const AILiteracyComplete = lazy(() => import("@/pages/AILiteracyComplete"));
+
+// AI Productivity product pages - lazy loaded
+const AIProductivity = lazy(() => import("@/pages/AIProductivity"));
+const AIProductivityFree = lazy(() => import("@/pages/AIProductivityFree"));
+const AIProductivityFreeSuccess = lazy(() => import("@/pages/AIProductivityFreeSuccess"));
+const AIProductivityCheckout = lazy(() => import("@/pages/AIProductivityCheckout"));
+const AIProductivityConfirmation = lazy(() => import("@/pages/AIProductivityConfirmation"));
 const PaidForcePasswordChange = lazy(() => import("@/pages/PaidForcePasswordChange"));
 const PaidForgotPassword = lazy(() => import("@/pages/PaidForgotPassword"));
 const PaidResetPassword = lazy(() => import("@/pages/PaidResetPassword"));
@@ -118,6 +125,11 @@ function Router() {
         <Route path="/ai-literacy" component={AILiteracy} />
         <Route path="/ai-literacy/module/:id" component={AILiteracyModule} />
         <Route path="/ai-literacy/complete" component={AILiteracyComplete} />
+        <Route path="/ai-productivity" component={AIProductivity} />
+        <Route path="/ai-productivity/free" component={AIProductivityFree} />
+        <Route path="/ai-productivity/free/success" component={AIProductivityFreeSuccess} />
+        <Route path="/ai-productivity/checkout" component={AIProductivityCheckout} />
+        <Route path="/ai-productivity/confirmation" component={AIProductivityConfirmation} />
         <Route path="/subscribe" component={Subscribe} />
         <Route path="/welcome" component={Welcome} />
         <Route path="/billing" component={Billing} />

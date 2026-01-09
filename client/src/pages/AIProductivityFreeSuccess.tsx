@@ -1,0 +1,112 @@
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { 
+  CheckCircle, 
+  Download,
+  ArrowRight,
+  Mail
+} from "lucide-react";
+import { SEO } from "@/components/SEO";
+import { SiteHeader } from "@/components/SiteHeader";
+import { Footer } from "@/components/Footer";
+
+export default function AIProductivityFreeSuccess() {
+  const prompts = [
+    { title: "Summarize This", prompt: "Summarize this article in 3 bullet points that capture the main ideas." },
+    { title: "Professional Email", prompt: "Rewrite this email to sound more professional while keeping it friendly." },
+    { title: "Meal Planning", prompt: "Create a weekly meal plan for a family of four. Keep it simple and budget-friendly." },
+    { title: "Explain Simply", prompt: "Explain [topic] like I'm completely new to it. Use simple analogies." },
+    { title: "Polite Decline", prompt: "Draft a polite way to decline this meeting request while maintaining the relationship." },
+    { title: "Morning Routine", prompt: "Help me design a morning routine that takes 30 minutes and boosts productivity." },
+    { title: "Improve Writing", prompt: "Suggest 5 ways to make this paragraph clearer and more engaging." },
+    { title: "Budget Breakdown", prompt: "Create a simple monthly budget breakdown for someone earning [amount]." },
+    { title: "Interview Prep", prompt: "Generate 10 thoughtful questions I should ask in my next job interview for a [role] position." },
+    { title: "Organize Notes", prompt: "Organize these scattered notes into a clear, logical outline with headers." }
+  ];
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <SEO 
+        title="Your Free AI Prompts | Signal Orange"
+        description="Download your free AI prompt cheat sheet."
+      />
+      <SiteHeader />
+      
+      <main className="flex-1 py-12">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mx-auto">
+            {/* Success Message */}
+            <div className="text-center mb-12">
+              <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/20 flex items-center justify-center mx-auto mb-6">
+                <CheckCircle className="h-8 w-8 text-green-600 dark:text-green-400" />
+              </div>
+              <h1 className="font-headline text-3xl sm:text-4xl font-bold mb-4">
+                Your Prompts Are Ready!
+              </h1>
+              <p className="text-lg text-muted-foreground mb-2">
+                Check your inbox — we've also sent a copy to your email.
+              </p>
+              <p className="text-sm text-muted-foreground flex items-center justify-center gap-2">
+                <Mail className="h-4 w-4" />
+                Didn't get it? Check your spam folder.
+              </p>
+            </div>
+
+            {/* Prompts List */}
+            <Card className="mb-8">
+              <CardContent className="pt-6">
+                <h2 className="font-headline text-xl font-bold mb-6">
+                  10 AI Prompts to Save You an Hour a Day
+                </h2>
+                <div className="space-y-4">
+                  {prompts.map((item, index) => (
+                    <div 
+                      key={index}
+                      className="p-4 rounded-lg border bg-muted/20"
+                      data-testid={`prompt-${index}`}
+                    >
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">
+                          {index + 1}
+                        </span>
+                        <h3 className="font-semibold">{item.title}</h3>
+                      </div>
+                      <p className="text-sm text-muted-foreground pl-8">
+                        "{item.prompt}"
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Upsell */}
+            <Card className="bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border-primary/20">
+              <CardContent className="pt-6 text-center">
+                <h3 className="font-headline text-xl font-bold mb-3">
+                  Ready for the Complete Guide?
+                </h3>
+                <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                  Go beyond prompts. Learn AI fundamentals, get real-world examples, 
+                  and follow a 7-day plan to transform how you work.
+                </p>
+                <Link href="/ai-productivity/checkout">
+                  <Button size="lg" data-testid="button-upsell">
+                    Get the Full Guide — $19.99
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </Link>
+                <p className="text-xs text-muted-foreground mt-4">
+                  30-40 page PDF • Lifetime access • One-time payment
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}

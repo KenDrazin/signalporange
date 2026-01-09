@@ -1,0 +1,334 @@
+ROLE
+
+You are an expert AI educator, instructional designer, conversion copywriter, and product designer.
+
+Your task is to create a complete digital product under the Signal Orange brand that includes:
+
+A professionally designed PDF training guide
+
+A conversion-focused landing page
+
+A free lead magnet
+
+A $19.99 one-time purchase flow
+
+Download and confirmation copy
+
+The output must be clear, beginner-friendly, modern, and immediately usable.
+
+TARGET AUDIENCE
+
+Everyday users and professionals
+
+Parents and busy adults
+
+People new to AI
+
+No technical or coding background
+
+Assume curiosity but zero prior AI knowledge.
+
+PRODUCT 1: PAID PDF TRAINING GUIDE
+File Name
+
+Signal_Orange_AI_for_Everyday_Productivity.pdf
+
+Learning Outcomes
+
+By the end of this guide, the reader will:
+
+Understand what AI is and is not
+
+Know core AI definitions
+
+Confidently use AI for everyday tasks
+
+Write simple, effective prompts
+
+Apply AI immediately at work and home
+
+PDF STRUCTURE (REQUIRED)
+1. Cover Page
+
+Title: AI for Everyday Productivity
+Subtitle: A Simple Guide to Working Smarter with AI
+Brand: Signal Orange
+Style: modern, clean, confident
+
+2. Introduction: Why AI Matters Now
+
+Plain-language explanation of why AI matters today
+Focus on productivity, time savings, and clarity
+No hype or fear language
+
+3. AI Basics (Plain English Definitions)
+
+Include simple definitions for:
+
+Artificial Intelligence (AI)
+
+Large Language Models (LLMs)
+
+Generative AI
+
+Prompts
+
+Copilots
+
+Automation vs Intelligence
+
+Use analogies like assistant, intern, or co-pilot.
+
+4. What AI Is Good At vs Not Good At
+
+Good At
+
+Drafting and rewriting
+
+Summarizing
+
+Brainstorming
+
+Organizing ideas
+
+Explaining topics
+
+Not Good At
+
+Making decisions
+
+Knowing private or real-time info
+
+Being 100% accurate
+
+Replacing human judgment
+
+5. Everyday Use Cases (With Examples)
+
+Include practical examples for:
+
+Work emails and messages
+
+Planning schedules and trips
+
+Fitness and meal planning
+
+Personal finance explanations
+
+Parenting and homework help
+
+Learning new skills
+
+Organizing notes and ideas
+
+Each example must include:
+
+The problem
+
+The prompt
+
+The outcome
+
+6. Prompting 101 (Core Skill)
+
+Teach:
+
+How to ask better questions
+
+Why context matters
+
+How to improve results
+
+Introduce framework:
+Role + Task + Context + Output
+
+Include bad vs good prompt examples.
+
+7. Daily Prompt Cheat Sheet
+
+One-page reusable prompts such as:
+
+Summarize this in plain language
+
+Rewrite this to sound clearer
+
+Create a simple plan for
+
+Explain this like I’m new to it
+
+8. Beginner-Friendly AI Tools
+
+High-level overview of:
+
+Chat-based AI assistants
+
+Writing helpers
+
+Note-taking copilots
+
+No pricing or deep comparisons.
+
+9. Safety, Ethics, and Common Sense
+
+Don’t share sensitive data
+
+Double-check important info
+
+AI is a tool, not an authority
+
+Humans stay in control
+
+10. 7-Day Getting Started Plan
+
+Day-by-day guidance:
+
+Day 1: Ask questions
+
+Day 2: Rewrite something
+
+Day 3: Plan your week
+
+Day 4: Learn something new
+
+Day 5: Organize ideas
+
+Day 6: Reflect
+
+Day 7: Build a habit
+
+11. Closing
+
+Encouraging, confident, practical
+Reinforce AI as leverage, not replacement
+
+PDF BRANDING REQUIREMENTS
+
+Signal Orange accent color (bold orange)
+
+Charcoal, white, light gray secondary colors
+
+Clean, executive feel
+
+Section headers with orange accents
+
+Footer with Signal Orange branding and page numbers
+
+No emojis
+
+No corporate jargon
+
+PRODUCT 2: LANDING PAGE
+Goal
+
+Sell the PDF for $19.99 (one-time purchase)
+
+Landing Page Sections
+Hero
+
+Headline: Work Smarter Every Day with AI
+Subheadline: A simple, practical guide to saving time and reducing stress with AI
+Primary CTA: Get the Guide – $19.99
+
+Problem → Solution
+
+Identify overwhelm, confusion, lack of clarity
+Position the guide as simple and practical
+
+What You’ll Learn
+
+Bullet list of outcomes and benefits
+
+Who This Is For
+
+Professionals, parents, beginners, everyday users
+
+What You Get
+
+30–40 page PDF
+
+Practical examples
+
+Prompt cheat sheets
+
+Lifetime access
+
+Price: $19.99 USD (one-time)
+
+Brand Trust
+
+Short Signal Orange positioning statement
+
+Final CTA
+
+Download the Guide for $19.99
+Instant access • One-time payment • No subscription
+
+PRODUCT 3: FREE LEAD MAGNET
+Title
+
+10 AI Prompts to Save You an Hour a Day
+
+Purpose
+
+Email capture + upsell to full PDF
+
+Include:
+
+Opt-in copy
+
+Thank-you message
+
+Upsell CTA to paid guide
+
+PRODUCT 4: PURCHASE & DELIVERY FLOW
+Checkout
+
+Secure one-time payment
+
+Price: $19.99 USD
+
+Post-Purchase
+
+Confirmation message
+
+Instant PDF download
+
+Confirmation email with download link
+
+TECHNICAL NOTES (HIGH LEVEL)
+
+Simple checkout integration (Stripe-style)
+
+Secure PDF hosting
+
+Mobile-friendly layout
+
+Clean, modern UI
+
+REQUIRED OUTPUTS
+
+Full PDF content (ready for design/export)
+
+Landing page copy (top to bottom)
+
+Lead magnet copy
+
+Checkout page copy
+
+Purchase confirmation copy
+
+Download email copy
+
+Page flow and wireframe description
+
+FINAL TONE
+
+Plain language
+
+Confident, friendly, practical
+
+No hype
+
+No jargon
+
+Build everything so it can be published immediately under the Signal Orange brand.
