@@ -135,6 +135,37 @@ export const subscribers = pgTable("subscribers", {
   index("idx_subscribers_is_active").on(table.isActive),
 ]);
 
+// Promo codes for AI Productivity guide
+export const promoCodes = pgTable("promo_codes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  code: text("code").notNull().unique(),
+  description: text("description"),
+  maxUses: integer("max_uses"), // null means unlimited
+  currentUses: integer("current_uses").default(0),
+  isActive: boolean("is_active").default(true),
+  expiresAt: timestamp("expires_at"), // null means never expires
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_promo_codes_code").on(table.code),
+  index("idx_promo_codes_is_active").on(table.isActive),
+]);
+
+// AI Productivity purchases (both paid and promo)
+export const aiProductivityPurchases = pgTable("ai_productivity_purchases", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull(),
+  name: text("name"),
+  purchaseType: text("purchase_type").notNull(), // "paid" or "promo"
+  stripeSessionId: text("stripe_session_id"), // null for promo purchases
+  promoCodeId: varchar("promo_code_id"), // null for paid purchases
+  promoCode: text("promo_code"), // Store the actual code used for reference
+  amount: integer("amount"), // Amount paid in cents (null for promo)
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_ai_productivity_purchases_email").on(table.email),
+  index("idx_ai_productivity_purchases_type").on(table.purchaseType),
+]);
+
 // Post likes (anonymous, tracked by fingerprint to prevent spam)
 export const postLikes = pgTable("post_likes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -201,6 +232,17 @@ export const insertPostLikeSchema = createInsertSchema(postLikes).omit({
   createdAt: true,
 });
 
+export const insertPromoCodeSchema = createInsertSchema(promoCodes).omit({
+  id: true,
+  createdAt: true,
+  currentUses: true,
+});
+
+export const insertAIProductivityPurchaseSchema = createInsertSchema(aiProductivityPurchases).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Post = typeof posts.$inferSelect;
 export type InsertProject = z.infer<typeof insertProjectSchema>;
@@ -223,6 +265,10 @@ export type InsertSubscriber = z.infer<typeof insertSubscriberSchema>;
 export type Subscriber = typeof subscribers.$inferSelect;
 export type InsertPostLike = z.infer<typeof insertPostLikeSchema>;
 export type PostLike = typeof postLikes.$inferSelect;
+export type InsertPromoCode = z.infer<typeof insertPromoCodeSchema>;
+export type PromoCode = typeof promoCodes.$inferSelect;
+export type InsertAIProductivityPurchase = z.infer<typeof insertAIProductivityPurchaseSchema>;
+export type AIProductivityPurchase = typeof aiProductivityPurchases.$inferSelect;
 
 // Schema for admin creating paid users (requires plain password instead of hash)
 export const createPaidUserSchema = z.object({

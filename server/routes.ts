@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { requireAuth, requireTwoFactor, requirePaidUser } from "./auth";
-import { insertPostSchema, insertProjectSchema, createPaidUserSchema } from "@shared/schema";
+import { insertPostSchema, insertProjectSchema, createPaidUserSchema, promoCodes, aiProductivityPurchases } from "@shared/schema";
 import bcrypt from "bcryptjs";
 import speakeasy from "speakeasy";
 import QRCode from "qrcode";
@@ -13,7 +13,7 @@ import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { ObjectPermission } from "./objectAcl";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { db } from "./db";
-import { sql } from "drizzle-orm";
+import { sql, eq, desc } from "drizzle-orm";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -1722,6 +1722,210 @@ Sitemap: ${baseUrl}/sitemap.xml`;
     } catch (error) {
       console.error("Error verifying purchase:", error);
       res.status(500).json({ message: "Failed to verify purchase" });
+    }
+  });
+
+  // Promo Code Routes
+  
+  // POST /api/promo/validate - Validate a promo code
+  app.post("/api/promo/validate", async (req, res) => {
+    try {
+      const { code } = req.body;
+
+      if (!code) {
+        return res.status(400).json({ valid: false, message: "Promo code is required" });
+      }
+
+      const [promoCode] = await db
+        .select()
+        .from(promoCodes)
+        .where(eq(promoCodes.code, code.toUpperCase()));
+
+      if (!promoCode) {
+        return res.json({ valid: false, message: "Invalid promo code" });
+      }
+
+      if (!promoCode.isActive) {
+        return res.json({ valid: false, message: "This promo code is no longer active" });
+      }
+
+      if (promoCode.expiresAt && new Date(promoCode.expiresAt) < new Date()) {
+        return res.json({ valid: false, message: "This promo code has expired" });
+      }
+
+      if (promoCode.maxUses && promoCode.currentUses !== null && promoCode.currentUses >= promoCode.maxUses) {
+        return res.json({ valid: false, message: "This promo code has reached its maximum uses" });
+      }
+
+      res.json({ valid: true, promoCodeId: promoCode.id });
+    } catch (error) {
+      console.error("Error validating promo code:", error);
+      res.status(500).json({ valid: false, message: "Failed to validate promo code" });
+    }
+  });
+
+  // POST /api/promo/redeem - Redeem a promo code
+  app.post("/api/promo/redeem", async (req, res) => {
+    try {
+      const { code, email, name } = req.body;
+
+      if (!code || !email) {
+        return res.status(400).json({ success: false, message: "Promo code and email are required" });
+      }
+
+      const [promoCode] = await db
+        .select()
+        .from(promoCodes)
+        .where(eq(promoCodes.code, code.toUpperCase()));
+
+      if (!promoCode) {
+        return res.json({ success: false, message: "Invalid promo code" });
+      }
+
+      if (!promoCode.isActive) {
+        return res.json({ success: false, message: "This promo code is no longer active" });
+      }
+
+      if (promoCode.expiresAt && new Date(promoCode.expiresAt) < new Date()) {
+        return res.json({ success: false, message: "This promo code has expired" });
+      }
+
+      if (promoCode.maxUses && promoCode.currentUses !== null && promoCode.currentUses >= promoCode.maxUses) {
+        return res.json({ success: false, message: "This promo code has reached its maximum uses" });
+      }
+
+      // Increment currentUses
+      await db
+        .update(promoCodes)
+        .set({ currentUses: (promoCode.currentUses || 0) + 1 })
+        .where(eq(promoCodes.id, promoCode.id));
+
+      // Create purchase record
+      const [purchase] = await db
+        .insert(aiProductivityPurchases)
+        .values({
+          email,
+          name: name || null,
+          purchaseType: "promo",
+          promoCodeId: promoCode.id,
+          promoCode: promoCode.code,
+        })
+        .returning();
+
+      res.json({ success: true, purchaseId: purchase.id });
+    } catch (error) {
+      console.error("Error redeeming promo code:", error);
+      res.status(500).json({ success: false, message: "Failed to redeem promo code" });
+    }
+  });
+
+  // POST /api/purchases/record - Record a paid purchase
+  app.post("/api/purchases/record", async (req, res) => {
+    try {
+      const { email, name, stripeSessionId, amount } = req.body;
+
+      if (!email || !stripeSessionId || amount === undefined) {
+        return res.status(400).json({ success: false, message: "Email, stripeSessionId, and amount are required" });
+      }
+
+      const [purchase] = await db
+        .insert(aiProductivityPurchases)
+        .values({
+          email,
+          name: name || null,
+          purchaseType: "paid",
+          stripeSessionId,
+          amount,
+        })
+        .returning();
+
+      res.json({ success: true, purchaseId: purchase.id });
+    } catch (error) {
+      console.error("Error recording purchase:", error);
+      res.status(500).json({ success: false, message: "Failed to record purchase" });
+    }
+  });
+
+  // GET /api/admin/promo-codes - List all promo codes (admin only)
+  app.get("/api/admin/promo-codes", requireTwoFactor, async (req, res) => {
+    try {
+      const codes = await db
+        .select()
+        .from(promoCodes)
+        .orderBy(desc(promoCodes.createdAt));
+
+      res.json(codes);
+    } catch (error) {
+      console.error("Error fetching promo codes:", error);
+      res.status(500).json({ message: "Failed to fetch promo codes" });
+    }
+  });
+
+  // POST /api/admin/promo-codes - Create a new promo code (admin only)
+  app.post("/api/admin/promo-codes", requireTwoFactor, async (req, res) => {
+    try {
+      const { code, description, maxUses, expiresAt } = req.body;
+
+      if (!code) {
+        return res.status(400).json({ success: false, message: "Promo code is required" });
+      }
+
+      // Check if code already exists
+      const [existing] = await db
+        .select()
+        .from(promoCodes)
+        .where(eq(promoCodes.code, code.toUpperCase()));
+
+      if (existing) {
+        return res.status(400).json({ success: false, message: "Promo code already exists" });
+      }
+
+      const [promoCode] = await db
+        .insert(promoCodes)
+        .values({
+          code: code.toUpperCase(),
+          description: description || null,
+          maxUses: maxUses || null,
+          expiresAt: expiresAt ? new Date(expiresAt) : null,
+          isActive: true,
+        })
+        .returning();
+
+      res.json({ success: true, promoCode });
+    } catch (error) {
+      console.error("Error creating promo code:", error);
+      res.status(500).json({ success: false, message: "Failed to create promo code" });
+    }
+  });
+
+  // DELETE /api/admin/promo-codes/:id - Delete a promo code (admin only)
+  app.delete("/api/admin/promo-codes/:id", requireTwoFactor, async (req, res) => {
+    try {
+      const { id } = req.params;
+
+      await db
+        .delete(promoCodes)
+        .where(eq(promoCodes.id, id));
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting promo code:", error);
+      res.status(500).json({ success: false, message: "Failed to delete promo code" });
+    }
+  });
+
+  // GET /api/admin/purchases - List all AI Productivity purchases (admin only)
+  app.get("/api/admin/purchases", requireTwoFactor, async (req, res) => {
+    try {
+      const purchases = await db
+        .select()
+        .from(aiProductivityPurchases)
+        .orderBy(desc(aiProductivityPurchases.createdAt));
+
+      res.json(purchases);
+    } catch (error) {
+      console.error("Error fetching purchases:", error);
+      res.status(500).json({ message: "Failed to fetch purchases" });
     }
   });
 
