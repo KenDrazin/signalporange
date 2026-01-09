@@ -1656,7 +1656,11 @@ Sitemap: ${baseUrl}/sitemap.xml`;
 
       const priceId = priceResult.rows[0].price_id as string;
       const host = req.get('host') || 'localhost:5000';
-      const protocol = req.protocol;
+      // Force HTTPS for production (Replit deployments are always HTTPS)
+      const isProduction = process.env.REPLIT_DEPLOYMENT === '1' || host.includes('.replit.app');
+      const protocol = isProduction ? 'https' : req.protocol;
+
+      console.log(`Creating checkout session: host=${host}, protocol=${protocol}, priceId=${priceId}`);
 
       // Create a checkout session
       const session = await stripe.checkout.sessions.create({
@@ -1678,9 +1682,36 @@ Sitemap: ${baseUrl}/sitemap.xml`;
       });
 
       res.json({ url: session.url, sessionId: session.id });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating checkout session:", error);
-      res.status(500).json({ message: "Failed to create checkout session" });
+      const errorMessage = error?.message || "Unknown error";
+      const errorType = error?.type || "unknown";
+      console.error(`Checkout error details: type=${errorType}, message=${errorMessage}`);
+      res.status(500).json({ 
+        message: "Failed to create checkout session",
+        error: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      });
+    }
+  });
+
+  // Debug endpoint to check Stripe configuration
+  app.get("/api/stripe/health", async (req, res) => {
+    try {
+      const stripe = await getUncachableStripeClient();
+      // Try to list one product to verify connection
+      const products = await stripe.products.list({ limit: 1 });
+      res.json({ 
+        status: "ok", 
+        stripeConnected: true,
+        productCount: products.data.length,
+        keyPrefix: process.env.MY_STRIPE_KEY ? 'MY_STRIPE_KEY' : 'connector'
+      });
+    } catch (error: any) {
+      console.error("Stripe health check failed:", error);
+      res.status(500).json({ 
+        status: "error", 
+        message: error?.message || "Unknown error"
+      });
     }
   });
 
