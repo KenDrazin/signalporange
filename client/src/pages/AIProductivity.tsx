@@ -21,8 +21,6 @@ import {
   FileText
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
-import { SiteHeader } from "@/components/SiteHeader";
-import { Footer } from "@/components/Footer";
 
 export default function AIProductivity() {
   const learningOutcomes = [
@@ -56,14 +54,13 @@ export default function AIProductivity() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <>
       <SEO 
         title="AI for Everyday Productivity | Signal Orange"
         description="A simple, practical guide to working smarter with AI. Save time, reduce stress, and get more done — no tech background needed."
       />
-      <SiteHeader />
       
-      <main className="flex-1">
+      <div className="bg-background">
         {/* Hero Section */}
         <section className="relative py-20 lg:py-28 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10" />
@@ -319,9 +316,7 @@ export default function AIProductivity() {
             </div>
           </div>
         </section>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </>
   );
 }
