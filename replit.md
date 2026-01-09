@@ -69,8 +69,21 @@ Preferred communication style: Simple, everyday language.
 - `/ai-literacy` - AI Literacy for CX Leaders educational program overview
 - `/ai-literacy/module/:id` - Individual AI Literacy modules (1-4)
 - `/ai-literacy/complete` - Program completion page with certificate
+- `/ai-productivity` - AI for Everyday Productivity digital product landing page ($19.99)
+- `/ai-productivity/free` - Free 10 AI prompts lead magnet with email capture
+- `/ai-productivity/free/success` - Success page showing free prompts
+- `/ai-productivity/checkout` - Checkout page that redirects to Stripe hosted checkout
+- `/ai-productivity/confirmation` - Purchase confirmation with PDF download
 
 **Data Layer**: Storage abstraction layer (`IStorage` interface) with `DbStorage` implementation using Drizzle ORM. This enables easy swapping of data sources while maintaining consistent API contracts.
+
+**Stripe Integration**: Payment processing for digital products using stripe-replit-sync:
+- Server initialization runs stripe-replit-sync migrations on startup
+- Products/prices are created via seed scripts and synced to local PostgreSQL `stripe` schema
+- Checkout sessions redirect to Stripe's hosted checkout page
+- Purchase verification via session_id in success URL
+- Webhook handler registered before express.json() middleware for proper payload handling
+- API routes: `/api/stripe/create-checkout-session`, `/api/stripe/verify-purchase/:sessionId`, `/api/stripe/ai-productivity-price`
 
 **Authentication & Security**: Secure admin authentication system for content management:
 - Session-based authentication with PostgreSQL session storage (connect-pg-simple)
