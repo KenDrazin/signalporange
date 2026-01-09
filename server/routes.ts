@@ -1640,21 +1640,9 @@ Sitemap: ${baseUrl}/sitemap.xml`;
 
       const stripe = await getUncachableStripeClient();
 
-      // Get the AI Productivity price from the database
-      // Use the live product ID to avoid test/live conflicts
-      const priceResult = await db.execute(sql`
-        SELECT pr.id as price_id
-        FROM stripe.products p
-        JOIN stripe.prices pr ON pr.product = p.id
-        WHERE p.id = 'prod_TlFHXS0eLFDBCb' AND p.active = true AND pr.active = true
-        LIMIT 1
-      `);
-
-      if (priceResult.rows.length === 0) {
-        return res.status(404).json({ message: "Product not found" });
-      }
-
-      const priceId = priceResult.rows[0].price_id as string;
+      // Use the live price ID directly - database may not be synced in production
+      // Live product: prod_TlFHXS0eLFDBCb, Live price: price_1SnimTLT72JJG9gNaDaJuxSz
+      const priceId = 'price_1SnimTLT72JJG9gNaDaJuxSz';
       const host = req.get('host') || 'localhost:5000';
       // Force HTTPS for production (Replit deployments are always HTTPS)
       const isProduction = process.env.REPLIT_DEPLOYMENT === '1' || host.includes('.replit.app');
