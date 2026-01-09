@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,9 @@ import {
   ArrowLeft,
   FileText,
   Download,
-  Shield
+  Shield,
+  Tag,
+  Loader2
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { useToast } from "@/hooks/use-toast";
@@ -20,7 +22,12 @@ import { apiRequest } from "@/lib/queryClient";
 
 export default function AIProductivityCheckout() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [isProcessing, setIsProcessing] = useState(false);
+  const [promoCode, setPromoCode] = useState("");
+  const [promoValidating, setPromoValidating] = useState(false);
+  const [promoApplied, setPromoApplied] = useState(false);
+  const [validPromoCodeId, setValidPromoCodeId] = useState<string | null>(null);
   
   const [formData, setFormData] = useState({
     email: "",
@@ -30,6 +37,48 @@ export default function AIProductivityCheckout() {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
+  };
+
+  const handleApplyPromo = async () => {
+    if (!promoCode.trim()) {
+      toast({
+        title: "Enter a promo code",
+        description: "Please enter a promo code to apply.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setPromoValidating(true);
+    try {
+      const response = await apiRequest("POST", "/api/promo/validate", {
+        code: promoCode.trim().toUpperCase(),
+      });
+      const data = await response.json();
+
+      if (data.valid) {
+        setPromoApplied(true);
+        setValidPromoCodeId(data.promoCodeId);
+        toast({
+          title: "Promo code applied!",
+          description: "Your discount has been applied. Complete the form to get free access.",
+        });
+      } else {
+        toast({
+          title: "Invalid promo code",
+          description: data.message || "This promo code is not valid.",
+          variant: "destructive",
+        });
+      }
+    } catch {
+      toast({
+        title: "Error",
+        description: "Could not validate promo code. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setPromoValidating(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,17 +96,33 @@ export default function AIProductivityCheckout() {
     setIsProcessing(true);
     
     try {
-      const response = await apiRequest("POST", "/api/stripe/create-checkout-session", {
-        email: formData.email,
-        name: formData.name,
-      });
-      
-      const data = await response.json();
-      
-      if (data.url) {
-        window.location.href = data.url;
+      if (promoApplied && validPromoCodeId) {
+        const response = await apiRequest("POST", "/api/promo/redeem", {
+          code: promoCode.trim().toUpperCase(),
+          email: formData.email,
+          name: formData.name,
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          setLocation(`/ai-productivity/confirmation?promo=true&purchaseId=${data.purchaseId}`);
+        } else {
+          throw new Error(data.message || "Promo redemption failed");
+        }
       } else {
-        throw new Error("No checkout URL returned");
+        const response = await apiRequest("POST", "/api/stripe/create-checkout-session", {
+          email: formData.email,
+          name: formData.name,
+        });
+        
+        const data = await response.json();
+        
+        if (data.url) {
+          window.location.href = data.url;
+        } else {
+          throw new Error("No checkout URL returned");
+        }
       }
     } catch (error) {
       console.error("Checkout error:", error);
@@ -129,9 +194,19 @@ export default function AIProductivityCheckout() {
 
                     <Separator />
 
+                    {promoApplied && (
+                      <div className="flex justify-between items-center text-sm text-green-600 dark:text-green-400">
+                        <span className="flex items-center gap-2">
+                          <Tag className="h-4 w-4" />
+                          Promo: {promoCode.toUpperCase()}
+                        </span>
+                        <span>-$19.99</span>
+                      </div>
+                    )}
+
                     <div className="flex justify-between items-center font-semibold text-lg">
                       <span>Total</span>
-                      <span>$19.99 USD</span>
+                      <span>{promoApplied ? "$0.00 USD" : "$19.99 USD"}</span>
                     </div>
 
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -184,6 +259,47 @@ export default function AIProductivityCheckout() {
                         />
                       </div>
 
+                      <Separator className="my-4" />
+
+                      <div className="space-y-2">
+                        <Label htmlFor="promo" className="flex items-center gap-2">
+                          <Tag className="h-4 w-4" />
+                          Promo Code (Optional)
+                        </Label>
+                        <div className="flex gap-2">
+                          <Input
+                            id="promo"
+                            type="text"
+                            placeholder="Enter code"
+                            value={promoCode}
+                            onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+                            disabled={promoApplied}
+                            data-testid="input-promo"
+                            className="flex-1"
+                          />
+                          <Button
+                            type="button"
+                            variant={promoApplied ? "secondary" : "outline"}
+                            onClick={handleApplyPromo}
+                            disabled={promoValidating || promoApplied}
+                            data-testid="button-apply-promo"
+                          >
+                            {promoValidating ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : promoApplied ? (
+                              <CheckCircle className="h-4 w-4 text-green-600" />
+                            ) : (
+                              "Apply"
+                            )}
+                          </Button>
+                        </div>
+                        {promoApplied && (
+                          <p className="text-xs text-green-600 dark:text-green-400">
+                            Promo code applied - Free access granted!
+                          </p>
+                        )}
+                      </div>
+
                       <Button 
                         type="submit" 
                         size="lg" 
@@ -192,7 +308,12 @@ export default function AIProductivityCheckout() {
                         data-testid="button-pay"
                       >
                         {isProcessing ? (
-                          "Redirecting to checkout..."
+                          promoApplied ? "Processing..." : "Redirecting to checkout..."
+                        ) : promoApplied ? (
+                          <>
+                            <Download className="mr-2 h-4 w-4" />
+                            Get Free Access
+                          </>
                         ) : (
                           <>
                             <Lock className="mr-2 h-4 w-4" />
@@ -202,7 +323,9 @@ export default function AIProductivityCheckout() {
                       </Button>
 
                       <p className="text-xs text-center text-muted-foreground">
-                        You'll be redirected to Stripe's secure checkout to complete payment
+                        {promoApplied 
+                          ? "Your promo code grants you free access - no payment required!"
+                          : "You'll be redirected to Stripe's secure checkout to complete payment"}
                       </p>
 
                       <div className="flex items-center justify-center gap-4 pt-2">

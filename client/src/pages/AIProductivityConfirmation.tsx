@@ -28,6 +28,27 @@ export default function AIProductivityConfirmation() {
     const verifyPurchase = async () => {
       const params = new URLSearchParams(searchString);
       const sessionId = params.get("session_id");
+      const isPromo = params.get("promo") === "true";
+      const purchaseId = params.get("purchaseId");
+
+      if (isPromo && purchaseId) {
+        try {
+          const response = await fetch(`/api/purchases/verify/${purchaseId}`);
+          const data = await response.json();
+
+          if (data.verified) {
+            setVerified(true);
+            setEmail(data.email || "");
+            localStorage.setItem("aiProductivity.purchaseId", purchaseId);
+            localStorage.setItem("aiProductivity.purchaseType", "promo");
+            localStorage.setItem("aiProductivity.purchaseDate", new Date().toISOString());
+          }
+        } catch (error) {
+          console.error("Error verifying promo purchase:", error);
+        }
+        setIsVerifying(false);
+        return;
+      }
 
       if (sessionId) {
         try {
@@ -37,19 +58,40 @@ export default function AIProductivityConfirmation() {
           if (data.verified) {
             setVerified(true);
             setEmail(data.email || "");
-            localStorage.setItem("aiProductivity.purchased", "true");
-            localStorage.setItem("aiProductivity.purchaseEmail", data.email || "");
+            localStorage.setItem("aiProductivity.sessionId", sessionId);
+            localStorage.setItem("aiProductivity.purchaseType", "paid");
             localStorage.setItem("aiProductivity.purchaseDate", new Date().toISOString());
           }
         } catch (error) {
           console.error("Error verifying purchase:", error);
         }
       } else {
-        const purchased = localStorage.getItem("aiProductivity.purchased");
-        const purchaseEmail = localStorage.getItem("aiProductivity.purchaseEmail");
-        if (purchased === "true") {
-          setVerified(true);
-          setEmail(purchaseEmail || "");
+        // Try to verify using stored purchase ID (server-side verification required)
+        const storedPurchaseId = localStorage.getItem("aiProductivity.purchaseId");
+        const storedSessionId = localStorage.getItem("aiProductivity.sessionId");
+        
+        if (storedPurchaseId) {
+          try {
+            const response = await fetch(`/api/purchases/verify/${storedPurchaseId}`);
+            const data = await response.json();
+            if (data.verified) {
+              setVerified(true);
+              setEmail(data.email || "");
+            }
+          } catch {
+            // Failed to verify, access denied
+          }
+        } else if (storedSessionId) {
+          try {
+            const response = await fetch(`/api/stripe/verify-purchase/${storedSessionId}`);
+            const data = await response.json();
+            if (data.verified) {
+              setVerified(true);
+              setEmail(data.email || "");
+            }
+          } catch {
+            // Failed to verify, access denied
+          }
         }
       }
       setIsVerifying(false);
@@ -146,7 +188,9 @@ export default function AIProductivityConfirmation() {
                 <CheckCircle className="h-10 w-10 text-green-600 dark:text-green-400" />
               </div>
               <h1 className="font-headline text-3xl sm:text-4xl font-bold mb-4">
-                Thank You for Your Purchase!
+                {new URLSearchParams(searchString).get("promo") === "true"
+                  ? "Promo Code Redeemed!"
+                  : "Thank You for Your Purchase!"}
               </h1>
               <p className="text-lg text-muted-foreground">
                 Your guide is ready to download.

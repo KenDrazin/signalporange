@@ -1794,11 +1794,25 @@ Sitemap: ${baseUrl}/sitemap.xml`;
         return res.json({ success: false, message: "This promo code has reached its maximum uses" });
       }
 
-      // Increment currentUses
-      await db
+      // Atomic update with WHERE clause to prevent race conditions
+      // This ensures current_uses can never exceed max_uses even under concurrent requests
+      const updateResult = await db
         .update(promoCodes)
-        .set({ currentUses: (promoCode.currentUses || 0) + 1 })
-        .where(eq(promoCodes.id, promoCode.id));
+        .set({ currentUses: sql`COALESCE(current_uses, 0) + 1` })
+        .where(
+          promoCode.maxUses
+            ? and(
+                eq(promoCodes.id, promoCode.id),
+                sql`COALESCE(current_uses, 0) < ${promoCode.maxUses}`
+              )
+            : eq(promoCodes.id, promoCode.id)
+        )
+        .returning();
+
+      // If no rows were updated, the code has reached its max uses (race condition prevented)
+      if (updateResult.length === 0) {
+        return res.json({ success: false, message: "This promo code has reached its maximum uses" });
+      }
 
       // Create purchase record
       const [purchase] = await db
@@ -1812,7 +1826,7 @@ Sitemap: ${baseUrl}/sitemap.xml`;
         })
         .returning();
 
-      res.json({ success: true, purchaseId: purchase.id });
+      res.json({ success: true, purchaseId: purchase.id, email });
     } catch (error) {
       console.error("Error redeeming promo code:", error);
       res.status(500).json({ success: false, message: "Failed to redeem promo code" });
@@ -1843,6 +1857,35 @@ Sitemap: ${baseUrl}/sitemap.xml`;
     } catch (error) {
       console.error("Error recording purchase:", error);
       res.status(500).json({ success: false, message: "Failed to record purchase" });
+    }
+  });
+
+  // GET /api/purchases/verify/:purchaseId - Verify a purchase by ID
+  app.get("/api/purchases/verify/:purchaseId", async (req, res) => {
+    try {
+      const { purchaseId } = req.params;
+
+      if (!purchaseId) {
+        return res.status(400).json({ verified: false, message: "Purchase ID is required" });
+      }
+
+      const [purchase] = await db
+        .select()
+        .from(aiProductivityPurchases)
+        .where(eq(aiProductivityPurchases.id, purchaseId));
+
+      if (!purchase) {
+        return res.json({ verified: false, message: "Purchase not found" });
+      }
+
+      res.json({ 
+        verified: true, 
+        purchaseType: purchase.purchaseType,
+        email: purchase.email,
+      });
+    } catch (error) {
+      console.error("Error verifying purchase:", error);
+      res.status(500).json({ verified: false, message: "Failed to verify purchase" });
     }
   });
 

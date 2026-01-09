@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { PenSquare, LogOut, Users, UserPlus, Settings, Edit, Trash2, List, Upload, FileText, BarChart3, TrendingUp, Eye, Briefcase } from "lucide-react";
+import { PenSquare, LogOut, Users, UserPlus, Settings, Edit, Trash2, List, Upload, FileText, BarChart3, TrendingUp, Eye, Briefcase, Tag } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -422,6 +422,86 @@ export default function AdminDashboard() {
 
   const { data: leadsData, isLoading: leadsLoading } = useQuery<Lead[]>({
     queryKey: ["/api/admin/leads"],
+  });
+
+  // Promo codes and purchases queries
+  const { data: promoCodesData, isLoading: promoCodesLoading } = useQuery<Array<{
+    id: string;
+    code: string;
+    description: string | null;
+    maxUses: number | null;
+    currentUses: number | null;
+    isActive: boolean | null;
+    expiresAt: string | null;
+    createdAt: string | null;
+  }>>({
+    queryKey: ["/api/admin/promo-codes"],
+  });
+
+  const { data: purchasesData, isLoading: purchasesLoading } = useQuery<Array<{
+    id: string;
+    email: string;
+    name: string | null;
+    purchaseType: string;
+    stripeSessionId: string | null;
+    promoCodeId: string | null;
+    promoCode: string | null;
+    amount: number | null;
+    createdAt: string | null;
+  }>>({
+    queryKey: ["/api/admin/purchases"],
+  });
+
+  // Promo code form state
+  const [promoCodeInput, setPromoCodeInput] = useState("");
+  const [promoDescriptionInput, setPromoDescriptionInput] = useState("");
+  const [promoMaxUsesInput, setPromoMaxUsesInput] = useState("");
+  const [promoExpiresAtInput, setPromoExpiresAtInput] = useState("");
+  const [deletePromoId, setDeletePromoId] = useState<string | null>(null);
+
+  const createPromoCodeMutation = useMutation({
+    mutationFn: async (data: { code: string; description?: string; maxUses?: number; expiresAt?: string }) => {
+      return await apiRequest("POST", "/api/admin/promo-codes", data);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/admin/promo-codes"] });
+      toast({
+        title: "Success",
+        description: "Promo code created successfully",
+      });
+      setPromoCodeInput("");
+      setPromoDescriptionInput("");
+      setPromoMaxUsesInput("");
+      setPromoExpiresAtInput("");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create promo code",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deletePromoCodeMutation = useMutation({
+    mutationFn: async (promoId: string) => {
+      return await apiRequest("DELETE", `/api/admin/promo-codes/${promoId}`);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/admin/promo-codes"] });
+      toast({
+        title: "Success",
+        description: "Promo code deleted successfully",
+      });
+      setDeletePromoId(null);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete promo code",
+        variant: "destructive",
+      });
+    },
   });
 
   const updatePageSettingMutation = useMutation({
@@ -1149,7 +1229,7 @@ export default function AdminDashboard() {
           </div>
 
           <Tabs defaultValue="posts" className="w-full">
-            <TabsList className="grid w-full max-w-6xl grid-cols-8">
+            <TabsList className="grid w-full max-w-6xl grid-cols-9">
               <TabsTrigger value="posts" data-testid="tab-posts">
                 <PenSquare className="h-4 w-4 mr-2" />
                 Blog Posts
@@ -1173,6 +1253,10 @@ export default function AdminDashboard() {
               <TabsTrigger value="leads" data-testid="tab-leads">
                 <FileText className="h-4 w-4 mr-2" />
                 Leads
+              </TabsTrigger>
+              <TabsTrigger value="promo" data-testid="tab-promo">
+                <Tag className="h-4 w-4 mr-2" />
+                Promo Codes
               </TabsTrigger>
               <TabsTrigger value="pages" data-testid="tab-pages">
                 <Settings className="h-4 w-4 mr-2" />
@@ -2389,6 +2473,219 @@ export default function AdminDashboard() {
               </Card>
             </TabsContent>
 
+            <TabsContent value="promo" className="mt-6">
+              <div className="space-y-6">
+                {/* Create Promo Code Card */}
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Tag className="h-5 w-5 text-primary" />
+                      <CardTitle>Create Promo Code</CardTitle>
+                    </div>
+                    <CardDescription>
+                      Create a new promo code for free access to AI Productivity Guide
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const data: { code: string; description?: string; maxUses?: number; expiresAt?: string } = {
+                          code: promoCodeInput.toUpperCase(),
+                        };
+                        if (promoDescriptionInput) data.description = promoDescriptionInput;
+                        if (promoMaxUsesInput) data.maxUses = parseInt(promoMaxUsesInput);
+                        if (promoExpiresAtInput) data.expiresAt = promoExpiresAtInput;
+                        createPromoCodeMutation.mutate(data);
+                      }}
+                      className="space-y-4"
+                    >
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Code *</label>
+                          <Input
+                            value={promoCodeInput}
+                            onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
+                            placeholder="PROMO2024"
+                            required
+                            data-testid="input-promo-code"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Description (optional)</label>
+                          <Input
+                            value={promoDescriptionInput}
+                            onChange={(e) => setPromoDescriptionInput(e.target.value)}
+                            placeholder="Holiday special promo"
+                            data-testid="input-promo-description"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Max Uses (optional)</label>
+                          <Input
+                            type="number"
+                            value={promoMaxUsesInput}
+                            onChange={(e) => setPromoMaxUsesInput(e.target.value)}
+                            placeholder="Leave empty for unlimited"
+                            min="1"
+                            data-testid="input-promo-max-uses"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Expires At (optional)</label>
+                          <Input
+                            type="date"
+                            value={promoExpiresAtInput}
+                            onChange={(e) => setPromoExpiresAtInput(e.target.value)}
+                            data-testid="input-promo-expires-at"
+                          />
+                        </div>
+                      </div>
+                      <Button
+                        type="submit"
+                        disabled={!promoCodeInput || createPromoCodeMutation.isPending}
+                        data-testid="button-create-promo"
+                      >
+                        {createPromoCodeMutation.isPending ? "Creating..." : "Create Promo Code"}
+                      </Button>
+                    </form>
+                  </CardContent>
+                </Card>
+
+                {/* Promo Codes List Card */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Existing Promo Codes</CardTitle>
+                    <CardDescription>
+                      Manage your promo codes for AI Productivity Guide
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {promoCodesLoading ? (
+                      <div className="text-center py-8 text-muted-foreground">Loading promo codes...</div>
+                    ) : promoCodesData && promoCodesData.length > 0 ? (
+                      <div className="space-y-3">
+                        {promoCodesData.map((promo) => (
+                          <div
+                            key={promo.id}
+                            className="flex items-center justify-between p-4 border rounded-md"
+                            data-testid={`promo-item-${promo.id}`}
+                          >
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono font-bold text-primary" data-testid={`promo-code-${promo.id}`}>
+                                  {promo.code}
+                                </span>
+                                <span
+                                  className={`text-xs px-2 py-0.5 rounded-full ${
+                                    promo.isActive
+                                      ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                                      : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                                  }`}
+                                  data-testid={`promo-status-${promo.id}`}
+                                >
+                                  {promo.isActive ? "Active" : "Inactive"}
+                                </span>
+                              </div>
+                              {promo.description && (
+                                <p className="text-sm text-muted-foreground mt-1" data-testid={`promo-description-${promo.id}`}>
+                                  {promo.description}
+                                </p>
+                              )}
+                              <div className="flex gap-4 mt-2 text-xs text-muted-foreground">
+                                <span data-testid={`promo-uses-${promo.id}`}>
+                                  Uses: {promo.currentUses || 0}{promo.maxUses ? ` / ${promo.maxUses}` : " (unlimited)"}
+                                </span>
+                                {promo.expiresAt && (
+                                  <span data-testid={`promo-expires-${promo.id}`}>
+                                    Expires: {new Date(promo.expiresAt).toLocaleDateString()}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              onClick={() => setDeletePromoId(promo.id)}
+                              data-testid={`button-delete-promo-${promo.id}`}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-muted-foreground text-center py-4">No promo codes created yet</p>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* AI Productivity Purchases Card */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>AI Productivity Purchases</CardTitle>
+                    <CardDescription>
+                      View all purchases of the AI Productivity Guide (paid and promo)
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {purchasesLoading ? (
+                      <div className="text-center py-8 text-muted-foreground">Loading purchases...</div>
+                    ) : purchasesData && purchasesData.length > 0 ? (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-sm">
+                          <thead>
+                            <tr className="border-b">
+                              <th className="text-left py-2 font-medium">Email</th>
+                              <th className="text-left py-2 font-medium">Name</th>
+                              <th className="text-left py-2 font-medium">Type</th>
+                              <th className="text-left py-2 font-medium">Promo Code</th>
+                              <th className="text-left py-2 font-medium">Amount</th>
+                              <th className="text-left py-2 font-medium">Date</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {purchasesData.map((purchase) => (
+                              <tr key={purchase.id} className="border-b" data-testid={`purchase-row-${purchase.id}`}>
+                                <td className="py-2" data-testid={`purchase-email-${purchase.id}`}>
+                                  {purchase.email}
+                                </td>
+                                <td className="py-2" data-testid={`purchase-name-${purchase.id}`}>
+                                  {purchase.name || "-"}
+                                </td>
+                                <td className="py-2" data-testid={`purchase-type-${purchase.id}`}>
+                                  <span
+                                    className={`text-xs px-2 py-0.5 rounded-full ${
+                                      purchase.purchaseType === "paid"
+                                        ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                                        : "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+                                    }`}
+                                  >
+                                    {purchase.purchaseType}
+                                  </span>
+                                </td>
+                                <td className="py-2 font-mono" data-testid={`purchase-promo-${purchase.id}`}>
+                                  {purchase.promoCode || "-"}
+                                </td>
+                                <td className="py-2" data-testid={`purchase-amount-${purchase.id}`}>
+                                  {purchase.amount ? `$${(purchase.amount / 100).toFixed(2)}` : "-"}
+                                </td>
+                                <td className="py-2" data-testid={`purchase-date-${purchase.id}`}>
+                                  {purchase.createdAt ? new Date(purchase.createdAt).toLocaleDateString() : "-"}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <p className="text-muted-foreground text-center py-4">No purchases yet</p>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+
             <TabsContent value="analytics" className="mt-6">
               <AnalyticsDashboard />
             </TabsContent>
@@ -2452,6 +2749,27 @@ export default function AdminDashboard() {
             <AlertDialogAction
               onClick={() => deleteUserId && deleteUserMutation.mutate(deleteUserId)}
               data-testid="button-confirm-delete-user"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Promo Code Confirmation Dialog */}
+      <AlertDialog open={!!deletePromoId} onOpenChange={() => setDeletePromoId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the promo code.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete-promo">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deletePromoId && deletePromoCodeMutation.mutate(deletePromoId)}
+              data-testid="button-confirm-delete-promo"
             >
               Delete
             </AlertDialogAction>
