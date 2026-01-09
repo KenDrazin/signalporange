@@ -3,12 +3,12 @@ import Stripe from 'stripe';
 let connectionSettings: any;
 
 async function getCredentials() {
-  // First check for direct environment variable (preferred for live keys)
-  if (process.env.STRIPE_SECRET_KEY) {
-    console.log('Using STRIPE_SECRET_KEY from environment');
+  // First check for live secret key (preferred for production)
+  if (process.env.STRIPE_LIVE_SECRET_KEY) {
+    console.log('Using STRIPE_LIVE_SECRET_KEY from environment');
     return {
-      publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || '',
-      secretKey: process.env.STRIPE_SECRET_KEY,
+      publishableKey: process.env.STRIPE_LIVE_PUBLISHABLE_KEY || '',
+      secretKey: process.env.STRIPE_LIVE_SECRET_KEY,
     };
   }
 
