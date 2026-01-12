@@ -61,7 +61,7 @@ export default function AIProductivity() {
     { icon: Target, text: "Real-world examples with prompts" },
     { icon: Zap, text: "Daily prompt cheat sheets" },
     { icon: Calendar, text: "7-day getting started plan" },
-    { icon: Download, text: "Lifetime access — download anytime" }
+    { icon: Download, text: "Instant download — yours to keep" }
   ];
 
   const whoIsFor = [
@@ -97,7 +97,7 @@ export default function AIProductivity() {
     },
     {
       question: "What format is the guide in?",
-      answer: "It's a downloadable PDF (30-40 pages) that you can read on any device, print out, or reference anytime. Once you purchase, you have lifetime access to download it whenever you need."
+      answer: "It's a downloadable PDF (30-40 pages) that you can read on any device, print out, or reference anytime. Once you download it, you have it — it's yours to keep."
     },
     {
       question: "What if it doesn't work for me?",
@@ -139,7 +139,7 @@ export default function AIProductivity() {
                   </Button>
                 </Link>
                 <p className="text-sm text-muted-foreground">
-                  One-time payment • Instant download • Lifetime access
+                  One-time payment • Instant download • Yours to keep
                 </p>
               </div>
             </div>

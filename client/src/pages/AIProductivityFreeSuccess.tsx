@@ -130,7 +130,7 @@ export default function AIProductivityFreeSuccess() {
                   </Button>
                 </Link>
                 <p className="text-xs text-muted-foreground mt-4">
-                  30-40 page PDF • Lifetime access • One-time payment
+                  30-40 page PDF • Yours to keep • One-time payment
                 </p>
               </CardContent>
             </Card>

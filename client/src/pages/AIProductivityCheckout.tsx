@@ -148,7 +148,7 @@ export default function AIProductivityCheckout() {
     "Real-world examples with prompts",
     "Daily prompt cheat sheets",
     "7-day getting started plan",
-    "Lifetime access to updates"
+    "Download once, keep forever"
   ];
 
   return (
