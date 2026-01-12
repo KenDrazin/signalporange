@@ -20,8 +20,15 @@ import {
   GraduationCap,
   FileText,
   ShieldCheck,
-  Lock
+  Lock,
+  HelpCircle
 } from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { SEO } from "@/components/SEO";
 import { useEffect, useState } from "react";
 import { captureUTMParams } from "@/lib/utm";
@@ -69,6 +76,33 @@ export default function AIProductivity() {
     { icon: Calendar, title: "Schedule Planning", desc: "Organize your week in minutes" },
     { icon: DollarSign, title: "Personal Finance", desc: "Understand budgets and decisions" },
     { icon: BookOpen, title: "Learning New Skills", desc: "Get explanations that make sense" }
+  ];
+
+  const faqs = [
+    {
+      question: "Do I need any technical background to use this guide?",
+      answer: "Not at all. This guide is written specifically for beginners with zero technical experience. Everything is explained in plain English with step-by-step instructions anyone can follow."
+    },
+    {
+      question: "Which AI tools does this cover?",
+      answer: "The guide focuses on the most popular and accessible AI assistants: ChatGPT, Claude, and Google Gemini. These are free to use and work right in your web browser — no special software needed."
+    },
+    {
+      question: "Will this work for my specific job or situation?",
+      answer: "Yes! The prompts and techniques are designed for universal tasks: emails, planning, research, writing, and problem-solving. Whether you're a manager, parent, student, or retiree, you'll find practical applications."
+    },
+    {
+      question: "How is this different from free tutorials online?",
+      answer: "Free tutorials are often scattered, outdated, or overly technical. This guide is a complete, structured system with 50+ ready-to-use prompts you can copy and paste immediately. It saves you hours of trial and error."
+    },
+    {
+      question: "What format is the guide in?",
+      answer: "It's a downloadable PDF (30-40 pages) that you can read on any device, print out, or reference anytime. Once you purchase, you have lifetime access to download it whenever you need."
+    },
+    {
+      question: "What if it doesn't work for me?",
+      answer: "We offer a 30-day money-back guarantee, no questions asked. If you're not satisfied for any reason, just email us and we'll refund your purchase in full."
+    }
   ];
 
   return (
@@ -298,8 +332,45 @@ export default function AIProductivity() {
           </div>
         </section>
 
-        {/* Trust / Brand */}
+        {/* FAQ Section */}
         <section className="py-16 bg-muted/30">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl mx-auto">
+              <div className="text-center mb-12">
+                <div className="flex items-center justify-center gap-2 mb-4">
+                  <HelpCircle className="h-6 w-6 text-primary" />
+                </div>
+                <h2 className="font-headline text-3xl sm:text-4xl font-bold mb-4">
+                  Frequently Asked Questions
+                </h2>
+                <p className="text-muted-foreground">
+                  Got questions? We've got answers.
+                </p>
+              </div>
+              
+              <Accordion type="single" collapsible className="space-y-4">
+                {faqs.map((faq, index) => (
+                  <AccordionItem 
+                    key={index} 
+                    value={`faq-${index}`}
+                    className="bg-card border rounded-lg px-6"
+                    data-testid={`faq-${index}`}
+                  >
+                    <AccordionTrigger className="text-left font-medium hover:no-underline py-4">
+                      {faq.question}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground pb-4">
+                      {faq.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </div>
+          </div>
+        </section>
+
+        {/* Trust / Brand */}
+        <section className="py-16">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mx-auto text-center">
               <div className="flex items-center justify-center gap-2 mb-4">
