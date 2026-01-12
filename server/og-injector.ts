@@ -91,6 +91,16 @@ export async function getOGData(url: string, host: string): Promise<OGData> {
         title: `Free AI Learning Guide | ${SITE_NAME}`,
         description: "Get your free guide to mastering AI in customer experience. Essential knowledge for CX professionals.",
       },
+      "/ai-productivity": {
+        title: `AI for Everyday Productivity | ${SITE_NAME}`,
+        description: "Master ChatGPT, Claude & Gemini with 50 ready-to-use prompts. Transform how you work with practical AI techniques that deliver real results.",
+        image: "https://signalorange.io/og-ai-productivity.jpg",
+      },
+      "/ai-productivity/free": {
+        title: `10 Free AI Prompts | ${SITE_NAME}`,
+        description: "Get 10 high-impact AI prompts for free. Experience the power of structured prompting before you buy.",
+        image: "https://signalorange.io/og-ai-productivity.jpg",
+      },
       "/contact": {
         title: `Contact | ${SITE_NAME}`,
         description: "Get in touch to discuss CX AI, contact center innovation, or collaboration opportunities.",
