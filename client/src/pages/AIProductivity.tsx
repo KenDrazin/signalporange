@@ -18,11 +18,27 @@ import {
   Mail,
   DollarSign,
   GraduationCap,
-  FileText
+  FileText,
+  ShieldCheck,
+  Lock
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
+import { useEffect, useState } from "react";
+import { captureUTMParams } from "@/lib/utm";
 
 export default function AIProductivity() {
+  const [showMobileCTA, setShowMobileCTA] = useState(false);
+
+  useEffect(() => {
+    captureUTMParams();
+    
+    const handleScroll = () => {
+      setShowMobileCTA(window.scrollY > 400);
+    };
+    
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
   const learningOutcomes = [
     "Understand what AI is and isn't — in plain English",
     "Know the core AI terms everyone's using",
@@ -313,9 +329,52 @@ export default function AIProductivity() {
               <p className="text-sm text-muted-foreground mt-4">
                 Instant access • One-time payment • No subscription required
               </p>
+              
+              {/* Money-back guarantee */}
+              <div className="mt-8 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/10 border border-green-500/20">
+                <ShieldCheck className="h-5 w-5 text-green-600 dark:text-green-400" />
+                <span className="text-sm font-medium text-green-700 dark:text-green-300">
+                  30-Day Money-Back Guarantee
+                </span>
+              </div>
             </div>
           </div>
         </section>
+
+        {/* Trust badges */}
+        <section className="py-8 border-t">
+          <div className="container mx-auto px-4">
+            <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <Lock className="h-4 w-4" />
+                <span>Secure checkout via Stripe</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4" />
+                <span>30-day money-back guarantee</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Download className="h-4 w-4" />
+                <span>Instant PDF download</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Mobile sticky CTA */}
+      <div 
+        className={`fixed bottom-0 left-0 right-0 z-50 p-4 bg-background/95 backdrop-blur-sm border-t shadow-lg transition-transform duration-300 md:hidden ${
+          showMobileCTA ? 'translate-y-0' : 'translate-y-full'
+        }`}
+        data-testid="mobile-sticky-cta"
+      >
+        <Link href="/ai-productivity/checkout">
+          <Button size="lg" className="w-full text-base py-6" data-testid="button-mobile-cta">
+            Get the Guide — $19.99
+            <ArrowRight className="ml-2 h-5 w-5" />
+          </Button>
+        </Link>
       </div>
     </>
   );

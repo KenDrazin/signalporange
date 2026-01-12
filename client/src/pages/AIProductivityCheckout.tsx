@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,11 +14,13 @@ import {
   Download,
   Shield,
   Tag,
-  Loader2
+  Loader2,
+  ShieldCheck
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { getStoredUTMParams, captureUTMParams } from "@/lib/utm";
 
 export default function AIProductivityCheckout() {
   const { toast } = useToast();
@@ -33,6 +35,10 @@ export default function AIProductivityCheckout() {
     email: "",
     name: ""
   });
+
+  useEffect(() => {
+    captureUTMParams();
+  }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -111,9 +117,11 @@ export default function AIProductivityCheckout() {
           throw new Error(data.message || "Promo redemption failed");
         }
       } else {
+        const utmData = getStoredUTMParams();
         const response = await apiRequest("POST", "/api/stripe/create-checkout-session", {
           email: formData.email,
           name: formData.name,
+          utm: utmData,
         });
         
         const data = await response.json();
@@ -337,6 +345,19 @@ export default function AIProductivityCheckout() {
                           <Download className="h-3 w-3" />
                           <span>Instant Download</span>
                         </div>
+                      </div>
+
+                      {/* Money-back guarantee */}
+                      <div className="mt-4 p-3 rounded-lg bg-green-500/10 border border-green-500/20">
+                        <div className="flex items-center gap-2 text-center justify-center">
+                          <ShieldCheck className="h-4 w-4 text-green-600 dark:text-green-400" />
+                          <span className="text-sm font-medium text-green-700 dark:text-green-300">
+                            30-Day Money-Back Guarantee
+                          </span>
+                        </div>
+                        <p className="text-xs text-center text-muted-foreground mt-1">
+                          Not satisfied? Get a full refund, no questions asked.
+                        </p>
                       </div>
                     </form>
                   </CardContent>
