@@ -25,6 +25,8 @@ import {
 import { SEO } from "@/components/SEO";
 import { useEffect, useState } from "react";
 import { captureUTMParams } from "@/lib/utm";
+import { ExitIntentPopup } from "@/components/ExitIntentPopup";
+import { LaunchPriceBanner } from "@/components/LaunchPriceBanner";
 
 export default function AIProductivity() {
   const [showMobileCTA, setShowMobileCTA] = useState(false);
@@ -75,6 +77,9 @@ export default function AIProductivity() {
         title="AI for Everyday Productivity | Signal Orange"
         description="A simple, practical guide to working smarter with AI. Save time, reduce stress, and get more done — no tech background needed."
       />
+
+      <ExitIntentPopup />
+      <LaunchPriceBanner />
       
       <div className="bg-background">
         {/* Hero Section */}
