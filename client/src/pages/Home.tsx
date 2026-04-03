@@ -1,6 +1,7 @@
 import { HeroCard } from "@/components/HeroCard";
 import { PostCard } from "@/components/PostCard";
 import { TagPill } from "@/components/TagPill";
+import { NewsletterCapture } from "@/components/NewsletterCapture";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, GraduationCap, TrendingUp, BookOpen, Layers } from "lucide-react";
@@ -145,6 +146,11 @@ export default function Home() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Newsletter CTA */}
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <NewsletterCapture />
       </section>
 
       {/* Latest Posts - Magazine Grid */}

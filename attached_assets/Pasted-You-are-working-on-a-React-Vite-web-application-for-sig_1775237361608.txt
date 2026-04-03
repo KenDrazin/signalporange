@@ -1,0 +1,90 @@
+You are working on a React + Vite web application for signalorange.io. The app uses a single bundled JS file (Vite build), React Router for client-side routing, and renders into div#root. Here are the specific issues to fix:
+
+---
+
+ISSUE 1: MASSIVE BLANK SECTION ON HOMEPAGE
+The homepage (/) has approximately 4000-5000px of blank white space between the hero/featured image section and the article cards section below it. 
+
+Find the component responsible for the homepage layout. Look for:
+- A section or div with excessive min-height, padding, or margin
+- A component that is conditionally rendering nothing but still occupying space (empty state, loading state, failed data fetch)
+- A carousel, slider, or featured section that is not rendering content but has a fixed height
+- Any element with height set in pixels (e.g. height: 600px or min-height: 800px) where the content fails to load
+
+Fix: Identify the element, remove or correct the height/padding causing the blank space. If it's a failed content load, either fix the data source or add a proper fallback that collapses the section height to zero when empty.
+
+---
+
+ISSUE 2: /blog ROUTE RETURNS 404
+The nav item "Blog" links to /blog but this route does not exist in the React Router config. The dropdown works (Tech Blog, Personal Blog) but the parent /blog route is broken.
+
+Fix: In the router config, add a /blog route. It should either:
+(a) Redirect to /blog/tech as the default blog landing, OR
+(b) Render a Blog index page that shows both Tech Blog and Personal Blog categories with links to each
+
+Do NOT just remove the Blog nav link — fix the route so it goes somewhere useful.
+
+---
+
+ISSUE 3: NO EMAIL CAPTURE / NEWSLETTER CTA
+There is no email signup anywhere on the site. This is the primary conversion for a thought leadership brand.
+
+Fix: Add an email capture component in two places:
+(a) Homepage — between the featured article and the article grid, add a simple email capture section. Text: "Get CX and AI insights in your inbox." with an email input and a "Subscribe" button. Style it to match the existing site design (clean, minimal, orange accent color for the button).
+(b) Footer — add a compact email capture row if a footer exists.
+
+For the form action: wire it to a free service. Use a mailto fallback or console.log for now with a comment marking it for real integration (Mailchimp, ConvertKit, etc.). Do not break the build trying to integrate a live email service.
+
+---
+
+ISSUE 4: LINKEDIN NOT VISIBLE IN NAV OR ABOVE THE FOLD
+The LinkedIn link for Ken Drazin only appears buried on the /about page. For a thought leadership brand, LinkedIn is the primary social channel and should be visible sitewide.
+
+Fix:
+(a) Add a LinkedIn icon link to the navigation bar (top right, near the dark mode toggle)
+(b) Add LinkedIn to the site footer if one exists
+Use the LinkedIn URL: https://www.linkedin.com/in/kendrazin (verify this is correct in the existing About page code and use whatever URL is already there)
+Use a standard LinkedIn SVG icon or an icon library already imported in the project.
+
+---
+
+ISSUE 5: NAV CLEANUP — HIDE UNBUILT PAGES
+The navigation shows "Projects (Coming Soon)" and "Podcast" as visible nav items. These pages are not built. Showing placeholder nav items makes the site look unfinished.
+
+Fix: 
+- Remove "Projects" from the main nav entirely, OR move it to a footer link only
+- Remove "Podcast" from the main nav entirely, OR move it to a footer link only
+- Do NOT delete the route files or page components — just remove the nav links so the pages are still accessible by direct URL but not advertised in the primary nav
+- If removing these creates a nav that looks too sparse, that is fine — quality over quantity
+
+---
+
+ISSUE 6: ABOUT PAGE — REMOVE OKR TANGENT
+The About page (/about) contains a lengthy paragraph explaining John Doerr's OKR methodology from Measure What Matters in detail. This is off-brand for a personal thought leadership site and reads like an internal memo.
+
+Fix: Find the About page component. Remove or significantly trim the OKR paragraph. Replace with one sentence max if OKRs need to be mentioned at all, e.g.: "I run my teams on OKRs — bold objectives, measurable results, 90-day cycles." Keep everything else on the About page as-is.
+
+---
+
+ISSUE 7: ABOUT PAGE — AREAS OF EXPERTISE LIST CLEANUP
+The Areas of Expertise section on /about currently includes joke entries mixed with real expertise areas:
+- "YETI Gear Enthusiasm"
+- "Costco Treasure Hunting"  
+- "Boston Sports Obsession"
+- "Dad Joke Delivery Optimization"
+- "Audio Book Marathon Training"
+- "Getting 1% Better Every Day"
+
+These may be intentionally charming, but they undercut the professional signal of the expertise list. 
+
+Fix: Move the joke/personal items into a separate clearly labeled section below the professional expertise grid. Label it something like "Other Things I Care About" or "Off the Clock." Keep the professional expertise grid clean and professional only. This separates the signal without deleting the personality.
+
+---
+
+GENERAL RULES FOR ALL FIXES:
+- Do not change the visual design language, color scheme, or typography
+- Do not modify any blog post content or article data
+- Do not touch the dark mode toggle functionality
+- Preserve all existing routes that work (/about, /blog/tech, /blog/personal, /contact, /ai-productivity, /podcast, /richest-room)
+- After making changes, the build should complete without errors (npm run build or vite build)
+- Test each fix independently before moving to the next

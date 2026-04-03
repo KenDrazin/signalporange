@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { SiLinkedin } from "react-icons/si";
+import { NewsletterCapture } from "./NewsletterCapture";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -7,6 +8,14 @@ export function Footer() {
   return (
     <footer className="border-t mt-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        {/* Newsletter row */}
+        <div className="mb-10 pb-10 border-b">
+          <div className="max-w-sm">
+            <NewsletterCapture compact />
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 mb-10">
 
           {/* Column 1 — Explore */}
@@ -19,7 +28,6 @@ export function Footer() {
                 { label: "About", href: "/about" },
                 { label: "Tech Blog", href: "/blog/tech" },
                 { label: "Personal Blog", href: "/blog/personal" },
-                { label: "Projects", href: "/projects" },
                 { label: "Contact", href: "/contact" },
               ].map(({ label, href }) => (
                 <li key={href}>

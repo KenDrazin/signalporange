@@ -1516,7 +1516,25 @@ Sitemap: ${baseUrl}/sitemap.xml`;
     }
   });
 
-  // Newsletter subscription routes
+  // Newsletter subscription routes (dedicated endpoint for email-only capture)
+  app.post("/api/newsletter", async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email || typeof email !== "string") {
+        return res.status(400).json({ message: "Valid email is required" });
+      }
+      const existing = await storage.getSubscriberByEmail(email);
+      if (existing) {
+        return res.json({ success: true, message: "You're already subscribed!" });
+      }
+      await storage.createSubscriber(email);
+      res.json({ success: true, message: "You're subscribed! Insights coming your way." });
+    } catch (error) {
+      console.error("Newsletter subscription error:", error);
+      res.status(500).json({ message: "Failed to subscribe" });
+    }
+  });
+
   app.post("/api/subscribe", async (req, res) => {
     try {
       const { email, name } = req.body;

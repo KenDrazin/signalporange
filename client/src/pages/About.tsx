@@ -98,13 +98,42 @@ export default function About() {
 
           <div className="mb-16">
             <h2 className="font-headline text-3xl md:text-4xl font-bold tracking-tight mb-8 leading-tight">Areas of Expertise</h2>
-            <div className="flex flex-wrap gap-3">
-              {about.skills.map((skill) => (
-                <Badge key={skill} variant="secondary" className="text-base px-5 py-2">
-                  {skill}
-                </Badge>
-              ))}
-            </div>
+            {(() => {
+              const personalKeywords = [
+                "yeti", "costco", "boston sports", "dad joke", "audio book",
+                "getting 1%", "marathon training", "gear enthusiasm", "treasure hunt",
+                "sports obsession", "joke delivery",
+              ];
+              const isPersonal = (skill: string) =>
+                personalKeywords.some((kw) => skill.toLowerCase().includes(kw));
+              const professional = about.skills.filter((s) => !isPersonal(s));
+              const personal = about.skills.filter((s) => isPersonal(s));
+              return (
+                <>
+                  <div className="flex flex-wrap gap-3 mb-10">
+                    {professional.map((skill) => (
+                      <Badge key={skill} variant="secondary" className="text-base px-5 py-2">
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
+                  {personal.length > 0 && (
+                    <div>
+                      <h3 className="font-headline text-xl font-semibold text-muted-foreground mb-4">
+                        Off the Clock
+                      </h3>
+                      <div className="flex flex-wrap gap-3">
+                        {personal.map((skill) => (
+                          <Badge key={skill} variant="outline" className="text-sm px-4 py-1.5 text-muted-foreground">
+                            {skill}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
           </div>
 
           <div className="glass-panel rounded-lg p-10">

@@ -88,6 +88,9 @@ function Router() {
             <About />
           </ProtectedPage>
         </Route>
+        <Route path="/blog">
+          {() => { window.location.replace("/blog/tech"); return null; }}
+        </Route>
         <Route path="/blog/tech">
           <ProtectedPage pageKey="tech-blog" pageName="Tech Blog">
             <TechBlog />

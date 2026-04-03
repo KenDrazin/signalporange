@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Moon, Sun, Menu, ChevronDown, ChevronRight } from "lucide-react";
+import { SiLinkedin } from "react-icons/si";
 import { useTheme } from "./ThemeProvider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -111,20 +112,6 @@ export function SiteHeader() {
               </div>
             </div>
 
-            {/* Projects */}
-            <Link
-              href="/projects"
-              data-testid="link-nav-projects"
-              className={navLinkClass(isActive("/projects"))}
-            >
-              Projects
-              {!isPageEnabled("projects") && (
-                <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
-                  Coming Soon
-                </Badge>
-              )}
-            </Link>
-
             {/* Contact */}
             <Link
               href="/contact"
@@ -165,32 +152,22 @@ export function SiteHeader() {
                 $19.99
               </Badge>
             </Link>
-
-            {/* Podcast — only if enabled or showing "Coming Soon" */}
-            {isPageEnabled("podcast") ? (
-              <Link
-                href="/podcast"
-                data-testid="link-nav-podcast"
-                className={navLinkClass(isActive("/podcast"))}
-              >
-                Podcast
-              </Link>
-            ) : (
-              <Link
-                href="/podcast"
-                data-testid="link-nav-podcast"
-                className={navLinkClass(isActive("/podcast"))}
-              >
-                Podcast
-                <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
-                  Soon
-                </Badge>
-              </Link>
-            )}
           </nav>
 
           {/* Right-side controls */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
+            <a
+              href="https://www.linkedin.com/in/kendrazin/"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="link-nav-linkedin"
+              aria-label="LinkedIn"
+            >
+              <Button size="icon" variant="ghost" aria-label="LinkedIn">
+                <SiLinkedin className="h-4 w-4" />
+              </Button>
+            </a>
+
             <Button
               size="icon"
               variant="ghost"
@@ -282,17 +259,6 @@ export function SiteHeader() {
               )}
 
               <Link
-                href="/projects"
-                onClick={() => setMobileMenuOpen(false)}
-                data-testid="link-mobile-projects"
-                className={`px-4 py-3 rounded-md text-sm font-medium hover-elevate active-elevate-2 flex items-center gap-2 ${
-                  isActive("/projects") ? "text-primary" : "text-muted-foreground"
-                }`}
-              >
-                Projects
-              </Link>
-
-              <Link
                 href="/contact"
                 onClick={() => setMobileMenuOpen(false)}
                 data-testid="link-mobile-contact"
@@ -333,21 +299,18 @@ export function SiteHeader() {
                 </Badge>
               </Link>
 
-              <Link
-                href="/podcast"
-                onClick={() => setMobileMenuOpen(false)}
-                data-testid="link-mobile-podcast"
-                className={`px-4 py-3 rounded-md text-sm font-medium hover-elevate active-elevate-2 flex items-center gap-2 ${
-                  isActive("/podcast") ? "text-primary" : "text-muted-foreground"
-                }`}
+              <div className="h-px bg-border my-1 mx-2" />
+
+              <a
+                href="https://www.linkedin.com/in/kendrazin/"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="link-mobile-linkedin"
+                className="px-4 py-3 rounded-md text-sm font-medium hover-elevate active-elevate-2 flex items-center gap-2 text-muted-foreground"
               >
-                Podcast
-                {!isPageEnabled("podcast") && (
-                  <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
-                    Soon
-                  </Badge>
-                )}
-              </Link>
+                <SiLinkedin className="h-4 w-4" />
+                LinkedIn
+              </a>
             </div>
           </nav>
         )}
