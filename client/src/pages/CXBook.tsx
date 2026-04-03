@@ -40,96 +40,47 @@ const audiences = [
   { icon: Lightbulb, label: "Product Leaders" },
   { icon: Bot, label: "SaaS Executives" },
   { icon: ShieldCheck, label: "Customer Experience Teams" },
-  { icon: BookOpen, label: "Anyone responsible for retention, growth, or customer intelligence" },
+  {
+    icon: BookOpen,
+    label: "Anyone responsible for retention, growth, or customer intelligence",
+  },
 ];
 
 function BookCover() {
   return (
     <div className="relative">
       <div
-        className="w-56 sm:w-64 lg:w-72 aspect-[3/4] rounded-md overflow-hidden relative shadow-2xl"
+        className="w-56 sm:w-64 lg:w-72 aspect-[3/4] rounded-md overflow-hidden shadow-2xl bg-zinc-950 border border-white/10 relative flex flex-col justify-between p-7"
         data-testid="book-cover-mockup"
-        style={{
-          background: "linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 40%, #111 100%)",
-          border: "1px solid rgba(255,255,255,0.08)",
-        }}
       >
-        <div
-          className="absolute left-0 top-0 bottom-0 w-5"
-          style={{
-            background: "linear-gradient(to right, rgba(255,106,0,0.35), transparent)",
-          }}
-        />
-        <div className="absolute inset-0 flex flex-col justify-between p-7">
-          <div>
-            <div className="w-8 h-0.5 bg-primary mb-5" />
-            <p
-              className="text-xs font-mono uppercase tracking-widest mb-4"
-              style={{ color: "rgba(255,106,0,0.7)" }}
-            >
-              Ken Drazin
-            </p>
-            <h2
-              className="font-headline font-bold leading-tight mb-3"
-              style={{
-                color: "#fff",
-                fontSize: "clamp(1.1rem, 3vw, 1.5rem)",
-                lineHeight: 1.15,
-              }}
-            >
-              The Richest Room
-            </h2>
-            <p style={{ color: "rgba(255,255,255,0.45)", fontSize: "0.72rem", lineHeight: 1.5 }}>
-              Turning Customer Conversations Into Revenue Intelligence
-            </p>
-          </div>
-          <div>
-            <div
-              className="h-px mb-4"
-              style={{
-                background:
-                  "linear-gradient(to right, rgba(255,106,0,0.5), transparent)",
-              }}
-            />
-            <div className="flex items-center gap-2">
-              <div
-                className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
-                style={{
-                  background: "rgba(255,106,0,0.15)",
-                  border: "1px solid rgba(255,106,0,0.3)",
-                  color: "#FF6A00",
-                }}
-              >
-                KD
-              </div>
-              <div>
-                <p style={{ color: "#fff", fontSize: "0.7rem", fontWeight: 600 }}>
-                  Ken Drazin
-                </p>
-                <p style={{ color: "rgba(255,255,255,0.35)", fontSize: "0.65rem" }}>
-                  CX &amp; Revenue Intelligence
-                </p>
-              </div>
+        <div className="absolute left-0 top-0 bottom-0 w-5 bg-gradient-to-r from-primary/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] via-transparent to-transparent pointer-events-none" />
+
+        <div className="relative space-y-4">
+          <div className="w-8 h-0.5 bg-primary" />
+          <p className="text-xs uppercase tracking-widest text-primary/70">Ken Drazin</p>
+          <h2 className="font-headline font-bold text-white leading-tight text-xl">
+            The Richest Room
+          </h2>
+          <p className="text-white/40 text-xs leading-relaxed">
+            Turning Customer Conversations Into Revenue Intelligence
+          </p>
+        </div>
+
+        <div className="relative space-y-3">
+          <div className="h-px bg-gradient-to-r from-primary/50 to-transparent" />
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0">
+              <span className="text-primary text-xs font-bold">KD</span>
+            </div>
+            <div>
+              <p className="text-white text-xs font-medium">Ken Drazin</p>
+              <p className="text-white/35 text-xs">CX &amp; Revenue Intelligence</p>
             </div>
           </div>
         </div>
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(135deg, rgba(255,255,255,0.04) 0%, transparent 60%)",
-          }}
-        />
       </div>
-      <div
-        className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-full"
-        style={{
-          width: "80%",
-          height: "24px",
-          background: "rgba(0,0,0,0.18)",
-          filter: "blur(14px)",
-        }}
-      />
+      <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-4/5 h-5 bg-black/25 blur-xl rounded-full" />
     </div>
   );
 }
@@ -157,31 +108,14 @@ export default function CXBook() {
         data-testid="section-hero"
       >
         <div
-          className="absolute inset-0 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10 pointer-events-none"
           aria-hidden
-        >
-          <div
-            className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(255,106,0,0.06) 0%, transparent 70%)",
-              transform: "translate(30%, -30%)",
-            }}
-          />
-          <div
-            className="absolute bottom-0 left-0 w-80 h-80 rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(255,106,0,0.04) 0%, transparent 70%)",
-              transform: "translate(-30%, 30%)",
-            }}
-          />
-        </div>
+        />
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
-            {/* Left — text */}
-            <div className="space-y-7 order-last lg:order-first">
+            {/* Text */}
+            <div className="space-y-6 order-last lg:order-first">
               <div className="flex flex-wrap gap-2">
                 <Badge variant="secondary" data-testid="badge-book-status">
                   Coming Soon
@@ -196,7 +130,7 @@ export default function CXBook() {
               </div>
 
               <div>
-                <p className="text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">
+                <p className="text-sm text-muted-foreground uppercase tracking-widest mb-3">
                   Turning Customer Conversations Into Revenue Intelligence
                 </p>
                 <h1
@@ -209,17 +143,18 @@ export default function CXBook() {
               </div>
 
               <p
-                className="text-xl sm:text-2xl font-medium leading-snug"
+                className="text-xl sm:text-2xl font-semibold leading-snug"
                 data-testid="heading-book-hook"
               >
                 Your company's best intelligence goes unread every single day.
               </p>
 
-              <p className="text-muted-foreground leading-relaxed text-base">
+              <p className="text-muted-foreground leading-relaxed">
                 Most companies think customer intelligence lives in dashboards, CRM
-                reports, and analytics platforms. It does not. It lives in conversations.{" "}
-                <em>The Richest Room</em> shows how to turn customer conversations into
-                revenue intelligence, product insight, and competitive advantage.
+                reports, and analytics platforms. It does not. It lives in
+                conversations.{" "}
+                <em>The Richest Room</em> shows how to turn customer conversations
+                into revenue intelligence, product insight, and competitive advantage.
               </p>
 
               <div className="flex flex-wrap gap-3 pt-1">
@@ -243,11 +178,12 @@ export default function CXBook() {
               </div>
 
               <p className="text-xs text-muted-foreground">
-                Amazon link coming soon — add your email below to be notified the moment it's live.
+                Amazon link coming soon — add your email below to be notified the
+                moment it's live.
               </p>
             </div>
 
-            {/* Right — book */}
+            {/* Book cover */}
             <div className="flex justify-center lg:justify-start order-first lg:order-last">
               <BookCover />
             </div>
@@ -259,36 +195,33 @@ export default function CXBook() {
       <section className="py-20 bg-muted/30" data-testid="section-synopsis">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto">
-            <p className="text-xs font-mono uppercase tracking-widest text-primary mb-4">
-              What This Book Is About
-            </p>
             <h2
               className="font-headline text-3xl sm:text-4xl font-bold mb-8 leading-tight"
               data-testid="heading-about-book"
             >
-              The contact center is not a cost center. It's your most honest source of
-              customer intelligence.
+              What This Book Is About
             </h2>
             <div className="space-y-4 text-muted-foreground leading-relaxed">
               <p>
-                Every day, customers call, chat, and email companies and tell them exactly
-                what they want, what is broken, what they are considering buying, and why
-                they might leave. This is not survey data. This is not modeled data. This
-                is not third-party intent data. This is customers telling the truth in
-                their own words.
+                Every day, customers call, chat, and email companies and tell them
+                exactly what they want, what is broken, what they are considering
+                buying, and why they might leave. This is not survey data. This is not
+                modeled data. This is not third-party intent data. This is customers
+                telling the truth in their own words.
               </p>
               <p>
-                Most organizations record these conversations, score the agents, close the
-                tickets, and move on. The intelligence never leaves the contact center.
+                Most organizations record these conversations, score the agents, close
+                the tickets, and move on. The intelligence never leaves the contact
+                center.
               </p>
-              <p className="font-medium text-foreground">That is the mistake.</p>
+              <p className="font-semibold text-foreground">That is the mistake.</p>
               <p>
                 <em>The Richest Room</em> argues that the contact center is not a cost
-                center or a support function. It is the largest and most honest source of
-                customer intelligence in the company. Companies that learn how to capture,
-                analyze, and distribute this intelligence can improve retention, increase
-                revenue, guide product roadmaps, and understand their market better than
-                their competitors.
+                center or a support function. It is the largest and most honest source
+                of customer intelligence in the company. Companies that learn how to
+                capture, analyze, and distribute this intelligence can improve
+                retention, increase revenue, guide product roadmaps, and understand
+                their market better than their competitors.
               </p>
               <p>
                 This book is not about running a better contact center. It is about
@@ -304,26 +237,24 @@ export default function CXBook() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto">
             <div className="mb-12">
-              <p className="text-xs font-mono uppercase tracking-widest text-primary mb-3">
-                What You Will Learn
-              </p>
               <h2
                 className="font-headline text-3xl sm:text-4xl font-bold"
                 data-testid="heading-takeaways"
               >
-                Eight things you'll walk away knowing.
+                What You Will Learn
               </h2>
+              <p className="text-muted-foreground mt-2">
+                Eight things you'll walk away knowing.
+              </p>
             </div>
             <div className="grid sm:grid-cols-2 gap-4">
               {takeaways.map((item, i) => (
                 <div
                   key={i}
-                  className="flex gap-4 p-5 rounded-md bg-muted/40 hover-elevate"
+                  className="flex gap-4 p-5 rounded-md bg-card border hover-elevate"
                   data-testid={`takeaway-item-${i}`}
                 >
-                  <div className="shrink-0 mt-0.5">
-                    <CheckCircle className="h-5 w-5 text-primary" />
-                  </div>
+                  <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                   <p className="text-sm leading-relaxed">{item}</p>
                 </div>
               ))}
@@ -332,53 +263,37 @@ export default function CXBook() {
         </div>
       </section>
 
-      {/* ── CORE IDEA ────────────────────────────────────────────────────── */}
+      {/* ── CORE IDEA — high-contrast dark panel ─────────────────────────── */}
       <section
-        className="py-24"
+        className="py-24 bg-zinc-950 dark:bg-zinc-900"
         data-testid="section-core-idea"
-        style={{
-          background:
-            "linear-gradient(135deg, #0c0c0c 0%, #141414 50%, #0c0c0c 100%)",
-        }}
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center space-y-10">
-            <div
-              className="h-px w-16 mx-auto"
-              style={{
-                background: "linear-gradient(to right, transparent, #FF6A00, transparent)",
-              }}
-            />
+          <div className="max-w-3xl mx-auto text-center space-y-8">
+            <div className="h-px w-16 mx-auto bg-primary/50" />
             <blockquote
-              className="font-headline text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight"
-              style={{ color: "#fff" }}
+              className="font-headline text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight tracking-tight"
               data-testid="text-core-idea"
             >
               The CRM has records.{" "}
-              <span style={{ color: "#FF6A00" }}>The contact center has conversations.</span>
+              <span className="text-primary">
+                The contact center has conversations.
+              </span>
             </blockquote>
             <div
-              className="space-y-2 text-lg"
-              style={{ color: "rgba(255,255,255,0.55)" }}
+              className="space-y-1.5 text-lg text-white/50"
               data-testid="text-core-idea-support"
             >
               <p>Records tell you what happened.</p>
-              <p style={{ color: "rgba(255,255,255,0.8)" }}>
+              <p className="text-white/80">
                 Conversations tell you <em>why</em> — and what happens next.
               </p>
             </div>
-            <p
-              className="text-base leading-relaxed max-w-xl mx-auto"
-              style={{ color: "rgba(255,255,255,0.45)" }}
-            >
-              Companies that understand this will have a major advantage over companies that do not.
+            <p className="text-white/40 text-base leading-relaxed max-w-xl mx-auto">
+              Companies that understand this will have a major advantage over
+              companies that do not.
             </p>
-            <div
-              className="h-px w-16 mx-auto"
-              style={{
-                background: "linear-gradient(to right, transparent, #FF6A00, transparent)",
-              }}
-            />
+            <div className="h-px w-16 mx-auto bg-primary/50" />
           </div>
         </div>
       </section>
@@ -388,15 +303,15 @@ export default function CXBook() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto">
             <div className="mb-12">
-              <p className="text-xs font-mono uppercase tracking-widest text-primary mb-3">
-                Who This Book Is For
-              </p>
               <h2
                 className="font-headline text-3xl sm:text-4xl font-bold"
                 data-testid="heading-who-for"
               >
-                Written for operators, not theorists.
+                Who This Book Is For
               </h2>
+              <p className="text-muted-foreground mt-2">
+                Written for operators, not theorists.
+              </p>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {audiences.map((item) => (
@@ -425,80 +340,65 @@ export default function CXBook() {
       <section className="py-20" data-testid="section-author">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto">
-            <p className="text-xs font-mono uppercase tracking-widest text-primary mb-8">
+            <h2 className="font-headline text-3xl font-bold mb-10">
               About the Author
-            </p>
-            <div className="flex flex-col sm:flex-row gap-8 items-start">
-              {/* Headshot placeholder */}
-              <div className="shrink-0">
-                <div
-                  className="w-24 h-24 rounded-md flex items-center justify-center"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, rgba(255,106,0,0.15) 0%, rgba(255,106,0,0.05) 100%)",
-                    border: "1px solid rgba(255,106,0,0.2)",
-                  }}
-                  data-testid="author-headshot-placeholder"
-                >
-                  <span className="font-headline text-2xl font-bold text-primary">KD</span>
-                </div>
-              </div>
-              <div className="space-y-4">
-                <div>
-                  <p
-                    className="font-semibold text-lg"
-                    data-testid="text-author-name"
+            </h2>
+            <Card data-testid="card-author">
+              <CardContent className="p-8">
+                <div className="flex flex-col sm:flex-row gap-6 items-start">
+                  <div
+                    className="w-20 h-20 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0"
+                    data-testid="author-headshot-placeholder"
                   >
-                    Ken Drazin
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    CX &amp; AI Leadership Advisor · Contact Center Strategist
-                  </p>
+                    <span className="font-headline text-2xl font-bold text-primary">
+                      KD
+                    </span>
+                  </div>
+                  <div className="space-y-3">
+                    <div>
+                      <p
+                        className="font-semibold text-lg"
+                        data-testid="text-author-name"
+                      >
+                        Ken Drazin
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        CX &amp; AI Leadership Advisor · Contact Center Strategist
+                      </p>
+                    </div>
+                    <p
+                      className="text-muted-foreground leading-relaxed"
+                      data-testid="text-author-bio"
+                    >
+                      Ken works with enterprise companies on customer experience,
+                      contact centers, AI, and digital transformation. Over the past
+                      decade, he has seen firsthand how much customer intelligence sits
+                      inside contact centers — and how few companies use it. This book
+                      was written to change that.
+                    </p>
+                  </div>
                 </div>
-                <p
-                  className="text-muted-foreground leading-relaxed"
-                  data-testid="text-author-bio"
-                >
-                  Ken works with enterprise companies on customer experience, contact
-                  centers, AI, and digital transformation. Over the past decade, he has
-                  seen firsthand how much customer intelligence sits inside contact
-                  centers — and how few companies use it. This book was written to
-                  change that.
-                </p>
-              </div>
-            </div>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
 
-      {/* ── FINAL CTA ────────────────────────────────────────────────────── */}
+      {/* ── FINAL CTA — high-contrast dark panel ─────────────────────────── */}
       <section
-        className="py-24 relative overflow-hidden"
+        className="py-24 bg-zinc-950 dark:bg-zinc-900"
         data-testid="section-final-cta"
-        style={{
-          background:
-            "linear-gradient(135deg, #0c0c0c 0%, #141414 50%, #0c0c0c 100%)",
-        }}
       >
-        <div
-          className="absolute inset-0 pointer-events-none"
-          aria-hidden
-          style={{
-            background:
-              "radial-gradient(ellipse at center, rgba(255,106,0,0.08) 0%, transparent 60%)",
-          }}
-        />
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mx-auto text-center space-y-6">
             <h2
-              className="font-headline text-3xl sm:text-4xl font-bold leading-tight"
-              style={{ color: "#fff" }}
+              className="font-headline text-3xl sm:text-4xl font-bold text-white leading-tight tracking-tight"
               data-testid="heading-final-cta"
             >
               If your company has a contact center, you are sitting on more customer
               intelligence than you think.
             </h2>
-            <p style={{ color: "rgba(255,255,255,0.5)" }} className="text-lg">
+            <p className="text-white/50 text-lg">
               The question is whether you are using it.
             </p>
             <div className="flex flex-wrap gap-3 justify-center pt-2">
@@ -516,10 +416,9 @@ export default function CXBook() {
               <Button
                 size="lg"
                 variant="outline"
-                className="gap-2"
+                className="gap-2 border-white/20 text-white"
                 asChild
                 data-testid="button-download-final"
-                style={{ borderColor: "rgba(255,255,255,0.2)", color: "#fff" }}
               >
                 <a href={downloadUrl} target="_blank" rel="noopener noreferrer">
                   <Download className="h-4 w-4" />
@@ -531,7 +430,7 @@ export default function CXBook() {
         </div>
       </section>
 
-      {/* ── NOTIFY + PAGE FOOTER ─────────────────────────────────────────── */}
+      {/* ── NOTIFY ───────────────────────────────────────────────────────── */}
       <section
         id="notify-section"
         className="py-16 bg-muted/30"
@@ -546,8 +445,8 @@ export default function CXBook() {
               Get notified at launch
             </h3>
             <p className="text-muted-foreground text-sm mb-6">
-              Amazon link coming soon. Drop your email and we'll let you know the moment
-              it's available.
+              Amazon link coming soon. Drop your email and we'll let you know the
+              moment it's available.
             </p>
 
             {submitted ? (
@@ -588,11 +487,15 @@ export default function CXBook() {
               No spam. One email when the book is available.
             </p>
 
-            {/* Minimal page-level footer */}
             <div className="mt-12 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
               <span className="font-semibold text-foreground">The Richest Room</span>
-              <span>&copy; {new Date().getFullYear()} Ken Drazin. All rights reserved.</span>
-              <a href="mailto:ken@signalorange.com" className="hover:text-primary transition-colors">
+              <span>
+                &copy; {new Date().getFullYear()} Ken Drazin. All rights reserved.
+              </span>
+              <a
+                href="mailto:ken@signalorange.com"
+                className="hover:text-primary transition-colors"
+              >
                 Contact
               </a>
             </div>
