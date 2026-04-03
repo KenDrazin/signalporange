@@ -34,7 +34,11 @@ export default function About() {
 
   return (
     <div className="min-h-screen">
-      <SEO title="About Me" description={about.title} />
+      <SEO 
+        title="About Ken Drazin" 
+        description="Ken Drazin is a CX AI strategist, contact center innovator, and technology leader. Author of The Richest Room." 
+        image="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&h=630&fit=crop"
+      />
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
         <div className="max-w-4xl mx-auto">
           <div className="mb-16">

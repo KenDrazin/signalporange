@@ -99,7 +99,7 @@ export default function CXBook() {
       <SEO
         title="The Richest Room | Ken Drazin"
         description="Turning Customer Conversations Into Revenue Intelligence. Ken Drazin's new business book on CX, contact centers, and revenue intelligence. Order on Amazon."
-        canonicalUrl="/cx-book"
+        image="https://images.unsplash.com/photo-1556761175-4b46a572b786?w=1200&h=630&fit=crop"
       />
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}

@@ -75,6 +75,54 @@ const createPaidUserSchema = z.object({
 
 type CreatePaidUserFormData = z.infer<typeof createPaidUserSchema>;
 
+function getPathLabel(path: string): string {
+  const map: Record<string, string> = {
+    "/": "Home",
+    "/about": "About",
+    "/blog/tech": "Tech Blog",
+    "/blog/personal": "Personal Blog",
+    "/projects": "Projects",
+    "/contact": "Contact",
+    "/podcast": "Podcast",
+    "/cx-book": "The Richest Room",
+    "/ai-productivity": "AI Productivity Guide",
+    "/ai-productivity/free": "Free AI Prompts",
+    "/ai-productivity/checkout": "Checkout",
+    "/ai-productivity/confirmation": "Purchase Confirmation",
+    "/ai-literacy": "AI Literacy Program",
+    "/ai-literacy/complete": "AI Literacy — Complete",
+    "/ai-guide": "Free AI Learning Guide",
+    "/pricing": "Pricing",
+    "/training": "Training Portal",
+    "/training/login": "Training Login",
+    "/privacy": "Privacy Policy",
+    "/terms": "Terms of Service",
+  };
+
+  if (map[path]) return map[path];
+
+  // Blog post: /blog/tech/some-slug or /blog/personal/some-slug
+  const blogMatch = path.match(/^\/blog\/(tech|personal)\/(.+)$/);
+  if (blogMatch) {
+    const category = blogMatch[1] === "tech" ? "Tech" : "Personal";
+    const slug = blogMatch[2].replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+    return `${category}: ${slug}`;
+  }
+
+  // Project: /projects/some-slug
+  const projectMatch = path.match(/^\/projects\/(.+)$/);
+  if (projectMatch) {
+    const slug = projectMatch[1].replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+    return `Project: ${slug}`;
+  }
+
+  // AI Literacy module: /ai-literacy/module/1
+  const moduleMatch = path.match(/^\/ai-literacy\/module\/(\d+)$/);
+  if (moduleMatch) return `AI Literacy Module ${moduleMatch[1]}`;
+
+  return path;
+}
+
 // Analytics Dashboard Component
 function AnalyticsDashboard() {
   const [days, setDays] = useState(30);
@@ -202,7 +250,7 @@ function AnalyticsDashboard() {
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-muted-foreground w-5">{i + 1}.</span>
                       <span className="text-sm truncate max-w-[200px]" title={page.path}>
-                        {page.path === '/' ? 'Home' : page.path}
+                        {getPathLabel(page.path)}
                       </span>
                     </div>
                     <span className="text-sm font-medium">{page.views.toLocaleString()}</span>

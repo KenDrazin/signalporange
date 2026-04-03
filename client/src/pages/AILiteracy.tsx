@@ -64,6 +64,7 @@ export default function AILiteracy() {
       <SEO 
         title="AI Literacy for CX Leaders" 
         description="A practical program for CX leaders to understand AI—what works, what doesn't, and how to lead with confidence." 
+        image="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?w=1200&h=630&fit=crop"
       />
       
       <div className="container mx-auto px-4 py-12 max-w-5xl">
