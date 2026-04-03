@@ -69,7 +69,7 @@ Preferred communication style: Simple, everyday language.
 - `/ai-literacy` - AI Literacy for CX Leaders educational program overview
 - `/ai-literacy/module/:id` - Individual AI Literacy modules (1-4)
 - `/ai-literacy/complete` - Program completion page with certificate
-- `/cx-book` - CX Book landing page for Ken's Customer Experience book (Amazon link placeholder until live)
+- `/cx-book` - "The Richest Room" book landing page (Ken's CX/revenue intelligence book, Amazon link placeholder until live)
 - `/ai-productivity` - AI for Everyday Productivity digital product landing page ($19.99)
 - `/ai-productivity/free` - Free 10 AI prompts lead magnet with email capture
 - `/ai-productivity/free/success` - Success page showing free prompts

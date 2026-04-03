@@ -1,0 +1,189 @@
+Build a modern, professional book landing page website for my business book called The Richest Room.
+
+Goal
+
+Create a clean, high-end landing page that feels like a serious business book site. It should look polished, modern, credible, and built for a nonfiction business audience. Think premium, sharp, minimal, and conversion-focused. It should not feel like a generic author site or cheesy marketing page.
+
+Design Direction
+Clean executive style
+Bold typography
+Strong spacing
+Minimal but premium
+White, black, and subtle accent color
+Modern SaaS/business-book aesthetic
+Responsive for desktop and mobile
+Smooth scrolling
+Light animations on load and hover
+Clear calls to action
+No clutter
+No stock-photo feel
+Brand / Tone
+
+The tone should feel:
+
+smart
+direct
+strategic
+credible
+modern
+slightly bold
+
+This is a business book about customer intelligence, contact centers, CX, revenue intelligence, and AI. The site should feel like it belongs to a serious operator, not a lifestyle author.
+
+Page Structure
+
+Build this as a single-page landing page with these sections:
+
+1. Hero Section
+
+Include:
+
+Book title: The Richest Room
+Subtitle: Turning Customer Conversations Into Revenue Intelligence
+Strong headline
+Supporting paragraph
+2 CTA buttons:
+Buy the Book
+Read a Sample Chapter
+Mockup of the book cover on the right side or prominently featured
+Subtle background texture or gradient that feels premium
+
+Use this hero copy:
+
+Headline:
+Your company’s best intelligence goes unread every single day.
+
+Supporting text:
+Most companies think customer intelligence lives in dashboards, CRM reports, and analytics platforms. It does not. It lives in conversations. The Richest Room shows how to turn customer conversations into revenue intelligence, product insight, and competitive advantage.
+
+2. Book Synopsis Section
+
+Add a section titled: What This Book Is About
+
+Use this copy:
+
+Every day, customers call, chat, and email companies and tell them exactly what they want, what is broken, what they are considering buying, and why they might leave. This is not survey data. This is not modeled data. This is not third-party intent data. This is customers telling the truth in their own words.
+
+Most organizations record these conversations, score the agents, close the tickets, and move on. The intelligence never leaves the contact center.
+
+That is the mistake.
+
+The Richest Room argues that the contact center is not a cost center or a support function. It is the largest and most honest source of customer intelligence in the company. Companies that learn how to capture, analyze, and distribute this intelligence can improve retention, increase revenue, guide product roadmaps, and understand their market better than their competitors.
+
+This book is not about running a better contact center. It is about repositioning the contact center as a revenue and intelligence function.
+
+3. Key Takeaways Section
+
+Add a section titled: What You Will Learn
+
+Use clean cards or a grid layout.
+
+Include these points:
+
+Why contact centers are positioned incorrectly inside most organizations
+The five types of customer intelligence hidden in contact center data
+How conversation intelligence and AI change what is possible
+How to turn customer conversations into revenue intelligence
+How to connect CX data to sales, product, and executive teams
+How to reposition a contact center from cost center to intelligence engine
+How to detect churn risk earlier
+How to capture competitive intelligence from customer interactions
+4. Core Idea Section
+
+Add a visually strong section with large typography.
+
+Use this copy:
+
+The CRM has records. The contact center has conversations.
+
+Records tell you what happened.
+Conversations tell you why and what happens next.
+
+Companies that understand this will have a major advantage over companies that do not.
+
+Make this section visually memorable and bold.
+
+5. Who This Book Is For Section
+
+Add a section titled: Who This Book Is For
+
+Include:
+
+Contact Center Leaders
+CX Leaders
+Revenue Operations Leaders
+CROs and Sales Leaders
+Product Leaders
+SaaS Executives
+Customer Experience Teams
+Anyone responsible for retention, growth, or customer intelligence
+
+Use a clean multi-column layout with icons or subtle visual treatment.
+
+6. Author Section
+
+Add a section titled: About the Author
+
+Use this placeholder copy for now:
+
+The author works with enterprise companies on customer experience, contact centers, AI, and digital transformation. Over the past decade, he has seen firsthand how much customer intelligence sits inside contact centers and how few companies use it. This book was written to change that.
+
+Include a placeholder for author headshot.
+
+7. Final CTA Section
+
+Add a bold closing section with strong contrast.
+
+Use this copy:
+
+If your company has a contact center, you are sitting on more customer intelligence than you think. The question is whether you are using it.
+
+Add buttons:
+
+Buy the Book
+Download First Chapter
+8. Footer
+
+Simple footer with:
+
+Book title
+Copyright placeholder
+Social links placeholder
+Email signup placeholder
+Functional Requirements
+Responsive design
+Smooth scrolling navigation
+Sticky top nav
+CTA buttons throughout page
+Clean section transitions
+Book mockup component
+Placeholder links for:
+Buy the Book
+Read a Sample Chapter
+Download First Chapter
+Easy to update content later
+Clean code and organized components
+Technical Requirements
+Build this in a clean modern web stack that runs easily in Replit
+Prefer React with a polished modern UI
+Use reusable components
+Make it production quality, not a rough prototype
+Keep code clean and organized
+Include comments where helpful
+Use modern typography and spacing
+No unnecessary complexity
+Optional Enhancements
+
+If it improves the site, add:
+
+subtle motion effects
+animated section reveals
+hover effects on cards and buttons
+newsletter signup block
+testimonial placeholder section for future use
+Amazon review placeholder section
+book endorsement placeholder section
+Important
+
+Do not make this look cheesy, overdone, or like a generic book template.
+It should feel like a premium business book site for a serious author and executive audience.
