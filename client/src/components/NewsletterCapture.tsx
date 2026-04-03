@@ -24,7 +24,7 @@ export function NewsletterCapture({ compact = false }: NewsletterCaptureProps) {
       });
       const data = await res.json();
       if (res.ok) {
-        toast({ title: "You're in!", description: data.message || "Check your inbox for a confirmation." });
+        toast({ title: "You're subscribed!", description: data.message || "You'll be notified when new content is published." });
         setEmail("");
       } else {
         toast({ title: "Couldn't subscribe", description: data.message || "Please try again.", variant: "destructive" });
@@ -40,7 +40,7 @@ export function NewsletterCapture({ compact = false }: NewsletterCaptureProps) {
     return (
       <form onSubmit={handleSubmit} className="flex flex-col gap-2">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">
-          Newsletter
+          Stay Updated
         </p>
         <div className="flex gap-2">
           <Input
@@ -50,19 +50,19 @@ export function NewsletterCapture({ compact = false }: NewsletterCaptureProps) {
             onChange={(e) => setEmail(e.target.value)}
             required
             className="text-sm h-9"
-            data-testid="input-newsletter-email-footer"
+            data-testid="input-subscribe-email-footer"
           />
           <Button
             type="submit"
             size="sm"
             disabled={loading}
-            data-testid="button-newsletter-subscribe-footer"
+            data-testid="button-subscribe-footer"
             style={{ backgroundColor: "var(--crab-500)", color: "white" }}
           >
-            {loading ? "..." : "Subscribe"}
+            {loading ? "..." : "Follow"}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">CX and AI insights. No spam.</p>
+        <p className="text-xs text-muted-foreground">Get notified when new posts go live.</p>
       </form>
     );
   }
@@ -71,10 +71,10 @@ export function NewsletterCapture({ compact = false }: NewsletterCaptureProps) {
     <div className="glass-panel rounded-lg p-8 md:p-10">
       <div className="max-w-xl mx-auto text-center">
         <h2 className="font-headline text-2xl md:text-3xl font-bold tracking-tight mb-3 leading-tight">
-          Get CX and AI insights in your inbox.
+          Follow Signal Orange
         </h2>
         <p className="text-base text-muted-foreground mb-6">
-          Practical thinking on customer experience, AI, and what's next. No noise.
+          Drop your email and get notified when new posts, ideas, and resources go live.
         </p>
         <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 justify-center">
           <Input
@@ -84,12 +84,12 @@ export function NewsletterCapture({ compact = false }: NewsletterCaptureProps) {
             onChange={(e) => setEmail(e.target.value)}
             required
             className="sm:w-72"
-            data-testid="input-newsletter-email"
+            data-testid="input-subscribe-email"
           />
           <Button
             type="submit"
             disabled={loading}
-            data-testid="button-newsletter-subscribe"
+            data-testid="button-subscribe"
             style={{ backgroundColor: "var(--crab-500)", color: "white" }}
           >
             {loading ? "Subscribing..." : "Subscribe"}
