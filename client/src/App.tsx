@@ -54,6 +54,9 @@ const AILiteracy = lazy(() => import("@/pages/AILiteracy"));
 const AILiteracyModule = lazy(() => import("@/pages/AILiteracyModule"));
 const AILiteracyComplete = lazy(() => import("@/pages/AILiteracyComplete"));
 
+// CX Book landing page - lazy loaded
+const CXBook = lazy(() => import("@/pages/CXBook"));
+
 // AI Productivity product pages - lazy loaded
 const AIProductivity = lazy(() => import("@/pages/AIProductivity"));
 const AIProductivityFree = lazy(() => import("@/pages/AIProductivityFree"));
@@ -122,6 +125,7 @@ function Router() {
             <Pricing />
           </ProtectedPage>
         </Route>
+        <Route path="/cx-book" component={CXBook} />
         <Route path="/ai-literacy" component={AILiteracy} />
         <Route path="/ai-literacy/module/:id" component={AILiteracyModule} />
         <Route path="/ai-literacy/complete" component={AILiteracyComplete} />

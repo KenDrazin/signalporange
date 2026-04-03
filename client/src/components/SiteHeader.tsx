@@ -34,6 +34,7 @@ export function SiteHeader() {
   // Base navigation items
   const baseNavItems = [
     { label: "About Me", href: "/about", pageKey: "about" },
+    { label: "CX Book", href: "/cx-book", defaultBadge: "New" as const },
     { label: "AI Productivity", href: "/ai-productivity", defaultBadge: "$19.99" as const },
     { label: "Tech Blog", href: "/blog/tech", pageKey: "tech-blog" },
     { label: "Personal Blog", href: "/blog/personal", pageKey: "personal-blog" },
@@ -55,7 +56,7 @@ export function SiteHeader() {
       return true;
     })
     .map(item => {
-      if (!item.pageKey) return { ...item, badge: undefined };
+      if (!item.pageKey) return { ...item, badge: (item as any).defaultBadge };
       
       const setting = pageSettings?.find(s => s.pageKey === item.pageKey);
       if (setting && !setting.isEnabled) {
