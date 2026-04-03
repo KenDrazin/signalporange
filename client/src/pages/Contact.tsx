@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Mail, Send, CheckCircle2 } from 'lucide-react';
+import { SiLinkedin } from 'react-icons/si';
 import { SEO } from '@/components/SEO';
 
 const contactSchema = z.object({
@@ -103,6 +104,20 @@ export default function Contact() {
               <div>
                 <h3 className="text-lg font-semibold mb-2">Email</h3>
                 <p className="text-base text-muted-foreground">contact@signalorange.io</p>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-semibold mb-2">LinkedIn</h3>
+                <a
+                  href="https://www.linkedin.com/in/kendrazin/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="link-contact-linkedin"
+                  className="inline-flex items-center gap-2 text-primary hover:underline text-base font-medium"
+                >
+                  <SiLinkedin className="h-4 w-4" />
+                  linkedin.com/in/kendrazin
+                </a>
               </div>
               
               <div>

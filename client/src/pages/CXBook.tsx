@@ -14,6 +14,7 @@ import {
   BookOpen,
   Download,
 } from "lucide-react";
+import { SiLinkedin } from "react-icons/si";
 import { SEO } from "@/components/SEO";
 import { useState } from "react";
 
@@ -376,6 +377,17 @@ export default function CXBook() {
                       inside contact centers — and how few companies use it. This book
                       was written to change that.
                     </p>
+                    <a
+                      href="https://www.linkedin.com/in/kendrazin/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid="link-author-linkedin"
+                    >
+                      <Button variant="outline" size="sm" className="gap-2 mt-1">
+                        <SiLinkedin className="h-4 w-4" />
+                        Connect on LinkedIn
+                      </Button>
+                    </a>
                   </div>
                 </div>
               </CardContent>
