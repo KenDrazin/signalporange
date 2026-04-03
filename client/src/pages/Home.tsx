@@ -311,28 +311,28 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Training Materials CTA */}
+      {/* Free AI Learning Resources CTA */}
       <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 pb-20">
-        <div className="glass-panel rounded-lg p-10 md:p-12 text-center bg-gradient-to-r from-[var(--crab-500)]/10 to-[var(--crab-600)]/10">
+        <div className="glass-panel rounded-lg p-10 md:p-12 text-center">
           <div className="flex justify-center mb-6">
-            <div className="p-4 rounded-full bg-[var(--crab-500)]/20">
-              <GraduationCap className="h-10 w-10 text-[var(--crab-500)]" />
+            <div className="p-4 rounded-full bg-muted">
+              <GraduationCap className="h-10 w-10 text-muted-foreground" />
             </div>
           </div>
           <h2 className="font-headline text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-tight">
-            AI Training Materials
+            Free AI Learning Resources
           </h2>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-            Access exclusive AI training content, tutorials, and resources. Learn about machine learning, NLP, and AI applications in customer experience.
+            Practical AI training content for CX and contact center professionals. No cost, no signup required.
           </p>
           <Link href="/training/login">
             <Button 
               size="lg" 
+              variant="outline"
               data-testid="button-training-login" 
               className="gap-2"
-              style={{ backgroundColor: '#FF6A00', color: 'white' }}
             >
-              Access Training Portal <ArrowRight className="h-5 w-5" />
+              Explore Free Resources <ArrowRight className="h-5 w-5" />
             </Button>
           </Link>
         </div>

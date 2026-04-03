@@ -1,0 +1,45 @@
+You are working on the React + Vite signalorange.io codebase. One focused change needed.
+
+CONTEXT:
+The site currently has a section near the bottom of the homepage (/) that reads:
+
+"AI Training Materials
+Access exclusive AI training content, tutorials, and resources. Learn about machine learning, NLP, and AI applications in customer experience.
+[Access Training Portal]"
+
+This is a free resource buried at the bottom of the page where almost no one sees it. The paid product ("AI Productivity — $19.99") is being elevated in the nav as a button. The free AI literacy/training content should be treated as a lead generator and trust builder — it belongs above the fold or in a high-visibility position, clearly distinguished from the paid product.
+
+THE CHANGE:
+
+1. ADD A PROMOTIONAL BANNER BELOW THE NAV (site-wide or homepage only)
+   Add a slim announcement bar directly below the navigation bar. This should be a single-line strip, not a full section. Style it with a dark background (near-black or very dark gray, e.g. #1a1a1a) and white/light text to contrast with the white nav above it.
+
+   Content: "Free AI Training Resources — Learn AI fundamentals, NLP, and CX applications. No cost." with a link/button on the right that says "Access Free Resources →" linking to whatever URL the existing "Access Training Portal" button links to.
+
+   This banner should:
+   - Sit flush below the nav, full-width
+   - Be compact — approximately 40-48px tall, single line of text
+   - Be dismissible (small X button on the right that hides it for the session — use localStorage or sessionStorage for this is NOT supported in this app, so use React state only — dismissed state resets on page reload which is fine)
+   - NOT use the orange brand color (that's reserved for the paid product CTA) — use a neutral dark or slate color
+   - In dark mode: use a slightly lighter dark background so the bar is still distinguishable from the page
+
+2. UPDATE THE FOOTER SECTION
+   The existing "AI Training Materials" section in the footer or bottom of the homepage should remain but be refined:
+   - Change the heading from "AI Training Materials" to "Free AI Learning Resources"
+   - Update the subtext to: "Practical AI training content for CX and contact center professionals. No cost, no signup required."
+   - Keep the "Access Training Portal" button but change button label to "Explore Free Resources"
+   - Style the button as an outlined/ghost button (not filled orange — reserve filled orange for paid CTAs only)
+
+3. DO NOT:
+   - Change the URL or destination of the training portal link
+   - Add the free resource to the main nav (the nav is reserved for paid products and core pages)
+   - Use orange for anything related to the free resource (orange = paid)
+   - Remove the existing footer/bottom section — just update the copy and button style
+
+4. VISUAL HIERARCHY INTENT:
+   The goal is a clear two-tier product signal:
+   - Orange = paid (AI Productivity guide, $19.99)
+   - Dark/neutral = free (AI training resources)
+   A visitor should understand within 5 seconds that there's something free and something paid, and be able to access both without hunting.
+
+After making changes verify the build completes without errors and the banner appears correctly at both desktop (1440px) and mobile (375px) widths.
