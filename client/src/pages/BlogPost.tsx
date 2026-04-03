@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import { useRoute, Link } from "wouter";
 import { Clock, Calendar, ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -157,7 +158,7 @@ export default function BlogPost() {
               <div className="prose prose-lg prose-headings:font-headline prose-headings:tracking-tight prose-a:text-primary prose-img:rounded-lg max-w-none mb-12">
                 <p className="text-xl text-muted-foreground leading-relaxed mb-8">{post.excerpt}</p>
 
-                <div dangerouslySetInnerHTML={{ __html: post.content }} />
+                <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }} />
               </div>
 
               <div className="border-t pt-8 mb-12 space-y-6">

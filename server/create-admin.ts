@@ -19,9 +19,8 @@ async function createAdmin() {
 
     console.log("Admin user created successfully:");
     console.log(`Username: ${username}`);
-    console.log(`Password: ${password}`);
     console.log(`ID: ${result[0].id}`);
-    console.log("\nPlease change the password after first login!");
+    console.log("\nPassword is set. Distribute securely — do not log it. Change it after first login.");
   } catch (error) {
     console.error("Error creating admin user:", error);
     process.exit(1);

@@ -1,5 +1,14 @@
 import { Resend } from 'resend';
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#x27;");
+}
+
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = process.env.FROM_EMAIL || 'onboarding@resend.dev';
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5000';
@@ -104,7 +113,7 @@ export async function sendUsernameRecoveryEmail(
             <p>You requested to recover your username for Signal Orange.</p>
             <p>Your username is:</p>
             <div style="background: white; padding: 20px; border-radius: 6px; text-align: center; margin: 20px 0;">
-              <strong style="font-size: 24px; color: #FF6A00;">${username}</strong>
+              <strong style="font-size: 24px; color: #FF6A00;">${escapeHtml(username)}</strong>
             </div>
             <p style="color: #666; font-size: 14px;">If you didn't request this, please ignore this email.</p>
           </div>

@@ -23,8 +23,8 @@ async function createPaidUser() {
 
   console.log("Paid user created successfully!");
   console.log("Email:", email);
-  console.log("Password:", password);
   console.log("User ID:", user.id);
+  console.log("Password is set. Distribute securely — do not log it.");
 
   // Create some sample training materials
   const materials = [
