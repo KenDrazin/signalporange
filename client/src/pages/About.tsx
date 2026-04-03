@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Mail, Linkedin } from "lucide-react";
-import { SiLinkedin } from "react-icons/si";
+import { Linkedin } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { useQuery } from "@tanstack/react-query";
 import type { AboutMe } from "@shared/schema";
@@ -114,12 +113,6 @@ export default function About() {
               I'm always interested in discussing CX innovation, AI implementation strategies, or potential collaboration opportunities. Feel free to reach out!
             </p>
             <div className="flex flex-wrap gap-4">
-              <a href={`mailto:${about.email}`} data-testid="button-contact-email">
-                <Button className="gap-2" size="lg">
-                  <Mail className="h-5 w-5" />
-                  {about.email}
-                </Button>
-              </a>
               <a
                 href={about.linkedinUrl}
                 target="_blank"

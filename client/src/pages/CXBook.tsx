@@ -505,10 +505,12 @@ export default function CXBook() {
                 &copy; {new Date().getFullYear()} Ken Drazin. All rights reserved.
               </span>
               <a
-                href="mailto:ken@signalorange.com"
+                href="https://www.linkedin.com/in/kendrazin/"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="hover:text-primary transition-colors"
               >
-                Contact
+                Connect on LinkedIn
               </a>
             </div>
           </div>

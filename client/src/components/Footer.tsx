@@ -1,6 +1,5 @@
 import { Link } from "wouter";
 import { SiLinkedin } from "react-icons/si";
-import { Mail } from "lucide-react";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -74,14 +73,6 @@ export function Footer() {
                 aria-label="LinkedIn"
               >
                 <SiLinkedin className="h-5 w-5" />
-              </a>
-              <a
-                href="mailto:ken.drazin@gmail.com"
-                data-testid="link-email"
-                className="text-muted-foreground hover:text-primary transition-colors p-2 hover-elevate active-elevate-2 rounded-md"
-                aria-label="Email Ken Drazin"
-              >
-                <Mail className="h-5 w-5" />
               </a>
             </div>
             <ul className="space-y-2">

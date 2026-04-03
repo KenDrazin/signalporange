@@ -102,11 +102,6 @@ export default function Contact() {
             </CardHeader>
             <CardContent className="space-y-6 px-8 pb-8">
               <div>
-                <h3 className="text-lg font-semibold mb-2">Email</h3>
-                <p className="text-base text-muted-foreground">contact@signalorange.io</p>
-              </div>
-
-              <div>
                 <h3 className="text-lg font-semibold mb-2">LinkedIn</h3>
                 <a
                   href="https://www.linkedin.com/in/kendrazin/"
