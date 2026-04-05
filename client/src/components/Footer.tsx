@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { SiLinkedin } from "react-icons/si";
+import { ExternalLink } from "lucide-react";
 import { NewsletterCapture } from "./NewsletterCapture";
 
 export function Footer() {
@@ -104,23 +105,23 @@ export function Footer() {
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-4">
               My Brands
             </p>
-            <ul className="space-y-2">
+            <div className="flex flex-col gap-3">
               {[
                 { label: "kendrazin.com", href: "https://kendrazin.com" },
                 { label: "defaultmode.io", href: "https://defaultmode.io" },
               ].map(({ label, href }) => (
-                <li key={href}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    {label}
-                  </a>
-                </li>
+                <a
+                  key={href}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-border text-sm font-medium text-foreground hover-elevate transition-colors"
+                >
+                  {label}
+                  <ExternalLink className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                </a>
               ))}
-            </ul>
+            </div>
           </div>
         </div>
 
