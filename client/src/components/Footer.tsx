@@ -16,7 +16,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 mb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-10 mb-10">
 
           {/* Column 1 — Explore */}
           <div>
@@ -95,6 +95,29 @@ export function Footer() {
                   >
                     {label}
                   </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {/* Column 4 — My Brands */}
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-4">
+              My Brands
+            </p>
+            <ul className="space-y-2">
+              {[
+                { label: "kendrazin.com", href: "https://kendrazin.com" },
+                { label: "defaultmode.io", href: "https://defaultmode.io" },
+              ].map(({ label, href }) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {label}
+                  </a>
                 </li>
               ))}
             </ul>
