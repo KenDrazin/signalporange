@@ -326,13 +326,12 @@ export default function CXBook() {
             <Card data-testid="card-author">
               <CardContent className="p-8">
                 <div className="flex flex-col sm:flex-row gap-6 items-start">
-                  <div
-                    className="w-20 h-20 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0"
-                    data-testid="author-headshot-placeholder"
-                  >
-                    <span className="font-headline text-2xl font-bold text-primary">
-                      KD
-                    </span>
+                  <div className="w-20 h-20 rounded-md overflow-hidden shrink-0 border border-border" data-testid="author-headshot">
+                    <img
+                      src="/ken-drazin.jpeg"
+                      alt="Ken Drazin"
+                      className="w-full h-full object-cover object-top"
+                    />
                   </div>
                   <div className="space-y-3">
                     <div>
