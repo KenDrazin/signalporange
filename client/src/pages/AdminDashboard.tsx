@@ -2449,10 +2449,10 @@ export default function AdminDashboard() {
                 <CardHeader>
                   <div className="flex items-center gap-2">
                     <FileText className="h-5 w-5 text-primary" />
-                    <CardTitle>AI Guide Leads</CardTitle>
+                    <CardTitle>All Leads</CardTitle>
                   </div>
                   <CardDescription>
-                    View all leads captured from the AI Learning Guide landing page
+                    All leads captured across the site — AI Guide downloads, book waitlist, and more
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -2472,7 +2472,14 @@ export default function AdminDashboard() {
                           data-testid={`lead-item-${lead.id}`}
                         >
                           <div className="flex-1">
-                            <h3 className="font-semibold">{lead.name}</h3>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h3 className="font-semibold">{lead.name}</h3>
+                              {lead.source && (
+                                <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+                                  {lead.source}
+                                </span>
+                              )}
+                            </div>
                             <p className="text-sm text-muted-foreground">
                               {lead.email}
                             </p>

@@ -1516,6 +1516,25 @@ Sitemap: ${baseUrl}/sitemap.xml`;
     }
   });
 
+  // CX Book launch waitlist
+  app.post("/api/cx-book/waitlist", async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email || typeof email !== "string") {
+        return res.status(400).json({ error: "Valid email is required" });
+      }
+      const lead = await storage.createLead({
+        name: "Book Waitlist",
+        email: email.trim(),
+        source: "cx-book-waitlist",
+      });
+      res.json({ success: true, id: lead.id });
+    } catch (error) {
+      console.error("Book waitlist error:", error);
+      res.status(500).json({ error: "Failed to save email" });
+    }
+  });
+
   // Newsletter subscription routes (dedicated endpoint for email-only capture)
   app.post("/api/newsletter", async (req, res) => {
     try {

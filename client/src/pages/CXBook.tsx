@@ -68,10 +68,30 @@ function BookCover() {
 export default function CXBook() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [notifyLoading, setNotifyLoading] = useState(false);
+  const [notifyError, setNotifyError] = useState("");
 
-  function handleNotify(e: React.FormEvent) {
+  async function handleNotify(e: React.FormEvent) {
     e.preventDefault();
-    if (email) setSubmitted(true);
+    if (!email) return;
+    setNotifyLoading(true);
+    setNotifyError("");
+    try {
+      const res = await fetch("/api/cx-book/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (res.ok) {
+        setSubmitted(true);
+      } else {
+        setNotifyError("Something went wrong. Please try again.");
+      }
+    } catch {
+      setNotifyError("Something went wrong. Please try again.");
+    } finally {
+      setNotifyLoading(false);
+    }
   }
 
   return (
@@ -457,12 +477,17 @@ export default function CXBook() {
                 <Button
                   type="submit"
                   className="gap-2 shrink-0"
+                  disabled={notifyLoading}
                   data-testid="button-notify-submit"
                 >
-                  Notify Me
-                  <ArrowRight className="h-4 w-4" />
+                  {notifyLoading ? "Saving..." : "Notify Me"}
+                  {!notifyLoading && <ArrowRight className="h-4 w-4" />}
                 </Button>
               </form>
+            )}
+
+            {notifyError && (
+              <p className="text-sm text-destructive mt-3">{notifyError}</p>
             )}
 
             <p className="text-xs text-muted-foreground mt-4">
