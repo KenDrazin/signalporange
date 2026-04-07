@@ -138,27 +138,23 @@ export default function CXBook() {
               </p>
 
               <div className="flex flex-wrap gap-3 pt-1">
-                <Button size="lg" className="gap-2" asChild data-testid="button-buy-hero">
-                  <a href={buyUrl} target="_blank" rel="noopener noreferrer">
-                    Buy the Book
-                    <ArrowRight className="h-4 w-4" />
-                  </a>
+                <Button size="lg" className="gap-2" disabled data-testid="button-buy-hero">
+                  Buy the Book
+                  <ArrowRight className="h-4 w-4" />
                 </Button>
                 <Button
                   size="lg"
                   variant="outline"
                   className="gap-2"
-                  asChild
+                  disabled
                   data-testid="button-sample-hero"
                 >
-                  <a href={sampleUrl} target="_blank" rel="noopener noreferrer">
-                    Read a Sample Chapter
-                  </a>
+                  Read a Sample Chapter
                 </Button>
               </div>
 
               <p className="text-xs text-muted-foreground">
-                Amazon link coming soon — add your email below to be notified the
+                Coming soon on Amazon — add your email below to be notified the
                 moment it's live.
               </p>
             </div>
@@ -395,25 +391,21 @@ export default function CXBook() {
               <Button
                 size="lg"
                 className="gap-2"
-                asChild
+                disabled
                 data-testid="button-buy-final"
               >
-                <a href={buyUrl} target="_blank" rel="noopener noreferrer">
-                  Buy the Book
-                  <ArrowRight className="h-4 w-4" />
-                </a>
+                Buy the Book
+                <ArrowRight className="h-4 w-4" />
               </Button>
               <Button
                 size="lg"
                 variant="outline"
                 className="gap-2 border-white/20 text-white"
-                asChild
+                disabled
                 data-testid="button-download-final"
               >
-                <a href={downloadUrl} target="_blank" rel="noopener noreferrer">
-                  <Download className="h-4 w-4" />
-                  Download First Chapter
-                </a>
+                <Download className="h-4 w-4" />
+                Download First Chapter
               </Button>
             </div>
           </div>
