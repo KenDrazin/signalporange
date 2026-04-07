@@ -6,7 +6,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Footer } from "@/components/Footer";
-import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 import { ProtectedPage } from "@/components/ProtectedPage";
 import { PageViewTracker } from "@/components/PageViewTracker";
 import { RoutePrefetcher } from "@/components/RoutePrefetcher";
@@ -179,7 +178,6 @@ function Layout() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <AnnouncementBanner />
       <main className="flex-1">
         <Router />
       </main>
