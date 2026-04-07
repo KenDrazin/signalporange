@@ -187,6 +187,53 @@ export default function CXBook() {
         </div>
       </section>
 
+      {/* ── LAUNCH DATE ──────────────────────────────────────────────────── */}
+      <section
+        className="py-0 bg-foreground text-background"
+        data-testid="section-launch-date"
+      >
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 py-8 border-b border-background/10">
+            {/* Left: label + date */}
+            <div className="flex items-baseline gap-6">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-background/40 mb-1">
+                  Publication Date
+                </p>
+                <p
+                  className="font-headline text-4xl sm:text-5xl font-bold tracking-tight"
+                  data-testid="text-launch-date"
+                >
+                  June 21
+                </p>
+              </div>
+              <div className="hidden sm:block w-px h-12 bg-background/15" />
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-background/40 mb-1">
+                  Format
+                </p>
+                <p className="text-lg font-semibold">
+                  Kindle &amp; Paperback
+                </p>
+              </div>
+            </div>
+
+            {/* Right: retailer */}
+            <div className="flex flex-col items-center sm:items-end gap-1 text-right">
+              <p className="text-xs uppercase tracking-[0.2em] text-background/40">
+                Available via
+              </p>
+              <div className="flex items-center gap-2">
+                <span className="font-headline text-xl font-bold">Amazon</span>
+                <span className="text-xs px-2 py-0.5 rounded-full border border-background/20 text-background/60">
+                  Pre-order opening soon
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── SYNOPSIS ─────────────────────────────────────────────────────── */}
       <section className="py-20 bg-muted/30" data-testid="section-synopsis">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
