@@ -51,35 +51,14 @@ function BookCover() {
   return (
     <div className="relative">
       <div
-        className="w-56 sm:w-64 lg:w-72 aspect-[3/4] rounded-md overflow-hidden shadow-2xl bg-zinc-950 border border-white/10 relative flex flex-col justify-between p-7"
+        className="w-56 sm:w-64 lg:w-72 rounded-md overflow-hidden shadow-2xl"
         data-testid="book-cover-mockup"
       >
-        <div className="absolute left-0 top-0 bottom-0 w-5 bg-gradient-to-r from-primary/30 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] via-transparent to-transparent pointer-events-none" />
-
-        <div className="relative space-y-4">
-          <div className="w-8 h-0.5 bg-primary" />
-          <p className="text-xs uppercase tracking-widest text-primary/70">Ken Drazin</p>
-          <h2 className="font-headline font-bold text-white leading-tight text-xl">
-            The Richest Room
-          </h2>
-          <p className="text-white/40 text-xs leading-relaxed">
-            Turning Customer Conversations Into Revenue Intelligence
-          </p>
-        </div>
-
-        <div className="relative space-y-3">
-          <div className="h-px bg-gradient-to-r from-primary/50 to-transparent" />
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0">
-              <span className="text-primary text-xs font-bold">KD</span>
-            </div>
-            <div>
-              <p className="text-white text-xs font-medium">Ken Drazin</p>
-              <p className="text-white/35 text-xs">CX &amp; Revenue Intelligence</p>
-            </div>
-          </div>
-        </div>
+        <img
+          src="/richest-room-cover.png"
+          alt="The Richest Room — How Contact Centers Become Revenue Intelligence Engines by Ken Drazin"
+          className="w-full h-auto block"
+        />
       </div>
       <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-4/5 h-5 bg-black/25 blur-xl rounded-full" />
     </div>
